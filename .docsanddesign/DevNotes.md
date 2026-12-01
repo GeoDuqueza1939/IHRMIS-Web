@@ -27,6 +27,24 @@
 
 ---
 
+Date/Time: 2026-12-01 03:48 PM
+Developer: Geo
+
+[NOTE: Late commit]
+
+I started revisiting the resource/document management and workforce management database models. I added the ENUM_Doc_Req_status table and updated ENUM_Doc_Req_Action table to improve document request auditing capabilities. In workforce management, the tables for shifts/schedules become somewhat confusing, so I planned a redesign. However, I had to assist my new colleague in a quick remittance list preparation so I am unable to finish the redesign. I'll continue this tomorrow.
+
+---
+
+Date/Time: 2026-11-27 01:59 PM
+Developer: Geo
+
+[NOTE: Late commit]
+
+Nothing much during this WFH. I just revisited the R&R tables and seeded some default values. Afterwards, I did some maintenance on the model for a bit and rearranged or recolored a few tables.
+
+---
+
 Date/Time: 2026-11-26 03:56 PM
 Developer: Geo
 
