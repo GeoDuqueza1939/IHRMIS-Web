@@ -27,6 +27,17 @@
 
 ---
 
+Date/Time: 2026-12-02 03:53 PM
+Developer: Geo
+
+I have revised the workforce management tables and modified the model for work schedules. A few tables were replaced, renamed, or restructured. Also, a few business rules for setting schedules have also been generated using Copilot. These are accessible in the `[PROJECT_DIRECTORY]/.docsanddesign/Workforce Management Design` subdirectory.
+
+I have also continued revisiting and seeding workload management and case registry tables. A set of business rules is also available in the `[PROJECT_DIRECTORY]/.docsanddesign/Workload Management Design` subdirectory.
+
+The final hurdles that remain are model tables for log, authentication, roles and rights management, and system and user settings. Hang on, we're almost finished with the DB redesign.
+
+---
+
 Date/Time: 2026-12-01 03:48 PM
 Developer: Geo
 
