@@ -6,7 +6,8 @@
 
 - One note per entry, newest at the **top** — add yours above the existing ones.
 - Every note starts with:
-  - `Date/Time:` — when the note was written
+  - `Date/Time:` — when the note was written; no need to mention the time zone;
+  assume Philippine Standard Time (PST)
   - `Developer:` — human name, or the designated name of the agentic developer
   - `ATTN:` — optional; the developer the note is specifically for
 - Leave one empty line after the `ATTN:` line, then the note body.
@@ -24,6 +25,15 @@
   later, once it is no longer needed.
 - Comments inside CSS files stay in their stylesheets; they carry styling
   instructions and the rationale for it.
+
+---
+
+Date/Time: 2026-12-03 03:52 AM
+Developer: Geo
+
+[NOTE: Late commit]
+
+I revised a few more tables. The Log table now became User_Event, as it is supposed to record system events triggered directly by users or by the users' activities. System settings related tables were also revised to fit our purpose, still separating system settings from user settings, but now defined using Settings_Definition. I also revisited user management, identity, and authentication-related tables, but I had to stop there. I needed to rethink the authentication strategy again. I also needed to redesign these tables to accommodate other related features.
 
 ---
 
@@ -45,10 +55,10 @@ Verified via `mwb-edit.mjs apply` + `wbcheck`: structural check passed, 768 seed
 Date/Time: 2026-12-03 09:32 AM PST
 Developer: Geo
 
-* Need to change all TIMESTAMP type to DATETIME type
-* Change all ENUM id from INT to TINYINT. I'll identify those that need to be changed to SMALLINT
-* List all table columns that have TINYINT as type for review.
-* List all table columns that have a numeric type that is not UNSIGNED
+- Need to change all TIMESTAMP type to DATETIME type
+- Change all ENUM id from INT to TINYINT. I'll identify those that need to be changed to SMALLINT
+- List all table columns that have TINYINT as type for review.
+- List all table columns that have a numeric type that is not UNSIGNED
 
 ---
 
