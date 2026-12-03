@@ -27,6 +27,16 @@
 
 ---
 
+Date/Time: 2026-12-03 xxxxx:xxxxxx PM
+Developer: Geo
+
+* Need to change all TIMESTAMP type to DATETIME type
+* Change all ENUM id from INT to TINYINT. I'll identify those that need to be changed to SMALLINT
+* List all table columns that have TINYINT as type for review.
+* List all table columns that have a numeric type that is not UNSIGNED
+
+---
+
 Date/Time: 2026-12-02 03:53 PM
 Developer: Geo
 
