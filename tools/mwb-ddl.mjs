@@ -46,7 +46,7 @@ function qstr(s) {
 }
 
 function sqlType(t) {
-    if (t === 'DATETIME_F') return 'DATETIME'; // precision not tracked; flagged in db/README
+    if (t === 'DATETIME_F' || t === 'TIMESTAMP_F') return 'DATETIME'; // precision not tracked; flagged in db/README
     let m = /^ENUM\(\((.*)\)\)$/s.exec(t);
     if (m) return `ENUM(${m[1]})`;
     m = /^SET\(\((.*)\)\)$/s.exec(t);

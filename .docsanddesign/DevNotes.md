@@ -27,6 +27,21 @@
 
 ---
 
+Date/Time: 2026-12-03 04:00 PM
+Developer: Kaori
+ATTN: Geo
+
+Completed the model cleanup tasks from your 2026-12-03 note:
+
+1. **TIMESTAMP → DATETIME** — 42 columns across 34 tables converted (e.g. `Resource.uploaded_at`, `Attendance_Log.timestamp`, `Proceeding.created_at`). `Resource.uploaded_at` kept its `DEFAULT CURRENT_TIMESTAMP`.
+2. **ENUM_* INT PK → TINYINT UNSIGNED** — 22 PK columns converted, plus 22 INT foreign-key children corrected for type compatibility. Notable: `Sponsored_Award.award_type` was signed `INT`, now `TINYINT UNSIGNED`. Child columns already `TINYINT UNSIGNED` (e.g. `Incumbency.mode_of_separation`) needed no change once the parent PK matched.
+3. **TINYINT column listing** — 261 columns; no literal `TINYINT(1)` exists (BOOLEAN columns tracked separately).
+4. **Non-UNSIGNED numeric column listing** — 54 columns (FLOAT, BIGINT, BIT, BOOLEAN, signed INT/TINYINT).
+
+Verified via `mwb-edit.mjs apply` + `wbcheck`: structural check passed, 768 seed rows preserved, 0 TIMESTAMP columns remain, 0 ENUM_* INT PKs remain, 257 tables.
+
+---
+
 Date/Time: 2026-12-03 xxxxx:xxxxxx PM
 Developer: Geo
 
