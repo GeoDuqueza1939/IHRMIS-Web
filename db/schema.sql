@@ -1,9 +1,9 @@
 -- Schema generated from .docsanddesign/DB-ERD.mwb
--- by tools/mwb-ddl.mjs on 2026-12-09T07:32:04.125Z
+-- by tools/mwb-ddl.mjs on 2026-12-09T07:44:11.673Z
 -- DO NOT hand-edit: the .mwb model is the source of truth; regenerate.
 
-CREATE DATABASE IF NOT EXISTS `ihrmis` CHARACTER SET utf8 COLLATE utf8_general_ci;
-USE `ihrmis`;
+CREATE DATABASE IF NOT EXISTS `IHRMIS` CHARACTER SET utf8 COLLATE utf8_general_ci;
+USE `IHRMIS`;
 SET FOREIGN_KEY_CHECKS=0;
 
 CREATE TABLE `Classroom_Observation` (

@@ -38,7 +38,7 @@ const config = {
         port: Number(process.env.IHRMIS_MYSQL_PORT) || 3306,
         user: process.env.IHRMIS_MYSQL_USER,
         password: process.env.IHRMIS_MYSQL_PASSWORD,
-        database: process.env.IHRMIS_MYSQL_DATABASE || 'ihrmis',
+        database: process.env.IHRMIS_MYSQL_DATABASE || 'IHRMIS', // model schema name (case-sensitive on Linux)
         waitForConnections: true,
         connectionLimit: Number(process.env.IHRMIS_MYSQL_CONNECTION_LIMIT) || 10,
         queueLimit: 0,

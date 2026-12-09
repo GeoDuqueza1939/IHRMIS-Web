@@ -152,8 +152,9 @@ function main() {
     L.push(`-- by tools/mwb-ddl.mjs on ${new Date().toISOString()}`);
     L.push('-- DO NOT hand-edit: the .mwb model is the source of truth; regenerate.');
     L.push('');
-    L.push('CREATE DATABASE IF NOT EXISTS `ihrmis` CHARACTER SET utf8 COLLATE utf8_general_ci;');
-    L.push('USE `ihrmis`;');
+    const dbName = String(digest.schema || 'IHRMIS').replace(/`/g, '``');
+    L.push(`CREATE DATABASE IF NOT EXISTS \`${dbName}\` CHARACTER SET utf8 COLLATE utf8_general_ci;`);
+    L.push(`USE \`${dbName}\`;`);
     L.push('SET FOREIGN_KEY_CHECKS=0;');
     L.push('');
     for (const t of ordered) {
