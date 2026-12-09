@@ -35,12 +35,17 @@ under **P0 — Feature suites**.
 - [x] **Time and Attendance** — shifts, schedules, holiday calendar,
       attendance logs/day, leaves + ledger
 - [x] **Workload Management** - workload, workload transactions
-- [ ] **Payroll** - compensation, benefits, taxation, loyalty incentive, step increment tracking (consult with Payroll Officer)
+- [x] **Payroll** - compensation, benefits, taxation, loyalty incentive, step
+      increment tracking (business-rules docs generated under
+      `.docsanddesign/Business Rules/`; Payroll Officer consultation may still
+      refine rules at build time)
 - [x] **Case Registry** — cases, case documents, case parties, case history, case tags
-- [ ] **Tags** - tags and case tags, tables to be tagged
-- [x] **Log**
+- [x] **Tags** - tags and case tags, tables to be tagged (`Tag`, `Tag_Item`, `Case_Tag`)
+- [x] **Log** — superseded by `User_Event` + `ENUM_User_Event_Type`, now placed
+      on the `Log and Audit Data` diagram
 - [x] **Proceedings** — proceedings, participant, participant messages and logs, minutes, documents
-- [ ] **Teams** - teams, team members, team roles
+- [x] **Teams** - teams, team members, team roles (`Team`, `Team_Member`,
+      `ENUM_Team_Role`, RSP/RR/PM/LD team junctions)
 
 ### Redesign of Position and Plantilla Item tables
 
@@ -49,24 +54,38 @@ under **P0 — Feature suites**.
 
 ### Fill in the ENUM descriptions
 
-- [ ] **65 of 68** ENUM seed rows still have a NULL `description`:
-      `ENUM_Res_Doc_Type` 54/54, `ENUM_User_Status` 4/4,
-      `ENUM_User_Type` 3/3, `ENUM_OAuth_Provider` 4/4
-- [ ] Cover any ENUM rows added by the feature-suite tables above
+- [ ] **404 of 743** description-bearing ENUM seed rows still have a NULL
+      `description`, across 60 tables. Worst: `ENUM_Res_Doc_Type` 55/55,
+      `ENUM_Competency_Indicator` 46/46, `ENUM_HR_Action` 28/28,
+      `ENUM_Payroll_Type` 15/15, `ENUM_Time_Unit` 12/12
+- [ ] Cover any ENUM rows added by later model revisions
 
 ### Enter the RBAC seed rows
 
-- [ ] `Right` rows — **0 present**. Minimum per the table's own COMMENT:
-      `rights.assign`, `roles.assign`, `users.manage`, `users.link.approve`
-- [ ] `Role_Right` grant rows — **0 present** (possible once `Right` has fixed ids)
-- [ ] Add the rights each feature suite will need
+> Deferred by owner decision (2026-12-09) — login work comes first. Note the
+> renames: `Right` → `Permission`, `Role_Right` → `Role_Permission`,
+> `User_Right` → `User_Permission`. The Permission Matrix
+> (`.docsanddesign/Business Rules/05-Permission-Matrix.md`) is the policy
+> source, but its role labels (Employee, Supervisor, HR Officer, …) must be
+> mapped to the model `Role` codes (`JOB_APPLICANT`, `EXT_USER`, `REG_EMP`,
+> `HRMO`, `SYS_ADMIN`, `TOP_MGMT`) before seeding.
+
+- [ ] `Permission` rows — **0 present** in generated DDL
+- [ ] `Role_Permission` grant rows — **0 present**
+- [ ] `User_Permission` rows — **0 present**
+- [ ] Confirm final `Role` seed set (6 model rows exist today)
+- [ ] Add the permissions each feature suite will need
+- [ ] Clean up the 3 orphan GUID-keyed seed tables in `data.db` (78 rows,
+      excluded from DDL): 51-row draft superseded by `ENUM_User_Event_Type`,
+      25-row pay-component draft (source list for future
+      `Payroll_Component` seeds), 2-row `Primary`/`Override` draft
 
 ### Provision the live database and app user
 
-- [x] Regenerate `db/schema.sql` from the completed model
-- [ ] Load it, and verify the table, FK and seed counts — today's figures are
-      **149 / 222 / 143**, up from **134 / 203 / 103** before the feature-suite
-      tables were added
+- [x] Regenerate `db/schema.sql` from the completed model (`fa2267e`)
+- [ ] Load it, and verify the table, FK and seed counts — final model figures
+      are **262 tables / 450 FKs / 861 seed rows** in `data.db` (783 named
+      rows emitted to DDL; 78 orphan GUID rows excluded — see RBAC cleanup)
 - [ ] Create the least-privilege app user and export `IHRMIS_MYSQL_*`
 - [ ] Wire the app's connection check green
 - Blocked on: `sudo` needs a password — a human must run the admin step
@@ -75,27 +94,57 @@ under **P0 — Feature suites**.
 
 ## P0 — Authentication
 
-### Wire the security middleware (installed, never imported)
+> The finalized model (`b21103e`) and the Business Rules bundle
+> (`.docsanddesign/Business Rules/05-Permission-Matrix.md`,
+> `06-Event-Catalog.md`) are authoritative — code follows them. Table renames
+> are already reflected in `src/modules/janus.mjs`: `User_Login` → `Auth_Email`,
+> `Verification_Token` → `Security_Token`, `ENUM_OAuth_Provider` →
+> `ENUM_Auth_Provider`, `Right` → `Permission`, `User_Right` →
+> `User_Permission`, `Role_Right` → `Role_Permission`, `Log` → `User_Event`.
+> **Current focus is login** (local email + OAuth); the rest follows in
+> phases. RBAC seed finalization is deferred (see Foundations).
 
-- [ ] `helmet`, `express-session` + store, `express-rate-limit` on the auth routes
+### Phase 1 — Login (current focus)
+
+#### Wire the security middleware (installed, never imported)
+
+- [ ] `helmet`, `express-session` + `User_Session` store, `express-rate-limit`
+      on the auth routes
 - [ ] CSRF protection on state-changing requests
 - Live responses today carry **no** HSTS, `X-Frame-Options`, CSP, `nosniff`,
   and no session cookie at all
 
-### Implement the 17 JANUS auth bodies
+#### Implement login
 
+- [ ] **Email sign-in** — `argon2.verify` of `User.password_hash` joined via
+      `Auth_Email`; check `User.status` and lockout (`failed_attempts`,
+      `locked_until`); rotate session into `User_Session`; update
+      `failed_attempts`
 - [ ] **OIDC** — Authorization Code + PKCE via `openid-client`/`jose`; enforce
       `hd`/`tenant` = `deped.gov.ph`; JWKS-validate `id_token` (iss/aud/exp)
-- [ ] **Email sign-in** — `argon2.verify` against `User_Login`; check status and
-      lockout; rotate session; update `failed_attempts`
-- [ ] **Signup / addUser / verifyUser** — `User` + `User_Login` +
-      `Verification_Token`; send the SMTP link
-- [ ] **OAuth linking** — `linkOAuthAccount`, `requestUnlink`, `approveUnlink`
+- [ ] **OAuth account handling** — `OAuth_Account` lookup/link on verified
+      institutional email (`linkOAuthAccount`); provider ids from
+      `ENUM_Auth_Provider` via `loadEnumMaps`
+- [ ] **Audit login events** — write `User_Event` rows (using
+      `ENUM_User_Event_Type` codes per `06-Event-Catalog.md`: `LOGIN_ATTEMPT`,
+      `LOGIN_SUCCESS`, `LOGIN_FAILED`, `LOGOUT`, session events)
+
+### Phase 2 — Account lifecycle and credentials
+
+- [ ] **Signup / addUser / verifyUser** — `User` + `Auth_Email` +
+      `Security_Token` (purpose via `ENUM_Security_Token_Purpose`); send the
+      SMTP link
 - [ ] **Credentials** — `changePassword`, `addLogin` (max 3 alts), `removeLogin`
-- [ ] **RBAC** — `addRole`, `removeRole`, `assignRight`
+- [ ] **OAuth unlinking** — `requestUnlink`, `approveUnlink`
+      (`Unlink_Request` + `ENUM_Unlink_Request_Status`)
 - [ ] **Account lifecycle** — `mergeUsers`, `setUserStatus`, `deleteUser`
 - [ ] Add the missing `addDepEdUser`
 - [ ] Replace the silent stubs with real errors
+
+### Phase 3 — RBAC administration (after seed finalization)
+
+- [ ] **RBAC** — `addRole`, `removeRole`, `assignRight` against `User_Role` /
+      `User_Permission` (permission checks via `Role_Permission`)
 
 ### Fix the 3 known code nits
 
@@ -107,12 +156,20 @@ under **P0 — Feature suites**.
 
 ## P0 — Feature suites
 
-The tables land in the model first (see **P0 — Foundations**); these are the
-builds.
+The tables are in the finalized model (see **P0 — Foundations**); these are
+the builds. Implementation specs: `.docsanddesign/Business Rules/`
+(01 Business Rules, 02 Validation Rules, 03 Workflow Rules, 04 State
+Transitions, 05 Permission Matrix, 06 Event Catalog).
 
 - [ ] **Time and Attendance** — module and views
-- [ ] **Employee Discipline** — module and views
+- [ ] **Workload Management** — module and views
+- [ ] **Payroll** — module and views (compensation, billing, remittance,
+      step increments)
+- [ ] **Employee Discipline / Case Registry** — module and views
 - [ ] **Proceedings** — module and views
+- [ ] **Teams / Tags** — module and views (as needed by the suites above)
+- [ ] Extend the Business Rules bundle to cover the HRM processes it does not
+      yet cover (noted in `b21103e`)
 
 ---
 
@@ -123,7 +180,8 @@ builds.
 - [ ] CI workflow
 - [ ] `dotenv` + `.env.example` — configuration is export-only today
 - [ ] Root `README.md` with setup instructions
-- [ ] Correct the stale counts in `db/README.md` (says 126 tables / 195 FKs / "130 tables"; actual **134 / 203 / 103**) — and again once the feature-suite tables land
+- [x] Correct the stale counts in `db/README.md` — now **262 tables / 450 FKs /
+      861 seed rows** (783 emitted to DDL)
 - [ ] Sitemap for the `emre3` card deck: the card body scrolls internally, which is awkward for printing
 - [ ] `emre3` spine labels are abbreviated ("Job", "Eligibility") to keep the vertical strips short
 
@@ -138,6 +196,11 @@ builds.
 
 ## Completed (retained for reference)
 
+- [x] Finalize the database model design — 262 tables / 450 FKs / 22 diagrams
+      (`b21103e`), incl. Payroll, Tags, Teams, Case Registry, Proceedings,
+      Workforce/Workload, auth/RBAC redesign, and system/user settings
+- [x] Place `User_Event` + `ENUM_User_Event_Type` on the `Log and Audit Data`
+      diagram; regenerate `db/schema.sql` (`fa2267e`)
 - [x] Consolidate the color themes into a shared theme layer — `themes.css`
 - [x] Add the dossier and card-deck employee record layouts
 - [x] Wire the EmRE module to serve the layouts it owns

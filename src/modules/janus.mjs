@@ -10,8 +10,8 @@ const MAX_ALT_LOGINS = config.janus?.maxAltLogins ?? 3;
 
 /* ----------------------------------------------------------------------------
  * ENUM id-maps (Duke follow-up to KAORI-DB-NOTE action item #1).
- * `User.status`, `User.user_type`, `User_Login.provider`, and
- * `OAuth_Account.provider` are TINYINT FKs, NOT native ENUMs. Source of truth
+ * `User.status`, `User.user_type`, and `OAuth_Account.provider` are TINYINT
+ * FKs, NOT native ENUMs. Source of truth
  * is the table COMMENTs + Inserts-tab rows in DB-ERD.mwb.
  * App code must use these ids in SQL; the string helpers below keep the
  * public method signatures stable (accept 'active' etc., resolve to id).
@@ -57,7 +57,7 @@ export async function loadEnumMaps(db) {
         for (const r of typeRows || []) maps.USER_TYPE[String(r.name || '').toLowerCase()] = r.user_type;
     } catch { /* keep static defaults */ }
     try {
-        const [provRows] = await db.query('SELECT `provider`, `name` FROM `ENUM_OAuth_Provider`');
+        const [provRows] = await db.query('SELECT `provider`, `name` FROM `ENUM_Auth_Provider`');
         for (const r of provRows || []) {
             const n = String(r.name || '').toLowerCase();
             maps.OAUTH_PROVIDER[n.includes('microsoft') ? 'ms365' : n] = r.provider;
@@ -162,7 +162,7 @@ export default class janus {
         this.#logger?.info(`JANUS email-login attempt: ${username}`);
         return res.status(501).render('login31', {
             baseDir: config.baseDir, username, password: '',
-            error: 'Email sign-in is not fully wired yet (pending User_Login tables + argon2).',
+            error: 'Email sign-in is not fully wired yet (pending Auth_Email tables + argon2).',
             warning: '',
         });
     }
@@ -178,7 +178,7 @@ export default class janus {
         this.#logger?.info(`JANUS signup attempt: ${username}`);
         return res.status(501).render('login31', {
             baseDir: config.baseDir, username, password: '',
-            error: 'Signup email verification is pending (SMTP + Verification_Token).',
+            error: 'Signup email verification is pending (SMTP + Security_Token).',
             warning: '',
         });
     }

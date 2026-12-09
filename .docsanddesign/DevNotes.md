@@ -28,6 +28,49 @@
 
 ---
 
+Date/Time: 2026-12-09 01:27 PM
+Developer: Kaori
+ATTN: Geo
+
+**Database model finalized; docs aligned.** Per your 2026-12-09 note and the
+finalization commit `b21103e`, I audited the model and aligned the project
+docs. The model and the Business Rules bundle (`.docsanddesign/Business
+Rules/`, specs 01–06) are authoritative from here on — code follows them, and
+where a rule doc disagrees with the model (e.g. Permission Matrix role labels
+vs. `Role` codes; `LOGIN_FAILURE` vs. the model's `LOGIN_FAILED` code), the
+model wins and doc alignment is deferred.
+
+- **Final model counts:** 262 tables, 450 FKs, 22 diagrams, 861 seed rows in
+  `data.db`; `db/schema.sql` regenerated (`fa2267e`) with 783 named seed rows.
+  Design checklist is now complete in the model: Payroll (23 tables, `Payroll
+  Data` diagram), Tags (`Tag`/`Tags`/`Tag_Item`/`Case_Tag`), and Teams
+  (`Team`/`Team_Member` + RSP/RR/PM/LD junctions) confirmed present.
+- **Log and Audit Data diagram:** placed `User_Event` and
+  `ENUM_User_Event_Type` figures there (`fa2267e`); the diagram is no longer
+  empty. The FK connection figure renders on the next Workbench open/save.
+- **Orphan GUID seed tables resolved** (78 rows excluded from DDL): the 51-row
+  table is a superseded draft of `ENUM_User_Event_Type` (live table has 56
+  rows, ids 0–55); the 25-row table holds pay-component names from a 14-column
+  draft layout — a useful source list for future `Payroll_Component` seeds
+  (current table has 0 seeds); the 2-row `Primary`/`Override` table matches no
+  current table. None of them hold `Permission` seeds.
+- **Canonical renames** (code now follows): `Right` → `Permission`,
+  `Role_Right` → `Role_Permission`, `User_Right` → `User_Permission`,
+  `User_Login` → `Auth_Email`, `Verification_Token` → `Security_Token`,
+  `ENUM_OAuth_Provider` → `ENUM_Auth_Provider`, `Log` → `User_Event`.
+  `src/modules/janus.mjs` updated accordingly (the `loadEnumMaps` provider
+  query and header/error strings).
+- **Decisions recorded:** near-term focus is login — local email
+  (`Auth_Email`) and OAuth (`OAuth_Account` + `ENUM_Auth_Provider`), with
+  `User_Session` and `User_Event` audit logging; full RBAC administration
+  follows after. `Role`/`Permission`/`Role_Permission` seed finalization is
+  deferred by owner decision (model `Role` has its 6 rows; `Permission`,
+  `Role_Permission`, `User_Permission` still have 0).
+- **Remaining model gaps:** ENUM descriptions still NULL on 404 of 743
+  description-bearing seed rows across 60 tables.
+
+---
+
 Date/Time: 2026-12-09 10:18 AM
 Developer: Geo
 
