@@ -95,11 +95,7 @@ ALTER TABLE `Person` MODIFY COLUMN `height` DECIMAL(18,4) UNSIGNED NULL;
 ALTER TABLE `Person` MODIFY COLUMN `weight` DECIMAL(18,4) UNSIGNED NULL;
 
 -- Position_QS
-ALTER TABLE `Position_QS` MODIFY COLUMN `qs_level` DECIMAL(18,4) UNSIGNED NOT NULL COMMENT 'May refer to:
-* Education level attained (incremental)
-* Hours of relevant training
-* Years of relevant experience
-* Eligibility id';
+ALTER TABLE `Position_QS` MODIFY COLUMN `qs_level` DECIMAL(18,4) UNSIGNED NOT NULL COMMENT 'May refer to: * Education level attained (incremental) * Hours of relevant training * Years of relevant experience * Eligibility id';
 
 -- Remittance_Detail
 ALTER TABLE `Remittance_Detail` MODIFY COLUMN `amount` DECIMAL(18,4) UNSIGNED NOT NULL;
