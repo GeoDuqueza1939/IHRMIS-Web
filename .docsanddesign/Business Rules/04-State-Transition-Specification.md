@@ -1,0 +1,114 @@
+# IHRMIS
+# State Transition Specification
+
+## Purpose
+
+Defines allowable status changes for all major entities.
+
+---
+
+# Security Tokens
+
+CREATED
+→ CONSUMED
+→ EXPIRED
+→ REVOKED
+
+---
+
+# Unlink Requests
+
+PENDING
+→ APPROVED
+→ REJECTED
+→ CANCELLED
+
+---
+
+# Schedule Requests
+
+DRAFT
+→ SUBMITTED
+
+SUBMITTED
+→ APPROVED
+→ REJECTED
+→ CANCELLED
+
+---
+
+# Schedule Assignments
+
+ACTIVE
+→ ENDED
+
+ACTIVE
+→ SUPERSEDED
+
+---
+
+# Workloads
+
+ONGOING
+→ PENDING
+→ WAITING_FOR_ACTION
+→ FINISHED
+→ TRANSFERRED
+→ CANCELLED
+
+PENDING
+→ ONGOING
+→ FINISHED
+
+WAITING_FOR_ACTION
+→ ONGOING
+→ FINISHED
+
+---
+
+# Payroll
+
+DRAFT
+→ GENERATED
+
+GENERATED
+→ APPROVED
+→ CANCELLED
+
+APPROVED
+→ FINALIZED
+
+FINALIZED
+→ REOPENED
+
+---
+
+# Payroll Component Versions
+
+DRAFT
+→ ACTIVE
+
+ACTIVE
+→ SUPERSEDED
+
+---
+
+# Cases
+
+OPEN
+→ UNDER_REVIEW
+→ RESOLVED
+→ CLOSED
+
+OPEN
+→ DISMISSED
+
+---
+
+# User Sessions
+
+ACTIVE
+→ EXPIRED
+
+ACTIVE
+→ REVOKED
