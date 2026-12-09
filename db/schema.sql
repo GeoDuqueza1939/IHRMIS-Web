@@ -1,5 +1,5 @@
 -- Schema generated from .docsanddesign/DB-ERD.mwb
--- by tools/mwb-ddl.mjs on 2026-12-09T02:24:18.490Z
+-- by tools/mwb-ddl.mjs on 2026-12-09T05:26:16.987Z
 -- DO NOT hand-edit: the .mwb model is the source of truth; regenerate.
 
 CREATE DATABASE IF NOT EXISTS `ihrmis` CHARACTER SET utf8 COLLATE utf8_general_ci;
@@ -1264,7 +1264,7 @@ CREATE TABLE `Location` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci;
 
 CREATE TABLE `Payroll` (
-  `payrollId` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `payrollId` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `payroll_type` TINYINT UNSIGNED NOT NULL DEFAULT 1,
   `payroll_period_start` DATE NOT NULL,
   `payroll_period_end` DATE NOT NULL,
@@ -1880,6 +1880,7 @@ CREATE TABLE `User` (
   KEY `fk_User_ENUM_User_Status_idx` (`status`),
   KEY `fk_User_ENUM_User_Type_idx` (`user_type`),
   UNIQUE KEY `username_UNIQUE` (`username`),
+  UNIQUE KEY `personId_UNIQUE` (`personId`),
   CONSTRAINT `fk_User_Person1` FOREIGN KEY (`personId`) REFERENCES `Person` (`personId`) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `fk_User_ENUM_User_Status` FOREIGN KEY (`status`) REFERENCES `ENUM_User_Status` (`status`) ON DELETE RESTRICT ON UPDATE CASCADE,
   CONSTRAINT `fk_User_ENUM_User_Type` FOREIGN KEY (`user_type`) REFERENCES `ENUM_User_Type` (`user_type`) ON DELETE RESTRICT ON UPDATE CASCADE
@@ -1974,16 +1975,19 @@ CREATE TABLE `Case_History` (
 CREATE TABLE `Case_Party` (
   `case_partyId` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `caseId` BIGINT UNSIGNED NOT NULL,
-  `empno` VARCHAR(50) NOT NULL,
+  `empno` VARCHAR(50) NULL COMMENT 'Use for employees',
+  `personId` BIGINT UNSIGNED NOT NULL,
   `case_role` TINYINT UNSIGNED NOT NULL,
   `remarks` LONGTEXT NULL,
   PRIMARY KEY (`case_partyId`),
   KEY `fk_Case_Party_Case_Registry1_idx` (`caseId`),
   KEY `fk_Case_Party_ENUM_Case_Role1_idx` (`case_role`),
   KEY `fk_Case_Party_Employee1_idx` (`empno`),
+  KEY `fk_Case_Party_Person1_idx` (`personId`),
   CONSTRAINT `fk_Case_Party_Case_Registry1` FOREIGN KEY (`caseId`) REFERENCES `Case` (`caseId`) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `fk_Case_Party_ENUM_Case_Role1` FOREIGN KEY (`case_role`) REFERENCES `ENUM_Case_Role` (`case_role`) ON DELETE RESTRICT ON UPDATE CASCADE,
-  CONSTRAINT `fk_Case_Party_Employee1` FOREIGN KEY (`empno`) REFERENCES `Employee` (`empno`) ON DELETE RESTRICT ON UPDATE CASCADE
+  CONSTRAINT `fk_Case_Party_Employee1` FOREIGN KEY (`empno`) REFERENCES `Employee` (`empno`) ON DELETE RESTRICT ON UPDATE CASCADE,
+  CONSTRAINT `fk_Case_Party_Person1` FOREIGN KEY (`personId`) REFERENCES `Person` (`personId`) ON DELETE RESTRICT ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci;
 
 CREATE TABLE `Case_Tag` (
@@ -2536,7 +2540,7 @@ CREATE TABLE `Incumbency` (
   `designationId` BIGINT UNSIGNED NULL COMMENT 'Ignored when either plantilla item number or positionId is specified',
   `empno` VARCHAR(50) NOT NULL,
   `employment_status` TINYINT UNSIGNED NOT NULL,
-  `salaryId` FLOAT UNSIGNED NOT NULL COMMENT 'This should point to permanent entries in the Salary table to track applicable changes in SGd and non-SGd salary (including promotion, demotion, decrease in SG due to disciplinary action, step increments, etc.)',
+  `salaryId` INT UNSIGNED NOT NULL COMMENT 'This should point to permanent entries in the Salary table to track applicable changes in SGd and non-SGd salary (including promotion, demotion, decrease in SG due to disciplinary action, step increments, etc.)',
   `hr_action` TINYINT UNSIGNED NOT NULL DEFAULT 0,
   `start_date` DATE NULL COMMENT 'Tentative if left blank',
   `end_date` DATE NULL COMMENT 'Blank for current incumbents',
@@ -2952,7 +2956,7 @@ CREATE TABLE `Schedule_Assignment` (
   `positionId` BIGINT UNSIGNED NULL COMMENT 'Non-template positions only',
   `plantilla_item_number` VARCHAR(50) NULL COMMENT 'Prefer employee number over Plantilla item number',
   `scheduleId` BIGINT UNSIGNED NOT NULL,
-  `requestId` VARCHAR(45) NOT NULL,
+  `requestId` BIGINT UNSIGNED NOT NULL,
   `is_override` TINYINT UNSIGNED NOT NULL DEFAULT 0,
   `effective_start` DATE NOT NULL,
   `effective_end` DATE NULL COMMENT 'NULL means indefinite schedule assignment.',
@@ -2973,7 +2977,7 @@ CREATE TABLE `Schedule_Assignment` (
 
 CREATE TABLE `Team_Member` (
   `memberId` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  `teamId` INT UNSIGNED NOT NULL,
+  `teamId` BIGINT UNSIGNED NOT NULL,
   `empno` VARCHAR(50) NOT NULL,
   `team_role` BIGINT UNSIGNED NOT NULL,
   `assigned` DATETIME NOT NULL,
@@ -3044,7 +3048,7 @@ CREATE TABLE `Attendance_Log` (
   `attendance_date` DATE NOT NULL,
   `attendance_status` TINYINT UNSIGNED NOT NULL DEFAULT 0,
   `source` TINYINT UNSIGNED NOT NULL DEFAULT 0,
-  `shiftId` BIGINT UNSIGNED NULL,
+  `assignmentId` BIGINT UNSIGNED NULL,
   `time_in` TIME NULL,
   `time_out` TIME NULL,
   `late_minutes` SMALLINT UNSIGNED NOT NULL DEFAULT 0,
@@ -3062,11 +3066,13 @@ CREATE TABLE `Attendance_Log` (
   KEY `fk_Attendance_Log_ENUM_Attendance_Source1_idx` (`source`),
   KEY `fk_Attendance_Log_ENUM_Attendance_Status1_idx` (`attendance_status`),
   KEY `fk_Attendance_Log_ENUM_Half_Day_Type1_idx` (`half_day_type`),
+  KEY `fk_Attendance_Log_Schedule_Assignment1_idx` (`assignmentId`),
   CONSTRAINT `fk_Attendance_Log_Employee1` FOREIGN KEY (`empno`) REFERENCES `Employee` (`empno`) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `fk_Attendance_Log_Leave_Request1` FOREIGN KEY (`leave_requestId`) REFERENCES `Leave_Request` (`leave_requestId`) ON DELETE SET NULL ON UPDATE CASCADE,
   CONSTRAINT `fk_Attendance_Log_ENUM_Attendance_Source1` FOREIGN KEY (`source`) REFERENCES `ENUM_Attendance_Source` (`source`) ON DELETE RESTRICT ON UPDATE CASCADE,
   CONSTRAINT `fk_Attendance_Log_ENUM_Attendance_Status1` FOREIGN KEY (`attendance_status`) REFERENCES `ENUM_Attendance_Status` (`status`) ON DELETE RESTRICT ON UPDATE CASCADE,
-  CONSTRAINT `fk_Attendance_Log_ENUM_Half_Day_Type1` FOREIGN KEY (`half_day_type`) REFERENCES `ENUM_Half_Day_Type` (`half_day_type`) ON DELETE RESTRICT ON UPDATE CASCADE
+  CONSTRAINT `fk_Attendance_Log_ENUM_Half_Day_Type1` FOREIGN KEY (`half_day_type`) REFERENCES `ENUM_Half_Day_Type` (`half_day_type`) ON DELETE RESTRICT ON UPDATE CASCADE,
+  CONSTRAINT `fk_Attendance_Log_Schedule_Assignment1` FOREIGN KEY (`assignmentId`) REFERENCES `Schedule_Assignment` (`assignmentId`) ON DELETE NO ACTION ON UPDATE NO ACTION
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci COMMENT='Daily attendance record per employee';
 
 CREATE TABLE `Employee_Deduction_Exemption` (
