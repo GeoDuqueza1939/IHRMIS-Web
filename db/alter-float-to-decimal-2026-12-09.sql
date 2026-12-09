@@ -27,11 +27,15 @@ ALTER TABLE `Criterion` MODIFY COLUMN `max` DECIMAL(18,4) NULL;
 ALTER TABLE `Criterion` MODIFY COLUMN `min` DECIMAL(18,4) NULL;
 ALTER TABLE `Criterion` MODIFY COLUMN `weight` DECIMAL(18,4) NULL;
 
--- ENUM_PPST_Indicator
+-- ENUM_PPST_Indicator / ENUM_PPST_Strand (FK pair: drop FK, convert
+-- both columns, re-add FK — MODIFY on an FK column fails with ERROR 1832
+-- even with FOREIGN_KEY_CHECKS=0)
+ALTER TABLE `ENUM_PPST_Indicator` DROP FOREIGN KEY `fk_ENUM_PPST_Indicator_ENUM_PPST_Strand1`;
 ALTER TABLE `ENUM_PPST_Indicator` MODIFY COLUMN `ppst_strand` DECIMAL(18,4) UNSIGNED NOT NULL;
-
--- ENUM_PPST_Strand
 ALTER TABLE `ENUM_PPST_Strand` MODIFY COLUMN `ppst_strand` DECIMAL(18,4) UNSIGNED NOT NULL;
+ALTER TABLE `ENUM_PPST_Indicator` ADD CONSTRAINT `fk_ENUM_PPST_Indicator_ENUM_PPST_Strand1`
+  FOREIGN KEY (`ppst_strand`) REFERENCES `ENUM_PPST_Strand` (`ppst_strand`)
+  ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- Eligibility
 ALTER TABLE `Eligibility` MODIFY COLUMN `rating` DECIMAL(18,4) UNSIGNED NULL;
