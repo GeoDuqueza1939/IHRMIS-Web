@@ -1,5 +1,5 @@
 -- Schema generated from .docsanddesign/DB-ERD.mwb
--- by tools/mwb-ddl.mjs on 2026-12-03T02:09:30.584Z
+-- by tools/mwb-ddl.mjs on 2026-12-09T02:24:18.490Z
 -- DO NOT hand-edit: the .mwb model is the source of truth; regenerate.
 
 CREATE DATABASE IF NOT EXISTS `ihrmis` CHARACTER SET utf8 COLLATE utf8_general_ci;
@@ -42,6 +42,17 @@ CREATE TABLE `ENUM_Attendance_Status` (
   PRIMARY KEY (`status`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci COMMENT='Attendance status values: Not specified, Present, Absent, Late/Tardy, Undertime, Half Day, Excused, On Leave, On Travel, On Remote Work';
 
+CREATE TABLE `ENUM_Auth_Provider` (
+  `provider` TINYINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `name` VARCHAR(50) NOT NULL,
+  `code` VARCHAR(50) NULL,
+  `description` LONGTEXT NULL,
+  PRIMARY KEY (`provider`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci COMMENT='0: Unknown
+1: Local
+2: Google-DepEd
+3: Microsoft 365-DepEd';
+
 CREATE TABLE `ENUM_Base_Amount_Source` (
   `base_amount_source` TINYINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `name` VARCHAR(100) NOT NULL,
@@ -56,7 +67,7 @@ CREATE TABLE `ENUM_Base_Amount_Source` (
 6: Annual Salary/Wage';
 
 CREATE TABLE `ENUM_Billing_Status` (
-  `billing_status` TINYINT NOT NULL AUTO_INCREMENT,
+  `billing_status` TINYINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `name` VARCHAR(20) NOT NULL,
   `description` LONGTEXT NULL,
   PRIMARY KEY (`billing_status`)
@@ -191,6 +202,14 @@ CREATE TABLE `ENUM_Criterion_Type` (
 3: Selection
 4: Incremental';
 
+CREATE TABLE `ENUM_Data_Type` (
+  `data_type` TINYINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `name` VARCHAR(20) NOT NULL,
+  `code` VARCHAR(20) NULL,
+  `description` LONGTEXT NULL,
+  PRIMARY KEY (`data_type`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci;
+
 CREATE TABLE `ENUM_Day_Type` (
   `day_type` TINYINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `name` VARCHAR(100) NOT NULL,
@@ -230,7 +249,7 @@ CREATE TABLE `ENUM_Disability_Type` (
 9: Speech and Language Impairment';
 
 CREATE TABLE `ENUM_Disbursement_Status` (
-  `disbursement_status` TINYINT NOT NULL AUTO_INCREMENT,
+  `disbursement_status` TINYINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `name` VARCHAR(10) NOT NULL,
   `description` LONGTEXT NULL,
   PRIMARY KEY (`disbursement_status`)
@@ -251,7 +270,7 @@ CREATE TABLE `ENUM_Doc_Req_Action` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci;
 
 CREATE TABLE `ENUM_Doc_Req_Status` (
-  `document_request_status` TINYINT NOT NULL AUTO_INCREMENT,
+  `document_request_status` TINYINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `name` VARCHAR(10) NOT NULL,
   `description` LONGTEXT NULL,
   PRIMARY KEY (`document_request_status`)
@@ -332,14 +351,6 @@ CREATE TABLE `ENUM_Engagement_Term` (
 6: College Internship/On-the-Job Training (OJT)
 7: Workplace/Industry Immersion (SHS)';
 
-CREATE TABLE `ENUM_Event_Type` (
-  `event_type` TINYINT NOT NULL AUTO_INCREMENT,
-  `name` VARCHAR(45) NOT NULL,
-  `code` VARCHAR(45) NOT NULL,
-  `description` LONGTEXT NULL,
-  PRIMARY KEY (`event_type`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci;
-
 CREATE TABLE `ENUM_Fund_Source` (
   `position_classification` TINYINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `name` VARCHAR(100) NOT NULL,
@@ -399,7 +410,7 @@ CREATE TABLE `ENUM_HR_Action` (
 27: Revocation of Office Order/Special Order';
 
 CREATE TABLE `ENUM_Half_Day_Type` (
-  `half_day_type` TINYINT NOT NULL AUTO_INCREMENT,
+  `half_day_type` TINYINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `name` VARCHAR(10) NOT NULL,
   `description` LONGTEXT NULL,
   PRIMARY KEY (`half_day_type`)
@@ -461,14 +472,14 @@ CREATE TABLE `ENUM_Item_Status` (
 ';
 
 CREATE TABLE `ENUM_LD_Delivery_Type` (
-  `delivery_type` TINYINT NOT NULL AUTO_INCREMENT,
+  `delivery_type` TINYINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `name` VARCHAR(10) NOT NULL,
   `description` LONGTEXT NULL,
   PRIMARY KEY (`delivery_type`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci;
 
 CREATE TABLE `ENUM_LD_Plan_Action` (
-  `ld_plan_action` TINYINT NOT NULL AUTO_INCREMENT,
+  `ld_plan_action` TINYINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `name` VARCHAR(10) NOT NULL,
   `description` LONGTEXT NULL,
   PRIMARY KEY (`ld_plan_action`)
@@ -483,7 +494,7 @@ CREATE TABLE `ENUM_LD_Plan_Action` (
 8: Completed';
 
 CREATE TABLE `ENUM_LD_Plan_Status` (
-  `ld_plan_status` TINYINT NOT NULL AUTO_INCREMENT,
+  `ld_plan_status` TINYINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `name` VARCHAR(10) NOT NULL,
   `description` LONGTEXT NULL,
   `is_terminal` TINYINT UNSIGNED NOT NULL,
@@ -526,16 +537,6 @@ CREATE TABLE `ENUM_Location_Type` (
 6: City/Municipality/Town
 7: State/Province
 8: Country';
-
-CREATE TABLE `ENUM_OAuth_Provider` (
-  `provider` TINYINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  `name` VARCHAR(50) NOT NULL,
-  `description` LONGTEXT NULL,
-  PRIMARY KEY (`provider`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci COMMENT='0: Not specified
-1: Local
-2: Google
-3: Microsoft 365';
 
 CREATE TABLE `ENUM_Org_Level` (
   `org_level` TINYINT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -663,7 +664,7 @@ CREATE TABLE `ENUM_Payroll_Attendance_Basis` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci;
 
 CREATE TABLE `ENUM_Payroll_Component_Type` (
-  `component_type` TINYINT NOT NULL AUTO_INCREMENT,
+  `component_type` TINYINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `name` VARCHAR(10) NOT NULL,
   `code` VARCHAR(5) NOT NULL,
   `description` LONGTEXT NULL,
@@ -674,7 +675,7 @@ CREATE TABLE `ENUM_Payroll_Component_Type` (
 3: Employer Contribution';
 
 CREATE TABLE `ENUM_Payroll_Disbursement_Type` (
-  `disbursement_type` TINYINT NOT NULL AUTO_INCREMENT,
+  `disbursement_type` TINYINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `name` VARCHAR(10) NOT NULL,
   `description` LONGTEXT NULL,
   PRIMARY KEY (`disbursement_type`)
@@ -844,7 +845,7 @@ CREATE TABLE `ENUM_Remittance_Entity_Type` (
 5: Savings Fund';
 
 CREATE TABLE `ENUM_Remittance_Status` (
-  `remittance_status` TINYINT NOT NULL AUTO_INCREMENT,
+  `remittance_status` TINYINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `name` VARCHAR(10) NOT NULL,
   `description` LONGTEXT NULL,
   PRIMARY KEY (`remittance_status`)
@@ -890,6 +891,15 @@ CREATE TABLE `ENUM_Schedule_Type` (
 2: Full Flexi
 3: Shifting
 4: Session';
+
+CREATE TABLE `ENUM_Security_Token_Purpose` (
+  `purpose` TINYINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `name` VARCHAR(100) NOT NULL,
+  `code` VARCHAR(50) NOT NULL,
+  `description` LONGTEXT NULL,
+  PRIMARY KEY (`purpose`),
+  UNIQUE KEY `code_UNIQUE` (`code`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci;
 
 CREATE TABLE `ENUM_Sex` (
   `sex` TINYINT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -956,6 +966,14 @@ CREATE TABLE `ENUM_Time_Unit` (
 10: school year
 11: year';
 
+CREATE TABLE `ENUM_Token_Target_Type` (
+  `target_type` TINYINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `name` VARCHAR(50) NOT NULL,
+  `description` LONGTEXT NULL,
+  `code` VARCHAR(50) NULL,
+  PRIMARY KEY (`target_type`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci;
+
 CREATE TABLE `ENUM_Training_Type` (
   `training_type` TINYINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `name` VARCHAR(45) NOT NULL,
@@ -971,19 +989,34 @@ CREATE TABLE `ENUM_Training_Type` (
 7: Educational Supervision
 ...';
 
+CREATE TABLE `ENUM_Unlink_Request_Status` (
+  `status` TINYINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `name` VARCHAR(10) NOT NULL,
+  `code` VARCHAR(45) NULL,
+  `description` LONGTEXT NULL,
+  PRIMARY KEY (`status`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci;
+
+CREATE TABLE `ENUM_User_Event_Type` (
+  `event_type` SMALLINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `name` VARCHAR(50) NOT NULL,
+  `code` VARCHAR(50) NULL,
+  `description` LONGTEXT NULL,
+  PRIMARY KEY (`event_type`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci;
+
 CREATE TABLE `ENUM_User_Status` (
   `status` TINYINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `name` VARCHAR(50) NOT NULL,
+  `code` VARCHAR(50) NOT NULL,
   `description` LONGTEXT NULL,
   PRIMARY KEY (`status`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci COMMENT='0: Not specified
-1: Active
-2: Inactive
-3: Separated';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci;
 
 CREATE TABLE `ENUM_User_Type` (
   `user_type` TINYINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `name` VARCHAR(50) NOT NULL,
+  `code` VARCHAR(50) NOT NULL,
   `description` LONGTEXT NULL,
   PRIMARY KEY (`user_type`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci COMMENT='0: Not specified
@@ -1043,10 +1076,15 @@ CREATE TABLE `File_Format` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci COMMENT='One row per servable format variant (code is the app handle); ids explicit 0-based, 0 = Unknown';
 
 CREATE TABLE `Information_System` (
-  `info_sysId` INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  `sys_name` VARCHAR(255) NOT NULL,
-  `sys_abbrev` VARCHAR(45) NOT NULL,
-  PRIMARY KEY (`info_sysId`)
+  `systemId` TINYINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `name` VARCHAR(100) NOT NULL,
+  `code` VARCHAR(50) NOT NULL COMMENT 'Internal identifier',
+  `description` VARCHAR(500) NOT NULL,
+  `version` VARCHAR(50) NULL,
+  `isActive` TINYINT NOT NULL DEFAULT 1,
+  `added_on` DATETIME NOT NULL,
+  PRIMARY KEY (`systemId`),
+  UNIQUE KEY `code_UNIQUE` (`code`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci;
 
 CREATE TABLE `Leave_Type` (
@@ -1057,7 +1095,7 @@ CREATE TABLE `Leave_Type` (
   `is_paid` TINYINT UNSIGNED NOT NULL DEFAULT 1,
   `is_credit_bearing` TINYINT UNSIGNED NOT NULL DEFAULT 1,
   `is_convertible` TINYINT UNSIGNED NOT NULL DEFAULT 0,
-  `max_days_per_year` DECIMAL(6,2) NULL,
+  `max_days_per_year` DECIMAL(6,2) UNSIGNED NULL,
   `requires_attachment` TINYINT UNSIGNED NOT NULL DEFAULT 0,
   `requires_medical_certificate` TINYINT UNSIGNED NOT NULL DEFAULT 0,
   `notice_days` SMALLINT UNSIGNED NOT NULL DEFAULT 0,
@@ -1083,6 +1121,15 @@ CREATE TABLE `Payroll_Legal_Basis` (
   PRIMARY KEY (`legal_basisId`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci;
 
+CREATE TABLE `Permission` (
+  `permissionId` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `code` VARCHAR(80) NOT NULL,
+  `name` VARCHAR(120) NOT NULL,
+  `description` LONGTEXT NULL,
+  PRIMARY KEY (`permissionId`),
+  UNIQUE KEY `uq_Right_code` (`code`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci COMMENT='Seed rights (minimum): rights.assign, roles.assign, users.manage, users.link.approve';
+
 CREATE TABLE `Plantilla_Item_Lineage` (
   `item_lineageId` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `original_item` VARCHAR(50) NOT NULL,
@@ -1105,20 +1152,13 @@ CREATE TABLE `RSP_Checklist` (
   PRIMARY KEY (`rsp_checklistId`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci;
 
-CREATE TABLE `Right` (
-  `rightId` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  `code` VARCHAR(80) NOT NULL,
-  `name` VARCHAR(120) NOT NULL,
-  `description` LONGTEXT NULL,
-  PRIMARY KEY (`rightId`),
-  UNIQUE KEY `uq_Right_code` (`code`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci COMMENT='Seed rights (minimum): rights.assign, roles.assign, users.manage, users.link.approve';
-
 CREATE TABLE `Role` (
   `roleId` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `code` VARCHAR(50) NOT NULL,
   `name` VARCHAR(100) NOT NULL,
   `description` LONGTEXT NULL,
+  `is_system` TINYINT UNSIGNED NOT NULL DEFAULT 0 COMMENT 'TRUE for system roles, FALSE for organizational roles',
+  `created_on` DATETIME NOT NULL,
   PRIMARY KEY (`roleId`),
   UNIQUE KEY `uq_Role_code` (`code`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci COMMENT='Seed: JOB_APPLICANT (default for new users), EXT_USER, REG_EMP, HRMO, SYS_ADMIN, TOP_MGMT';
@@ -1146,8 +1186,8 @@ CREATE TABLE `Criterion` (
   `max` FLOAT NULL,
   `ceiling` FLOAT NULL,
   `weight` FLOAT NULL,
-  `contributor` TINYINT NULL DEFAULT 0 COMMENT 'Mark true if criteria may be shared by multiple contributors. Use case in outstanding accomplishments',
-  `selection` TINYINT NULL DEFAULT 0 COMMENT 'Mark if sub-items of criteria are options.',
+  `contributor` TINYINT UNSIGNED NOT NULL DEFAULT 0 COMMENT 'Mark true if criteria may be shared by multiple contributors. Use case in outstanding accomplishments',
+  `selection` TINYINT UNSIGNED NOT NULL DEFAULT 0 COMMENT 'Mark if sub-items of criteria are options.',
   `parent_criteriaId` BIGINT UNSIGNED NULL COMMENT 'When NULL, this record represents a criteria set',
   PRIMARY KEY (`criterionId`),
   KEY `fk_RSP_Criterion_ENUM_QS_Type1_idx` (`qs_type`),
@@ -1160,7 +1200,7 @@ CREATE TABLE `ENUM_Award_Type` (
   `award_type` TINYINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `name` VARCHAR(100) NOT NULL,
   `description` VARCHAR(45) NULL,
-  `cycle` TINYINT NULL COMMENT 'Will not use time units shorter than a ''day''',
+  `cycle` TINYINT UNSIGNED NULL COMMENT 'Will not use time units shorter than a ''day''',
   PRIMARY KEY (`award_type`),
   KEY `fk_ENUM_Award_Type_ENUM_Time_Unit1_idx` (`cycle`),
   CONSTRAINT `fk_ENUM_Award_Type_ENUM_Time_Unit1` FOREIGN KEY (`cycle`) REFERENCES `ENUM_Time_Unit` (`time_unit`) ON DELETE RESTRICT ON UPDATE CASCADE
@@ -1171,7 +1211,7 @@ CREATE TABLE `ENUM_Award_Type` (
 ...';
 
 CREATE TABLE `ENUM_Competency` (
-  `competency` TINYINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `competency` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `name` VARCHAR(100) NOT NULL,
   `description` LONGTEXT NULL,
   `competency_type` TINYINT UNSIGNED NOT NULL,
@@ -1200,18 +1240,6 @@ CREATE TABLE `ENUM_PPST_Strand` (
   PRIMARY KEY (`ppst_strand`),
   KEY `fk_ENUM_PPST_Strand_ENUM_PPST_Domain1_idx` (`ppst_domain`),
   CONSTRAINT `fk_ENUM_PPST_Strand_ENUM_PPST_Domain1` FOREIGN KEY (`ppst_domain`) REFERENCES `ENUM_PPST_Domain` (`ppst_domain`) ON DELETE RESTRICT ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci;
-
-CREATE TABLE `ENUM_Setting` (
-  `setting` TINYINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  `name` VARCHAR(45) NOT NULL,
-  `description` LONGTEXT NULL COMMENT 'If description is not blank, name shall be treated as a title.',
-  `info_sysId` INT UNSIGNED NOT NULL,
-  `default_value_text` LONGTEXT NULL,
-  `default_value_num` FLOAT UNSIGNED NULL,
-  PRIMARY KEY (`setting`),
-  KEY `fk_ENUM_Setting_Information_System1_idx` (`info_sysId`),
-  CONSTRAINT `fk_ENUM_Setting_Information_System1` FOREIGN KEY (`info_sysId`) REFERENCES `Information_System` (`info_sysId`) ON DELETE NO ACTION ON UPDATE NO ACTION
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci;
 
 CREATE TABLE `KRA_Domain` (
@@ -1281,14 +1309,14 @@ CREATE TABLE `RSP_Increment_Rubric` (
   CONSTRAINT `fk_RSP_Increment_Rubric_ENUM_Position_Category1` FOREIGN KEY (`position_category`) REFERENCES `ENUM_Position_Category` (`position_category`) ON DELETE RESTRICT ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci;
 
-CREATE TABLE `Role_Right` (
+CREATE TABLE `Role_Permission` (
   `roleId` BIGINT UNSIGNED NOT NULL,
-  `rightId` BIGINT UNSIGNED NOT NULL,
-  PRIMARY KEY (`roleId`, `rightId`),
+  `permissionId` BIGINT UNSIGNED NOT NULL,
+  PRIMARY KEY (`roleId`, `permissionId`),
   KEY `fk_Role_Right_Role1_idx` (`roleId`),
-  KEY `fk_Role_Right_Right1_idx` (`rightId`),
+  KEY `fk_Role_Right_Right1_idx` (`permissionId`),
   CONSTRAINT `fk_Role_Right_Role1` FOREIGN KEY (`roleId`) REFERENCES `Role` (`roleId`) ON DELETE CASCADE ON UPDATE NO ACTION,
-  CONSTRAINT `fk_Role_Right_Right1` FOREIGN KEY (`rightId`) REFERENCES `Right` (`rightId`) ON DELETE CASCADE ON UPDATE NO ACTION
+  CONSTRAINT `fk_Role_Right_Right1` FOREIGN KEY (`permissionId`) REFERENCES `Permission` (`permissionId`) ON DELETE CASCADE ON UPDATE NO ACTION
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci;
 
 CREATE TABLE `Salary_Schedule` (
@@ -1321,6 +1349,23 @@ CREATE TABLE `Schedule` (
   CONSTRAINT `fk_Schedule_ENUM_Schedule_Type1` FOREIGN KEY (`schedule_type`) REFERENCES `ENUM_Schedule_Type` (`schedule_type`) ON DELETE RESTRICT ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci;
 
+CREATE TABLE `Settings_Definition` (
+  `settingId` SMALLINT UNSIGNED NOT NULL,
+  `systemId` TINYINT UNSIGNED NOT NULL,
+  `data_type` TINYINT UNSIGNED NOT NULL,
+  `name` VARCHAR(150) NOT NULL,
+  `code` VARCHAR(100) NOT NULL,
+  `description` LONGTEXT NULL COMMENT 'If description is not blank, name shall be treated as a title.',
+  `default_value` TEXT NULL,
+  `is_user_configurable` TINYINT UNSIGNED NOT NULL DEFAULT 0,
+  `created_on` DATETIME NOT NULL,
+  PRIMARY KEY (`settingId`),
+  KEY `fk_Settings_Definition_ENUM_Data_Type1_idx` (`data_type`),
+  KEY `fk_Settings_Definition_Information_System1_idx` (`systemId`),
+  CONSTRAINT `fk_Settings_Definition_ENUM_Data_Type1` FOREIGN KEY (`data_type`) REFERENCES `ENUM_Data_Type` (`data_type`) ON DELETE NO ACTION ON UPDATE NO ACTION,
+  CONSTRAINT `fk_Settings_Definition_Information_System1` FOREIGN KEY (`systemId`) REFERENCES `Information_System` (`systemId`) ON DELETE NO ACTION ON UPDATE NO ACTION
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci;
+
 CREATE TABLE `Tag_Item` (
   `tag_itemId` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `tagsId` BIGINT UNSIGNED NOT NULL,
@@ -1349,7 +1394,7 @@ CREATE TABLE `ENUM_Competency_Indicator` (
   `competency_index` TINYINT NULL,
   `name` VARCHAR(100) NOT NULL,
   `description` LONGTEXT NULL,
-  `competency` TINYINT UNSIGNED NOT NULL,
+  `competency` BIGINT UNSIGNED NOT NULL,
   PRIMARY KEY (`competency_indicator`),
   KEY `fk_ENUM_PM_Competency_ENUM_PM_Competency_Indicator1_idx` (`competency`),
   CONSTRAINT `fk_ENUM_PM_Competency_ENUM_PM_Competency_Indicator1` FOREIGN KEY (`competency`) REFERENCES `ENUM_Competency` (`competency`) ON DELETE RESTRICT ON UPDATE CASCADE
@@ -1390,16 +1435,6 @@ CREATE TABLE `Salary` (
   CONSTRAINT `fk_Salary_ENUM_Time_Unit1` FOREIGN KEY (`salary_period`) REFERENCES `ENUM_Time_Unit` (`time_unit`) ON DELETE RESTRICT ON UPDATE CASCADE,
   CONSTRAINT `fk_Salary_Salary_Schedule1` FOREIGN KEY (`salary_scheduleId`) REFERENCES `Salary_Schedule` (`salary_scheduleId`) ON DELETE RESTRICT ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci COMMENT='Should include salary tables from previous years and specific salaries from affiliate offices/agencies (for LSB, etc.)';
-
-CREATE TABLE `Setting` (
-  `settingId` INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  `setting` TINYINT UNSIGNED NOT NULL,
-  `setting_value_text` LONGTEXT NULL,
-  `setting_value_num` FLOAT NULL,
-  PRIMARY KEY (`settingId`),
-  KEY `fk_Setting_ENUM_Setting1_idx` (`setting`),
-  CONSTRAINT `fk_Setting_ENUM_Setting1` FOREIGN KEY (`setting`) REFERENCES `ENUM_Setting` (`setting`) ON DELETE NO ACTION ON UPDATE NO ACTION
-) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci COMMENT='Will contain the global settings ';
 
 CREATE TABLE `Sponsored_Award` (
   `sponsored_awardId` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -1445,9 +1480,9 @@ CREATE TABLE `Duty` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci COMMENT='Duties and responsibilities';
 
 CREATE TABLE `ENUM_PPST_Rubric` (
-  `rubric` TINYINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `rubric` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `ppst_indicator` VARCHAR(10) NOT NULL,
-  `ppst_indicator_level` TINYINT NOT NULL,
+  `ppst_indicator_level` TINYINT UNSIGNED NOT NULL,
   `description` VARCHAR(500) NOT NULL,
   PRIMARY KEY (`rubric`),
   KEY `fk_COT_Rubric_ENUM_PPST_Indicator1_idx` (`ppst_indicator`),
@@ -1722,7 +1757,7 @@ CREATE TABLE `Implementing_Unit` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci COMMENT='For DepEd only';
 
 CREATE TABLE `Membership` (
-  `membershipId` BIGINT NOT NULL,
+  `membershipId` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `role` VARCHAR(255) NOT NULL,
   `orgId` BIGINT UNSIGNED NOT NULL,
   `remarks` LONGTEXT NULL,
@@ -1738,7 +1773,7 @@ CREATE TABLE `Nominee` (
   `nomineeId` INT UNSIGNED NOT NULL AUTO_INCREMENT,
   `personId` BIGINT UNSIGNED NOT NULL COMMENT 'A nominee can also be a non-employee. Likewise, connecting the nominee to person data rather that employee data will ensure continuity in case of changes to employee number.',
   `sponsored_awardId` BIGINT UNSIGNED NOT NULL,
-  `isAwardee` TINYINT NOT NULL DEFAULT 0 COMMENT 'Mark as TRUE when nominee is selected as an awardee.',
+  `isAwardee` TINYINT UNSIGNED NOT NULL DEFAULT 0 COMMENT 'Mark as TRUE when nominee is selected as an awardee.',
   PRIMARY KEY (`nomineeId`),
   KEY `fk_Nominee_Sponsored_Award1_idx` (`sponsored_awardId`),
   KEY `fk_Nominee_Person1_idx` (`personId`),
@@ -1767,7 +1802,7 @@ CREATE TABLE `Position` (
   `position_lineageId` BIGINT UNSIGNED NULL,
   `position_category` TINYINT UNSIGNED NOT NULL DEFAULT 0,
   `position_code` VARCHAR(10) NULL COMMENT 'For payroll use',
-  `orgId` BIGINT NULL COMMENT 'Use only for non-Plantilla positions',
+  `orgId` BIGINT UNSIGNED NULL COMMENT 'Use only for non-Plantilla positions',
   `engagement_term` TINYINT UNSIGNED NOT NULL DEFAULT 0,
   `fund_source` TINYINT UNSIGNED NOT NULL DEFAULT 0,
   `salary_grade` TINYINT UNSIGNED NULL COMMENT 'Ignored when salaryId is defined in Incumbency table; salary for SGd positions is computed by getting the step 1 of the effective salary grade',
@@ -1837,13 +1872,14 @@ CREATE TABLE `User` (
   `user_type` TINYINT UNSIGNED NOT NULL DEFAULT 1,
   `failed_attempts` INT UNSIGNED NOT NULL DEFAULT 0,
   `locked_until` DATETIME NULL,
-  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `created_on` DATETIME NOT NULL,
+  `updated_on` DATETIME NOT NULL,
   PRIMARY KEY (`userId`),
   UNIQUE KEY `uq_User_username` (`username`),
   KEY `fk_User_Person1_idx` (`personId`),
   KEY `fk_User_ENUM_User_Status_idx` (`status`),
   KEY `fk_User_ENUM_User_Type_idx` (`user_type`),
+  UNIQUE KEY `username_UNIQUE` (`username`),
   CONSTRAINT `fk_User_Person1` FOREIGN KEY (`personId`) REFERENCES `Person` (`personId`) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `fk_User_ENUM_User_Status` FOREIGN KEY (`status`) REFERENCES `ENUM_User_Status` (`status`) ON DELETE RESTRICT ON UPDATE CASCADE,
   CONSTRAINT `fk_User_ENUM_User_Type` FOREIGN KEY (`user_type`) REFERENCES `ENUM_User_Type` (`user_type`) ON DELETE RESTRICT ON UPDATE CASCADE
@@ -1855,7 +1891,7 @@ CREATE TABLE `Voluntary_Work` (
   `orgId` BIGINT UNSIGNED NOT NULL COMMENT 'Organization record should have both name and address to comply with the corresponding PDS field.',
   `start_date` DATE NOT NULL,
   `end_date` DATE NULL COMMENT 'No end_date shall mean unfinished status.',
-  `number_of_hours` FLOAT NOT NULL COMMENT 'If unfinished, will use date of signing for end_date in reconning the number of hours. This shall not be automatically calculated',
+  `number_of_hours` FLOAT UNSIGNED NOT NULL COMMENT 'If unfinished, will use date of signing for end_date in reconning the number of hours. This shall not be automatically calculated',
   `remarks` LONGTEXT NULL,
   `personId` BIGINT UNSIGNED NOT NULL,
   PRIMARY KEY (`voluntary_workId`),
@@ -1884,6 +1920,22 @@ CREATE TABLE `Work_Experience` (
   CONSTRAINT `fk_Work_Experience_Organization1` FOREIGN KEY (`employerId`) REFERENCES `Organization` (`orgId`) ON DELETE RESTRICT ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci;
 
+CREATE TABLE `Auth_Email` (
+  `auth_emailId` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `userId` BIGINT UNSIGNED NOT NULL,
+  `email_addressId` BIGINT UNSIGNED NOT NULL,
+  `is_primary` TINYINT UNSIGNED NOT NULL DEFAULT 0,
+  `is_verified` TINYINT UNSIGNED NOT NULL DEFAULT 0,
+  `added_on` DATETIME NOT NULL,
+  `verified_on` DATETIME NULL,
+  PRIMARY KEY (`auth_emailId`),
+  UNIQUE KEY `uq_User_Login_email` (`email_addressId`),
+  KEY `fk_User_Login_User1_idx` (`userId`),
+  UNIQUE KEY `email_addressId_UNIQUE` (`email_addressId`),
+  CONSTRAINT `fk_User_Login_User1` FOREIGN KEY (`userId`) REFERENCES `User` (`userId`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `fk_Auth_Email_Email_Address1` FOREIGN KEY (`email_addressId`) REFERENCES `Email_Address` (`email_addressId`) ON DELETE NO ACTION ON UPDATE NO ACTION
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci;
+
 CREATE TABLE `Billing` (
   `billingId` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `entityId` INT UNSIGNED NOT NULL,
@@ -1892,7 +1944,7 @@ CREATE TABLE `Billing` (
   `billing_year` INT UNSIGNED NOT NULL,
   `date_time_received` DATETIME NOT NULL,
   `billing_status` TINYINT UNSIGNED NOT NULL DEFAULT 0,
-  `requires_reprocessing` BIT NOT NULL DEFAULT 0,
+  `requires_reprocessing` TINYINT UNSIGNED NOT NULL DEFAULT 0,
   `reference_number` VARCHAR(50) NULL COMMENT 'May use billing number, invoice number, or any similar serial code that can be audited',
   PRIMARY KEY (`billingId`),
   KEY `fk_Billing_Remittance_Entity1_idx` (`entityId`),
@@ -2035,14 +2087,16 @@ CREATE TABLE `OAuth_Account` (
   `userId` BIGINT UNSIGNED NOT NULL,
   `provider` TINYINT UNSIGNED NOT NULL,
   `subject` VARCHAR(255) NOT NULL,
-  `deped_email` VARCHAR(250) NOT NULL,
+  `institutional_email` VARCHAR(250) NOT NULL,
+  `linked_on` DATETIME NOT NULL,
+  `last_login_on` DATETIME NULL,
   PRIMARY KEY (`oauthId`),
   UNIQUE KEY `uq_OAuth_Account_provider_subject` (`provider`, `subject`),
-  UNIQUE KEY `uq_OAuth_Account_provider_email` (`provider`, `deped_email`),
+  UNIQUE KEY `uq_OAuth_Account_provider_email` (`provider`, `institutional_email`),
   KEY `fk_OAuth_Account_User1_idx` (`userId`),
   KEY `fk_OAuth_Account_ENUM_OAuth_Provider1_idx` (`provider`),
   CONSTRAINT `fk_OAuth_Account_User1` FOREIGN KEY (`userId`) REFERENCES `User` (`userId`) ON DELETE CASCADE ON UPDATE NO ACTION,
-  CONSTRAINT `fk_OAuth_Account_ENUM_OAuth_Provider1` FOREIGN KEY (`provider`) REFERENCES `ENUM_OAuth_Provider` (`provider`) ON DELETE RESTRICT ON UPDATE NO ACTION
+  CONSTRAINT `fk_OAuth_Account_ENUM_OAuth_Provider1` FOREIGN KEY (`provider`) REFERENCES `ENUM_Auth_Provider` (`provider`) ON DELETE RESTRICT ON UPDATE NO ACTION
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci;
 
 CREATE TABLE `Org_Development_Need` (
@@ -2267,7 +2321,7 @@ CREATE TABLE `Schedule_Request` (
   `effective_date` DATE NOT NULL,
   `status` TINYINT UNSIGNED NOT NULL DEFAULT 0,
   `justification` VARCHAR(255) NOT NULL COMMENT 'Justification for the request. May automatically use "WORKFORCE SCHEDULE ASSIGNMENT" if request is for a regular schedule assignment by HR or supervisors.',
-  `resourceId` BIGINT NULL,
+  `resourceId` BIGINT UNSIGNED NULL,
   `approved_by` VARCHAR(50) NULL COMMENT 'Reference to uploaded or generated request letter, if available',
   `approved_on` DATETIME NULL,
   `remarks` LONGTEXT NULL,
@@ -2283,6 +2337,39 @@ CREATE TABLE `Schedule_Request` (
   CONSTRAINT `fk_Schedule_Request_ENUM_Schedule_Request_Status1` FOREIGN KEY (`status`) REFERENCES `ENUM_Schedule_Request_Status` (`status`) ON DELETE RESTRICT ON UPDATE CASCADE,
   CONSTRAINT `fk_Schedule_Request_Employee3` FOREIGN KEY (`approved_by`) REFERENCES `Employee` (`empno`) ON DELETE RESTRICT ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci;
+
+CREATE TABLE `Security_Token` (
+  `tokenId` BIGINT UNSIGNED NOT NULL,
+  `userId` BIGINT UNSIGNED NOT NULL,
+  `purpose` TINYINT UNSIGNED NOT NULL,
+  `target_type` TINYINT UNSIGNED NOT NULL,
+  `targetId` BIGINT NULL,
+  `token_hash` CHAR(64) NOT NULL,
+  `requested_ip_address` VARCHAR(45) NULL,
+  `created_on` DATETIME NOT NULL,
+  `expires_on` DATETIME NOT NULL,
+  `used_on` DATETIME NULL,
+  PRIMARY KEY (`tokenId`),
+  KEY `idx_Verification_Token_hash` (`token_hash`),
+  KEY `fk_Verification_Token_User1_idx` (`userId`),
+  KEY `fk_Security_Token_ENUM_Security_Token_Purpose1_idx` (`purpose`),
+  KEY `idx_Security_Token_expires_on` (`expires_on`),
+  KEY `fk_Security_Token_ENUM_Token_Target_Type1_idx` (`target_type`),
+  CONSTRAINT `fk_Verification_Token_User1` FOREIGN KEY (`userId`) REFERENCES `User` (`userId`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `fk_Security_Token_ENUM_Security_Token_Purpose1` FOREIGN KEY (`purpose`) REFERENCES `ENUM_Security_Token_Purpose` (`purpose`) ON DELETE NO ACTION ON UPDATE NO ACTION,
+  CONSTRAINT `fk_Security_Token_ENUM_Token_Target_Type1` FOREIGN KEY (`target_type`) REFERENCES `ENUM_Token_Target_Type` (`target_type`) ON DELETE NO ACTION ON UPDATE NO ACTION
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci COMMENT='Should have only one active token per target/purpose';
+
+CREATE TABLE `Setting` (
+  `settingId` SMALLINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `value` TEXT NOT NULL,
+  `updated_by` BIGINT UNSIGNED NULL,
+  `updated_on` DATETIME NOT NULL,
+  PRIMARY KEY (`settingId`),
+  KEY `fk_Setting_User1_idx` (`updated_by`),
+  CONSTRAINT `fk_Setting_User1` FOREIGN KEY (`updated_by`) REFERENCES `User` (`userId`) ON DELETE NO ACTION ON UPDATE NO ACTION,
+  CONSTRAINT `fk_Setting_Settings_Definition1` FOREIGN KEY (`settingId`) REFERENCES `Settings_Definition` (`settingId`) ON DELETE NO ACTION ON UPDATE NO ACTION
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci COMMENT='Will contain the global settings ';
 
 CREATE TABLE `Team` (
   `teamId` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -2300,49 +2387,43 @@ CREATE TABLE `Team` (
 
 CREATE TABLE `User_Event` (
   `eventId` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  `userId` BIGINT NULL COMMENT 'User associated with the event. Null for purely system-generated events.',
-  `event_type` SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+  `userId` BIGINT UNSIGNED NOT NULL,
+  `event_type` SMALLINT UNSIGNED NOT NULL,
   `message` VARCHAR(500) NOT NULL,
   `ip_address` VARCHAR(45) NULL,
-  `created_at` DATETIME NOT NULL,
+  `created_on` DATETIME NOT NULL,
   PRIMARY KEY (`eventId`),
-  KEY `fk_User_Event_User1_idx` (`userId`),
-  KEY `fk_User_Event_ENUM_Event_Type1_idx` (`event_type`),
-  CONSTRAINT `fk_User_Event_User1` FOREIGN KEY (`userId`) REFERENCES `User` (`userId`) ON DELETE NO ACTION ON UPDATE CASCADE,
-  CONSTRAINT `fk_User_Event_ENUM_Event_Type1` FOREIGN KEY (`event_type`) REFERENCES `ENUM_Event_Type` (`event_type`) ON DELETE RESTRICT ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci COMMENT='Records user action (in text description) and user action-related events, along with the userId and timestamp; Important for audit trails.';
-
-CREATE TABLE `User_Login` (
-  `loginId` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  `userId` BIGINT UNSIGNED NOT NULL,
-  `email` VARCHAR(250) NOT NULL,
-  `is_primary` BOOLEAN NOT NULL DEFAULT 0,
-  `is_verified` BOOLEAN NOT NULL DEFAULT 0,
-  `provider` TINYINT UNSIGNED NOT NULL DEFAULT 1,
-  PRIMARY KEY (`loginId`),
-  UNIQUE KEY `uq_User_Login_email` (`email`),
-  KEY `fk_User_Login_User1_idx` (`userId`),
-  KEY `fk_User_Login_ENUM_OAuth_Provider1_idx` (`provider`),
-  CONSTRAINT `fk_User_Login_User1` FOREIGN KEY (`userId`) REFERENCES `User` (`userId`) ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT `fk_User_Login_ENUM_OAuth_Provider1` FOREIGN KEY (`provider`) REFERENCES `ENUM_OAuth_Provider` (`provider`) ON DELETE RESTRICT ON UPDATE NO ACTION
+  KEY `idx_User_Event_userId` (`userId`),
+  KEY `idx_User_Event_create_on` (`created_on`),
+  KEY `fk_User_Event_ENUM_User_Event_Type1_idx` (`event_type`),
+  CONSTRAINT `fk_User_Event_User2` FOREIGN KEY (`userId`) REFERENCES `User` (`userId`) ON DELETE NO ACTION ON UPDATE NO ACTION,
+  CONSTRAINT `fk_User_Event_ENUM_User_Event_Type1` FOREIGN KEY (`event_type`) REFERENCES `ENUM_User_Event_Type` (`event_type`) ON DELETE NO ACTION ON UPDATE NO ACTION
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci;
 
-CREATE TABLE `User_Right` (
+CREATE TABLE `User_Permission` (
   `userId` BIGINT UNSIGNED NOT NULL,
   `rightId` BIGINT UNSIGNED NOT NULL,
-  `granted` BOOLEAN NOT NULL DEFAULT 1,
+  `is_granted` TINYINT UNSIGNED NOT NULL DEFAULT 1 COMMENT 'FALSE means EXPLICIT DENY',
+  `granted_by` BIGINT UNSIGNED NOT NULL,
+  `granted_on` DATETIME NOT NULL,
+  `effective_until` DATETIME NULL,
+  `revoked_on` DATETIME NULL,
   PRIMARY KEY (`userId`, `rightId`),
   KEY `fk_User_Right_User1_idx` (`userId`),
-  KEY `fk_User_Right_Right1_idx` (`rightId`),
+  KEY `fk_User_Permission_User1_idx` (`granted_by`),
+  KEY `fk_User_Permission_Permission1_idx` (`rightId`),
   CONSTRAINT `fk_User_Right_User1` FOREIGN KEY (`userId`) REFERENCES `User` (`userId`) ON DELETE CASCADE ON UPDATE NO ACTION,
-  CONSTRAINT `fk_User_Right_Right1` FOREIGN KEY (`rightId`) REFERENCES `Right` (`rightId`) ON DELETE CASCADE ON UPDATE NO ACTION
+  CONSTRAINT `fk_User_Permission_User1` FOREIGN KEY (`granted_by`) REFERENCES `User` (`userId`) ON DELETE NO ACTION ON UPDATE NO ACTION,
+  CONSTRAINT `fk_User_Permission_Permission1` FOREIGN KEY (`rightId`) REFERENCES `Permission` (`permissionId`) ON DELETE NO ACTION ON UPDATE NO ACTION
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci;
 
 CREATE TABLE `User_Role` (
   `userId` BIGINT UNSIGNED NOT NULL,
   `roleId` BIGINT UNSIGNED NOT NULL,
   `granted_by` BIGINT UNSIGNED NULL,
-  `granted_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `granted_on` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `effective_until` DATETIME NULL,
+  `revoked_on` DATETIME NULL,
   PRIMARY KEY (`userId`, `roleId`),
   KEY `fk_User_Role_User1_idx` (`userId`),
   KEY `fk_User_Role_Role1_idx` (`roleId`),
@@ -2352,32 +2433,35 @@ CREATE TABLE `User_Role` (
   CONSTRAINT `fk_User_Role_User2` FOREIGN KEY (`granted_by`) REFERENCES `User` (`userId`) ON DELETE NO ACTION ON UPDATE NO ACTION
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci;
 
-CREATE TABLE `User_Setting` (
-  `settingId` INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  `setting` TINYINT UNSIGNED NOT NULL,
-  `setting_value_text` LONGTEXT NULL,
-  `setting_value_num` FLOAT NULL,
+CREATE TABLE `User_Session` (
+  `sessionId` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `userId` BIGINT UNSIGNED NOT NULL,
-  PRIMARY KEY (`settingId`),
-  KEY `fk_User_Setting_User1_idx` (`userId`),
-  KEY `fk_User_Setting_ENUM_Setting1_idx` (`setting`),
-  CONSTRAINT `fk_User_Setting_User1` FOREIGN KEY (`userId`) REFERENCES `User` (`userId`) ON DELETE NO ACTION ON UPDATE NO ACTION,
-  CONSTRAINT `fk_User_Setting_ENUM_Setting1` FOREIGN KEY (`setting`) REFERENCES `ENUM_Setting` (`setting`) ON DELETE NO ACTION ON UPDATE NO ACTION
-) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci COMMENT='Will contain user settings ';
-
-CREATE TABLE `Verification_Token` (
-  `tokenId` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  `userId` BIGINT UNSIGNED NOT NULL,
-  `loginId` BIGINT UNSIGNED NULL,
-  `token_hash` CHAR(64) NOT NULL,
-  `purpose` ENUM('signup','verify_alt','reset','link') NOT NULL,
-  `expires_at` DATETIME NOT NULL,
-  `used_at` DATETIME NULL,
-  PRIMARY KEY (`tokenId`),
-  KEY `idx_Verification_Token_hash` (`token_hash`),
-  KEY `fk_Verification_Token_User1_idx` (`userId`),
-  CONSTRAINT `fk_Verification_Token_User1` FOREIGN KEY (`userId`) REFERENCES `User` (`userId`) ON DELETE CASCADE ON UPDATE CASCADE
+  `provider` TINYINT UNSIGNED NOT NULL,
+  `session_token_hash` CHAR(64) NOT NULL,
+  `ip_address` VARCHAR(45) NOT NULL,
+  `user_agent` VARCHAR(500) NOT NULL,
+  `device_name` VARCHAR(100) NULL,
+  `is_persistent` TINYINT NOT NULL DEFAULT 0,
+  `created_on` DATETIME NOT NULL,
+  `last_activity_on` DATETIME NOT NULL COMMENT 'Updates while not yet expired or revoked',
+  `expires_on` DATETIME NOT NULL,
+  `revoked_on` DATETIME NULL,
+  PRIMARY KEY (`sessionId`),
+  KEY `fk_User_Session_User1_idx` (`userId`),
+  KEY `fk_User_Session_ENUM_Auth_Provider1_idx` (`provider`),
+  CONSTRAINT `fk_User_Session_User1` FOREIGN KEY (`userId`) REFERENCES `User` (`userId`) ON DELETE NO ACTION ON UPDATE NO ACTION,
+  CONSTRAINT `fk_User_Session_ENUM_Auth_Provider1` FOREIGN KEY (`provider`) REFERENCES `ENUM_Auth_Provider` (`provider`) ON DELETE NO ACTION ON UPDATE NO ACTION
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci;
+
+CREATE TABLE `User_Setting` (
+  `userId` BIGINT UNSIGNED NOT NULL,
+  `settingId` SMALLINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `value` TEXT NOT NULL,
+  `updated_on` DATETIME NOT NULL,
+  PRIMARY KEY (`settingId`, `userId`),
+  KEY `fk_User_Setting_User1_idx` (`userId`),
+  CONSTRAINT `fk_User_Setting_User1` FOREIGN KEY (`userId`) REFERENCES `User` (`userId`) ON DELETE NO ACTION ON UPDATE NO ACTION
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci COMMENT='Will contain user settings ';
 
 CREATE TABLE `Workload` (
   `workloadId` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -2518,9 +2602,10 @@ CREATE TABLE `Leave_Request` (
   `leave_requestId` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `empno` VARCHAR(50) NOT NULL,
   `leave_typeId` BIGINT UNSIGNED NOT NULL,
+  `filed_on` DATETIME NOT NULL,
   `start_date` DATE NOT NULL,
   `end_date` DATE NOT NULL,
-  `total_days` DECIMAL(6,2) NOT NULL DEFAULT 0,
+  `total_days` DECIMAL(6,2) UNSIGNED NOT NULL DEFAULT 0,
   `leave_status` TINYINT UNSIGNED NOT NULL DEFAULT 0,
   `is_paid` TINYINT UNSIGNED NOT NULL DEFAULT 1,
   `recommended_by` VARCHAR(50) NULL,
@@ -2529,7 +2614,6 @@ CREATE TABLE `Leave_Request` (
   `approved_on` DATETIME NULL,
   `disapproval_reason` LONGTEXT NULL,
   `remarks` LONGTEXT NULL,
-  `timestamp` DATETIME NOT NULL,
   `resourceId` BIGINT UNSIGNED NULL,
   PRIMARY KEY (`leave_requestId`),
   KEY `fk_Leave_Request_Employee1_idx` (`empno`),
@@ -2596,7 +2680,7 @@ CREATE TABLE `PM_Issuance` (
   `name` VARCHAR(255) NOT NULL COMMENT 'Name of issuance; may use the abbreviated number and series, if available.',
   `description` LONGTEXT NULL COMMENT 'May include a description if the name is provided is not descriptive enough',
   `pm_cycleId` BIGINT UNSIGNED NOT NULL,
-  `resourceId` BIGINT NULL,
+  `resourceId` BIGINT UNSIGNED NULL,
   PRIMARY KEY (`issuanceId`),
   KEY `fk_PM_Issuance_Resource1_idx` (`resourceId`),
   KEY `fk_PM_Issuance_PM_Cycle1_idx` (`pm_cycleId`),
@@ -2791,7 +2875,7 @@ CREATE TABLE `RSP_Issuance` (
   `name` VARCHAR(255) NOT NULL COMMENT 'Name of issuance; may use the abbreviated number and series, if available.',
   `description` LONGTEXT NULL COMMENT 'May include a description if the name is provided is not descriptive enough',
   `rsp_cycleId` BIGINT UNSIGNED NOT NULL,
-  `resourceId` BIGINT NULL,
+  `resourceId` BIGINT UNSIGNED NULL,
   PRIMARY KEY (`issuanceId`),
   KEY `fk_RSP_Issuance_RSP_Cycle1_idx` (`rsp_cycleId`),
   KEY `fk_RSP_Issuance_Resource1_idx` (`resourceId`),
@@ -2919,15 +3003,21 @@ CREATE TABLE `Unlink_Request` (
   `requestId` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `userId` BIGINT UNSIGNED NOT NULL,
   `oauthId` BIGINT UNSIGNED NOT NULL,
-  `status` ENUM('pending','approved','rejected') NOT NULL DEFAULT 'pending',
-  `requested_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `decided_by` BIGINT UNSIGNED NULL,
-  `decided_at` DATETIME NULL,
+  `status` TINYINT UNSIGNED NOT NULL,
+  `reason` TEXT NULL,
+  `requested_on` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `approved_by` BIGINT UNSIGNED NULL,
+  `approved_on` DATETIME NULL,
+  `completed_on` DATETIME NULL,
   PRIMARY KEY (`requestId`),
   KEY `fk_Unlink_Request_User1_idx` (`userId`),
   KEY `fk_Unlink_Request_OAuth_Account1_idx` (`oauthId`),
+  KEY `fk_Unlink_Request_User2_idx` (`approved_by`),
+  KEY `fk_Unlink_Request_ENUM_Unlink_Request_Status1_idx` (`status`),
   CONSTRAINT `fk_Unlink_Request_User1` FOREIGN KEY (`userId`) REFERENCES `User` (`userId`) ON DELETE CASCADE ON UPDATE NO ACTION,
-  CONSTRAINT `fk_Unlink_Request_OAuth_Account1` FOREIGN KEY (`oauthId`) REFERENCES `OAuth_Account` (`oauthId`) ON DELETE CASCADE ON UPDATE NO ACTION
+  CONSTRAINT `fk_Unlink_Request_OAuth_Account1` FOREIGN KEY (`oauthId`) REFERENCES `OAuth_Account` (`oauthId`) ON DELETE CASCADE ON UPDATE NO ACTION,
+  CONSTRAINT `fk_Unlink_Request_User2` FOREIGN KEY (`approved_by`) REFERENCES `User` (`userId`) ON DELETE NO ACTION ON UPDATE NO ACTION,
+  CONSTRAINT `fk_Unlink_Request_ENUM_Unlink_Request_Status1` FOREIGN KEY (`status`) REFERENCES `ENUM_Unlink_Request_Status` (`status`) ON DELETE NO ACTION ON UPDATE NO ACTION
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci;
 
 CREATE TABLE `Workload_Transaction` (
@@ -2936,7 +3026,7 @@ CREATE TABLE `Workload_Transaction` (
   `start_time` DATETIME NOT NULL,
   `end_time` DATETIME NULL COMMENT 'NULL means ONGOING status',
   `workload_status` TINYINT UNSIGNED NOT NULL,
-  `result_value` FLOAT NOT NULL DEFAULT 0 COMMENT 'Capture measurable output',
+  `result_value` FLOAT UNSIGNED NOT NULL DEFAULT 0 COMMENT 'Capture measurable output',
   `forwarded_to` VARCHAR(50) NULL COMMENT 'For Finished, Waiting for Action, and Transferred status. ',
   `remarks` LONGTEXT NULL,
   PRIMARY KEY (`workload_transactionId`),
@@ -3072,7 +3162,7 @@ CREATE TABLE `LD_Program` (
   `delivery_type` TINYINT UNSIGNED NOT NULL,
   `org_level` TINYINT UNSIGNED NOT NULL COMMENT 'The governance level of this program (i.e., sponsored by the CO, by the RO, by the DO, or by an office, unit, or school). Use Unknown if external',
   `target_participants_description` LONGTEXT NULL,
-  `ld_planId` BIGINT NULL,
+  `ld_planId` BIGINT UNSIGNED NULL,
   PRIMARY KEY (`ld_programId`),
   KEY `fk_LD_Program_Employee1_idx` (`proponent`),
   KEY `fk_LD_Program_ENUM_LD_Delivery_Type1_idx` (`delivery_type`),
@@ -3151,7 +3241,7 @@ CREATE TABLE `Payroll_Component_Version` (
   `component_versionId` INT UNSIGNED NOT NULL AUTO_INCREMENT,
   `componentId` INT UNSIGNED NOT NULL,
   `version_name` VARCHAR(50) NOT NULL COMMENT 'Version name defined by user',
-  `version_number` INT NOT NULL COMMENT 'Automatically generated version number for component',
+  `version_number` INT UNSIGNED NOT NULL COMMENT 'Automatically generated version number for component',
   `amount_strategy` TINYINT UNSIGNED NOT NULL DEFAULT 0,
   `fixed_amount` FLOAT UNSIGNED NOT NULL DEFAULT 0 COMMENT 'Fixed default value defined in tables, policies, or legal bases; leave as zero (0) if computed from other amounts',
   `base_amount_source` TINYINT UNSIGNED NOT NULL DEFAULT 1,
@@ -3466,13 +3556,13 @@ CREATE TABLE `Payroll_Item` (
   `component_type_snapshot` VARCHAR(45) NOT NULL,
   `deduction_codeId` INT UNSIGNED NULL COMMENT 'NULL for earnings',
   `fixed_amount` FLOAT UNSIGNED NOT NULL DEFAULT 0 COMMENT 'Fixed default value defined in tables, policies, or legal bases; leave as zero (0) if computed from other amounts',
-  `quantity` FLOAT NOT NULL DEFAULT 1 COMMENT 'May specify number of hours, months, year, etc. Default is 1',
+  `quantity` FLOAT UNSIGNED NOT NULL DEFAULT 1 COMMENT 'May specify number of hours, months, year, etc. Default is 1',
   `rate` FLOAT UNSIGNED NOT NULL DEFAULT 1 COMMENT 'Default is 100% of base amount',
   `base_amount` FLOAT UNSIGNED NOT NULL,
   `amount` FLOAT UNSIGNED NOT NULL,
   `taxable_amount` FLOAT UNSIGNED NOT NULL DEFAULT 0,
   `source_type` VARCHAR(20) NOT NULL COMMENT 'Identify source of item; mnemonic aid only',
-  `sourceId` BIGINT NULL COMMENT 'Identify source of item; mnemonic aid only',
+  `sourceId` BIGINT UNSIGNED NULL COMMENT 'Identify source of item; mnemonic aid only',
   `remarks` LONGTEXT NULL,
   PRIMARY KEY (`payroll_itemId`),
   KEY `fk_Payroll_Item_Payroll_Payee1_idx` (`payeeId`),
@@ -3525,7 +3615,7 @@ CREATE TABLE `Training` (
   `end_date` DATE NULL,
   `duration` FLOAT UNSIGNED NULL COMMENT 'API should compute duration if start_date and end_date are provided using an 8 hours of training per day standard. It is recommended to always supply this data using the actual traiining certification.',
   `time_unit` TINYINT UNSIGNED NULL COMMENT 'Always encode with duration. Prefer hours, whenever possible',
-  `cpd_units_earned` FLOAT NULL,
+  `cpd_units_earned` FLOAT UNSIGNED NULL,
   `remarks` LONGTEXT NULL,
   `personId` BIGINT UNSIGNED NOT NULL,
   `ld_programId` BIGINT UNSIGNED NULL COMMENT 'Used if Training is a Learning and Development initiative sponsored or managed under the office.',
@@ -3576,7 +3666,7 @@ CREATE TABLE `Applicant_Checklist` (
 CREATE TABLE `Applicant_Evaluation` (
   `evaluationId` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `application_code` VARCHAR(50) NOT NULL,
-  `initial` TINYINT NOT NULL DEFAULT 1,
+  `initial` TINYINT UNSIGNED NOT NULL DEFAULT 1,
   `ierId` BIGINT UNSIGNED NULL COMMENT 'ierId and carId cannot both be set',
   `carId` BIGINT UNSIGNED NULL COMMENT 'ierId and carId cannot both be set',
   PRIMARY KEY (`evaluationId`),
@@ -3642,7 +3732,7 @@ CREATE TABLE `Payroll_Calculation_Audit` (
 
 CREATE TABLE `Performance_Indicator` (
   `performance_indicatorId` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  `performance_objectiveId` BIGINT NOT NULL,
+  `performance_objectiveId` BIGINT UNSIGNED NOT NULL,
   `pm_indicator_type` TINYINT UNSIGNED NOT NULL COMMENT 'The absence of indicators for an indicator type shall mean a blank for that indicator type.',
   `indicator` VARCHAR(1000) NOT NULL COMMENT 'A clear statement of conditions that need to be met for this indicator.',
   `assigned_score` TINYINT UNSIGNED NULL COMMENT 'An assigned score from 1 to 5.',
@@ -3736,8 +3826,8 @@ CREATE TABLE `Applicant_Score` (
 
 CREATE TABLE `LD_Need` (
   `needId` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  `need_summaryId` BIGINT NOT NULL,
-  `development_needId` BIGINT NOT NULL,
+  `need_summaryId` BIGINT UNSIGNED NOT NULL,
+  `development_needId` BIGINT UNSIGNED NOT NULL,
   PRIMARY KEY (`needId`),
   KEY `fk_LD_Need_LD_Need_Summary1_idx` (`need_summaryId`),
   KEY `fk_LD_Need_PM_Development_Need1_idx` (`development_needId`),
@@ -3885,6 +3975,10 @@ INSERT INTO `ENUM_Attendance_Status` (`status`, `name`, `description`) VALUES (7
 INSERT INTO `ENUM_Attendance_Status` (`status`, `name`, `description`) VALUES (8, 'On Leave', 'Approved leave form') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
 INSERT INTO `ENUM_Attendance_Status` (`status`, `name`, `description`) VALUES (9, 'On Travel', 'Travel order or travel authority') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
 INSERT INTO `ENUM_Attendance_Status` (`status`, `name`, `description`) VALUES (10, 'On Remote Work', 'Official issuance for remote work') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
+INSERT INTO `ENUM_Auth_Provider` (`provider`, `name`, `description`, `code`) VALUES (0, 'Unknown', 'Unknown authentication provider.', 'UNKNOWN') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_Auth_Provider` (`provider`, `name`, `description`, `code`) VALUES (1, 'Local', 'Username/email and password authentication.', 'LOCAL') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_Auth_Provider` (`provider`, `name`, `description`, `code`) VALUES (2, 'Google-DepEd', 'Authentication using a DepEd-managed Google account.', 'GOOGLE_DEPED') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_Auth_Provider` (`provider`, `name`, `description`, `code`) VALUES (3, 'Microsoft 365-DepEd', 'Authentication using a DepEd-managed Microsoft 365 account.', 'MICROSOFT365_DEPED') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
 INSERT INTO `ENUM_Base_Amount_Source` (`base_amount_source`, `name`, `description`) VALUES (0, 'Specified amount', NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
 INSERT INTO `ENUM_Base_Amount_Source` (`base_amount_source`, `name`, `description`) VALUES (1, 'Salary/Wage', 'Basic pay only') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
 INSERT INTO `ENUM_Base_Amount_Source` (`base_amount_source`, `name`, `description`) VALUES (2, 'Gross pay', 'Basic plus allowances plus incentives') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
@@ -3948,6 +4042,15 @@ INSERT INTO `ENUM_Criterion_Type` (`name`, `description`, `criterion_type`) VALU
 INSERT INTO `ENUM_Criterion_Type` (`name`, `description`, `criterion_type`) VALUES ('Cumulative', NULL, 2) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
 INSERT INTO `ENUM_Criterion_Type` (`name`, `description`, `criterion_type`) VALUES ('Selection', NULL, 3) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
 INSERT INTO `ENUM_Criterion_Type` (`name`, `description`, `criterion_type`) VALUES ('Incremental', NULL, 4) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
+INSERT INTO `ENUM_Data_Type` (`data_type`, `name`, `description`, `code`) VALUES (0, 'Unknown', NULL, 'UNKNOWN') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_Data_Type` (`data_type`, `name`, `description`, `code`) VALUES (1, 'String', NULL, 'STRING') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_Data_Type` (`data_type`, `name`, `description`, `code`) VALUES (2, 'Integer', NULL, 'INTEGER') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_Data_Type` (`data_type`, `name`, `description`, `code`) VALUES (3, 'Decimal', NULL, 'DECIMAL') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_Data_Type` (`data_type`, `name`, `description`, `code`) VALUES (4, 'Boolean', NULL, 'BOOLEAN') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_Data_Type` (`data_type`, `name`, `description`, `code`) VALUES (5, 'Time', NULL, 'TIME') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_Data_Type` (`data_type`, `name`, `description`, `code`) VALUES (6, 'Date', NULL, 'DATE') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_Data_Type` (`data_type`, `name`, `description`, `code`) VALUES (7, 'DateTime', NULL, 'DATETIME') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_Data_Type` (`data_type`, `name`, `description`, `code`) VALUES (8, 'JSON', NULL, 'JSON') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
 INSERT INTO `ENUM_Day_Type` (`day_type`, `name`, `description`) VALUES (1, 'Not specified', '') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
 INSERT INTO `ENUM_Day_Type` (`day_type`, `name`, `description`) VALUES (2, 'Regular Workday', 'Regular workday') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
 INSERT INTO `ENUM_Day_Type` (`day_type`, `name`, `description`) VALUES (3, 'Rest Day', 'Rest day') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
@@ -4037,57 +4140,6 @@ INSERT INTO `ENUM_Engagement_Term` (`name`, `engagement_term`, `description`) VA
 INSERT INTO `ENUM_Engagement_Term` (`name`, `engagement_term`, `description`) VALUES ('Government Internship Program (GIP)', 5, NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
 INSERT INTO `ENUM_Engagement_Term` (`name`, `engagement_term`, `description`) VALUES ('College Internship/On-the-Job Training (OJT)', 6, NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
 INSERT INTO `ENUM_Engagement_Term` (`name`, `engagement_term`, `description`) VALUES ('Workplace/Industry Immersion (SHS)', 7, NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
-INSERT INTO `ENUM_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (0, 'Unknown Event', 'UNKNOWN', 'Event type is unknown, unspecified, or no longer recognized.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
-INSERT INTO `ENUM_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (1, 'Login Attempt', 'LOGIN_ATTEMPT', 'User submitted credentials for authentication.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
-INSERT INTO `ENUM_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (2, 'Login Successful', 'LOGIN_SUCCESS', 'User successfully authenticated.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
-INSERT INTO `ENUM_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (3, 'Login Failed', 'LOGIN_FAILED', 'Authentication attempt failed.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
-INSERT INTO `ENUM_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (4, 'Logout', 'LOGOUT', 'User ended an authenticated session.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
-INSERT INTO `ENUM_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (5, 'Session Expired', 'SESSION_EXPIRED', 'Session automatically expired due to timeout or inactivity.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
-INSERT INTO `ENUM_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (6, 'Password Changed', 'PASSWORD_CHANGED', 'User password was successfully changed.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
-INSERT INTO `ENUM_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (7, 'Password Reset Requested', 'PASSWORD_RESET_REQUESTED', 'User initiated password reset.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
-INSERT INTO `ENUM_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (8, 'Password Reset Completed', 'PASSWORD_RESET_COMPLETED', 'Password reset process completed successfully.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
-INSERT INTO `ENUM_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (9, 'Account Locked', 'ACCOUNT_LOCKED', 'Account locked due to policy or administrative action.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
-INSERT INTO `ENUM_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (10, 'Account Unlocked', 'ACCOUNT_UNLOCKED', 'Account unlocked or reactivated.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
-INSERT INTO `ENUM_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (11, 'User Created', 'USER_CREATED', 'New user account created.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
-INSERT INTO `ENUM_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (12, 'User Updated', 'USER_UPDATED', 'User account details modified.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
-INSERT INTO `ENUM_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (13, 'User Activated', 'USER_ACTIVATED', 'User account activated.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
-INSERT INTO `ENUM_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (14, 'User Deactivated', 'USER_DEACTIVATED', 'User account disabled.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
-INSERT INTO `ENUM_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (15, 'User Deleted', 'USER_DELETED', 'User account removed from the system.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
-INSERT INTO `ENUM_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (16, 'Email Verified', 'EMAIL_VERIFIED', 'Email verification completed successfully.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
-INSERT INTO `ENUM_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (17, 'Verification Token Generated', 'TOKEN_GENERATED', 'Verification token generated for a user action.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
-INSERT INTO `ENUM_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (18, 'Verification Token Used', 'TOKEN_USED', 'Verification token successfully consumed.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
-INSERT INTO `ENUM_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (19, 'Verification Token Expired', 'TOKEN_EXPIRED', 'Verification token expired before use.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
-INSERT INTO `ENUM_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (20, 'OAuth Account Linked', 'OAUTH_LINKED', 'External OAuth account linked to a user account.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
-INSERT INTO `ENUM_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (21, 'OAuth Account Unlinked', 'OAUTH_UNLINKED', 'External OAuth account removed from a user account.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
-INSERT INTO `ENUM_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (22, 'Role Granted', 'ROLE_GRANTED', 'Security role assigned to a user.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
-INSERT INTO `ENUM_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (23, 'Role Revoked', 'ROLE_REVOKED', 'Security role removed from a user.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
-INSERT INTO `ENUM_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (24, 'Direct Right Granted', 'RIGHT_GRANTED', 'System right granted directly to a user.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
-INSERT INTO `ENUM_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (25, 'Direct Right Revoked', 'RIGHT_REVOKED', 'System right revoked directly from a user.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
-INSERT INTO `ENUM_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (26, 'Access Denied', 'ACCESS_DENIED', 'Attempted operation blocked due to insufficient permissions.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
-INSERT INTO `ENUM_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (27, 'User Setting Changed', 'USER_SETTING_CHANGED', 'User preference or personalized setting modified.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
-INSERT INTO `ENUM_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (28, 'System Setting Changed', 'SYSTEM_SETTING_CHANGED', 'System-wide configuration modified.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
-INSERT INTO `ENUM_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (29, 'Data Exported', 'DATA_EXPORTED', 'User exported information from the system.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
-INSERT INTO `ENUM_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (30, 'Suspicious Activity Detected', 'SUSPICIOUS_ACTIVITY', 'Potentially abnormal or risky behavior detected.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
-INSERT INTO `ENUM_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (31, 'Document Signed', 'DOCUMENT_SIGNED', 'User completed a digital document signing operation.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
-INSERT INTO `ENUM_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (32, 'File Uploaded', 'FILE_UPLOADED', 'User uploaded a document or attachment.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
-INSERT INTO `ENUM_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (33, 'File Deleted', 'FILE_DELETED', 'User removed a document or attachment.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
-INSERT INTO `ENUM_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (34, 'API Access Granted', 'API_ACCESS_GRANTED', 'API access credentials or integration permissions granted.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
-INSERT INTO `ENUM_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (35, 'API Access Revoked', 'API_ACCESS_REVOKED', 'API access credentials or integration permissions revoked.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
-INSERT INTO `ENUM_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (36, 'Impersonation Started', 'IMPERSONATION_STARTED', 'Administrator began acting as another user.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
-INSERT INTO `ENUM_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (37, 'Impersonation Ended', 'IMPERSONATION_ENDED', 'Administrator stopped acting as another user.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
-INSERT INTO `ENUM_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (38, 'Multi-Factor Authentication Enabled', 'MFA_ENABLED', 'Multi-factor authentication enabled for the account.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
-INSERT INTO `ENUM_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (39, 'Multi-Factor Authentication Disabled', 'MFA_DISABLED', 'Multi-factor authentication disabled for the account.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
-INSERT INTO `ENUM_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (40, 'Account Verification Requested', 'ACCOUNT_VERIFICATION_REQUESTED', 'Verification process initiated for an account.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
-INSERT INTO `ENUM_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (41, 'Account Verification Completed', 'ACCOUNT_VERIFICATION_COMPLETED', 'Verification process completed successfully.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
-INSERT INTO `ENUM_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (42, 'Security Question Updated', 'SECURITY_QUESTION_UPDATED', 'Security questions or recovery information modified.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
-INSERT INTO `ENUM_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (43, 'Terms Accepted', 'TERMS_ACCEPTED', 'User accepted terms, policies, or agreements.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
-INSERT INTO `ENUM_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (44, 'Privacy Consent Updated', 'PRIVACY_CONSENT_UPDATED', 'User updated data privacy or consent preferences.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
-INSERT INTO `ENUM_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (45, 'Bulk User Import', 'USER_IMPORT', 'User accounts imported in bulk.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
-INSERT INTO `ENUM_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (46, 'Bulk User Export', 'USER_EXPORT', 'User account information exported in bulk.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
-INSERT INTO `ENUM_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (47, 'User Profile Viewed', 'USER_PROFILE_VIEWED', 'Administrative viewing of another user''s profile.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
-INSERT INTO `ENUM_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (48, 'Failed Authorization Check', 'AUTHORIZATION_FAILURE', 'Operation rejected due to failed authorization validation.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
-INSERT INTO `ENUM_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (49, 'Account Automatically Deactivated', 'AUTO_DEACTIVATION', 'System automatically deactivated an account based on policy.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
-INSERT INTO `ENUM_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (50, 'Account Automatically Reactivated', 'AUTO_REACTIVATION', 'System automatically reactivated an account based on policy or administrative action.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
 INSERT INTO `ENUM_Fund_Source` (`position_classification`, `name`, `description`) VALUES (0, 'None', NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
 INSERT INTO `ENUM_Fund_Source` (`position_classification`, `name`, `description`) VALUES (1, 'MOOE', NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
 INSERT INTO `ENUM_Fund_Source` (`position_classification`, `name`, `description`) VALUES (2, 'Sub-ARO', NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
@@ -4203,10 +4255,6 @@ INSERT INTO `ENUM_Location_Type` (`location_type`, `name`, `description`) VALUES
 INSERT INTO `ENUM_Location_Type` (`location_type`, `name`, `description`) VALUES (6, 'City/Municipality/Town', 'Cities should have ''City'' as part of their name') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
 INSERT INTO `ENUM_Location_Type` (`location_type`, `name`, `description`) VALUES (7, 'State/Province', NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
 INSERT INTO `ENUM_Location_Type` (`location_type`, `name`, `description`) VALUES (8, 'Country', NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
-INSERT INTO `ENUM_OAuth_Provider` (`provider`, `name`, `description`) VALUES (0, 'Not specified', NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
-INSERT INTO `ENUM_OAuth_Provider` (`provider`, `name`, `description`) VALUES (1, 'Local', NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
-INSERT INTO `ENUM_OAuth_Provider` (`provider`, `name`, `description`) VALUES (2, 'Google', NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
-INSERT INTO `ENUM_OAuth_Provider` (`provider`, `name`, `description`) VALUES (3, 'Microsoft 365', NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
 INSERT INTO `ENUM_Org_Level` (`description`, `org_level`, `name`) VALUES ('Unknown organizational level', 0, 'Unknown') ON DUPLICATE KEY UPDATE `description`=VALUES(`description`), `name`=VALUES(`name`);
 INSERT INTO `ENUM_Org_Level` (`description`, `org_level`, `name`) VALUES (NULL, 1, 'International') ON DUPLICATE KEY UPDATE `description`=VALUES(`description`), `name`=VALUES(`name`);
 INSERT INTO `ENUM_Org_Level` (`description`, `org_level`, `name`) VALUES ('Government hierarchy outside or above the Department of Education', 2, 'National') ON DUPLICATE KEY UPDATE `description`=VALUES(`description`), `name`=VALUES(`name`);
@@ -4437,6 +4485,17 @@ INSERT INTO `ENUM_Schedule_Type` (`schedule_type`, `name`, `description`) VALUES
 INSERT INTO `ENUM_Schedule_Type` (`schedule_type`, `name`, `description`) VALUES (2, 'Full Flexi', 'Login anytime from 7am to 9am; Should complete 8-hour work and 1-hour lunchbreak; No grace period') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
 INSERT INTO `ENUM_Schedule_Type` (`schedule_type`, `name`, `description`) VALUES (3, 'Shifting', 'Rotating schedule; Should complete 8-hour work, inclusive of breaktimes; Possibly with grace period') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
 INSERT INTO `ENUM_Schedule_Type` (`schedule_type`, `name`, `description`) VALUES (4, 'Session', 'Variable work schedule; May assign multiple sessions per employee; Breaktimes not included; Use for teachers and part-timers') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
+INSERT INTO `ENUM_Security_Token_Purpose` (`purpose`, `name`, `description`, `code`) VALUES (0, 'Unknown', 'Unknown purpose.', 'UNKNOWN') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_Security_Token_Purpose` (`purpose`, `name`, `description`, `code`) VALUES (1, 'Email Verification', 'Verify ownership of an authentication email address.', 'EMAIL_VERIFICATION') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_Security_Token_Purpose` (`purpose`, `name`, `description`, `code`) VALUES (2, 'Password Reset', 'Reset account password.', 'PASSWORD_RESET') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_Security_Token_Purpose` (`purpose`, `name`, `description`, `code`) VALUES (3, 'Email Change', 'Confirm email address replacement.', 'EMAIL_CHANGE') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_Security_Token_Purpose` (`purpose`, `name`, `description`, `code`) VALUES (4, 'Account Recovery', 'Recover access to account.', 'ACCOUNT_RECOVERY') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_Security_Token_Purpose` (`purpose`, `name`, `description`, `code`) VALUES (5, 'OAuth Link', 'Confirm OAuth account linking.', 'OAUTH_LINK') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_Security_Token_Purpose` (`purpose`, `name`, `description`, `code`) VALUES (6, 'OAuth Unlink', 'Confirm OAuth account unlinking.', 'OAUTH_UNLINK') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_Security_Token_Purpose` (`purpose`, `name`, `description`, `code`) VALUES (7, 'Account Deletion', 'Confirm account deletion request.', 'ACCOUNT_DELETION') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_Security_Token_Purpose` (`purpose`, `name`, `description`, `code`) VALUES (8, 'Privacy Request', 'Confirm privacy-related requests.', 'PRIVACY_REQUEST') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_Security_Token_Purpose` (`purpose`, `name`, `description`, `code`) VALUES (9, 'MFA Verification', 'Verify MFA challenge response.', 'MFA_VERIFICATION') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_Security_Token_Purpose` (`purpose`, `name`, `description`, `code`) VALUES (10, 'Magic Login Link', 'Passwordless login via emailed link.', 'MAGIC_LINK_LOGIN') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
 INSERT INTO `ENUM_Sex` (`description`, `name`, `sex`) VALUES (NULL, 'Not specified', 0) ON DUPLICATE KEY UPDATE `description`=VALUES(`description`), `name`=VALUES(`name`);
 INSERT INTO `ENUM_Sex` (`description`, `name`, `sex`) VALUES (NULL, 'Male', 1) ON DUPLICATE KEY UPDATE `description`=VALUES(`description`), `name`=VALUES(`name`);
 INSERT INTO `ENUM_Sex` (`description`, `name`, `sex`) VALUES (NULL, 'Female', 2) ON DUPLICATE KEY UPDATE `description`=VALUES(`description`), `name`=VALUES(`name`);
@@ -4469,6 +4528,12 @@ INSERT INTO `ENUM_Time_Unit` (`time_unit`, `description`, `name`) VALUES (8, NUL
 INSERT INTO `ENUM_Time_Unit` (`time_unit`, `description`, `name`) VALUES (9, NULL, 'semester') ON DUPLICATE KEY UPDATE `description`=VALUES(`description`), `name`=VALUES(`name`);
 INSERT INTO `ENUM_Time_Unit` (`time_unit`, `description`, `name`) VALUES (10, NULL, 'school year') ON DUPLICATE KEY UPDATE `description`=VALUES(`description`), `name`=VALUES(`name`);
 INSERT INTO `ENUM_Time_Unit` (`time_unit`, `description`, `name`) VALUES (11, NULL, 'year') ON DUPLICATE KEY UPDATE `description`=VALUES(`description`), `name`=VALUES(`name`);
+INSERT INTO `ENUM_Token_Target_Type` (`target_type`, `name`, `description`, `code`) VALUES (0, 'Unknown', 'UNKNOWN', '') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_Token_Target_Type` (`target_type`, `name`, `description`, `code`) VALUES (1, 'User', 'USER', '') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_Token_Target_Type` (`target_type`, `name`, `description`, `code`) VALUES (2, 'Auth Email', 'AUTH_EMAIL', '') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_Token_Target_Type` (`target_type`, `name`, `description`, `code`) VALUES (3, 'OAuth Account', 'OAUTH_ACCOUNT', '') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_Token_Target_Type` (`target_type`, `name`, `description`, `code`) VALUES (4, 'User Session', 'USER_SESSION', '') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_Token_Target_Type` (`target_type`, `name`, `description`, `code`) VALUES (5, 'Unlink Request', 'UNLINK_REQUEST', '') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
 INSERT INTO `ENUM_Training_Type` (`description`, `name`, `training_type`) VALUES (NULL, 'Other/Personal Development', 0) ON DUPLICATE KEY UPDATE `description`=VALUES(`description`), `name`=VALUES(`name`);
 INSERT INTO `ENUM_Training_Type` (`description`, `name`, `training_type`) VALUES (NULL, 'Managerial', 1) ON DUPLICATE KEY UPDATE `description`=VALUES(`description`), `name`=VALUES(`name`);
 INSERT INTO `ENUM_Training_Type` (`description`, `name`, `training_type`) VALUES (NULL, 'Supervisory', 2) ON DUPLICATE KEY UPDATE `description`=VALUES(`description`), `name`=VALUES(`name`);
@@ -4477,13 +4542,80 @@ INSERT INTO `ENUM_Training_Type` (`description`, `name`, `training_type`) VALUES
 INSERT INTO `ENUM_Training_Type` (`description`, `name`, `training_type`) VALUES (NULL, 'Pedagogy', 5) ON DUPLICATE KEY UPDATE `description`=VALUES(`description`), `name`=VALUES(`name`);
 INSERT INTO `ENUM_Training_Type` (`description`, `name`, `training_type`) VALUES (NULL, 'Learning Area', 6) ON DUPLICATE KEY UPDATE `description`=VALUES(`description`), `name`=VALUES(`name`);
 INSERT INTO `ENUM_Training_Type` (`description`, `name`, `training_type`) VALUES (NULL, 'Educational Supervision', 7) ON DUPLICATE KEY UPDATE `description`=VALUES(`description`), `name`=VALUES(`name`);
-INSERT INTO `ENUM_User_Status` (`status`, `name`, `description`) VALUES (0, 'Not specified', NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
-INSERT INTO `ENUM_User_Status` (`status`, `name`, `description`) VALUES (1, 'Active', NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
-INSERT INTO `ENUM_User_Status` (`status`, `name`, `description`) VALUES (2, 'Inactive', NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
-INSERT INTO `ENUM_User_Status` (`status`, `name`, `description`) VALUES (3, 'Separated', NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
-INSERT INTO `ENUM_User_Type` (`user_type`, `name`, `description`) VALUES (0, 'Not specified', NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
-INSERT INTO `ENUM_User_Type` (`user_type`, `name`, `description`) VALUES (1, 'External', NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
-INSERT INTO `ENUM_User_Type` (`user_type`, `name`, `description`) VALUES (2, 'Employee', NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
+INSERT INTO `ENUM_Unlink_Request_Status` (`status`, `name`, `description`, `code`) VALUES (0, 'Unknown', 'Request status is unknown or unspecified.', 'UNKNOWN') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_Unlink_Request_Status` (`status`, `name`, `description`, `code`) VALUES (1, 'Draft', 'Request has been created but not yet submitted.', 'DRAFT') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_Unlink_Request_Status` (`status`, `name`, `description`, `code`) VALUES (2, 'Pending Review', 'Request is awaiting review or approval.', 'PENDING_REVIEW') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_Unlink_Request_Status` (`status`, `name`, `description`, `code`) VALUES (3, 'Approved', 'Request has been approved and awaits execution.', 'APPROVED') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_Unlink_Request_Status` (`status`, `name`, `description`, `code`) VALUES (4, 'Rejected', 'Request has been rejected.', 'REJECTED') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_Unlink_Request_Status` (`status`, `name`, `description`, `code`) VALUES (5, 'Cancelled', 'Request was withdrawn by the requester.', 'CANCELLED') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_Unlink_Request_Status` (`status`, `name`, `description`, `code`) VALUES (6, 'Completed', 'Requested unlink action has been successfully executed.', 'COMPLETED') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_Unlink_Request_Status` (`status`, `name`, `description`, `code`) VALUES (7, 'Expired', 'Request expired before a decision or execution occurred.', 'EXPIRED') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_User_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (0, 'Unknown Event', 'Event type is unknown, unspecified, or no longer recognized by the system.', 'UNKNOWN') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_User_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (1, 'Login Attempt', 'User submitted credentials or initiated an authentication attempt.', 'LOGIN_ATTEMPT') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_User_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (2, 'Login Successful', 'User successfully authenticated and gained access to the system.', 'LOGIN_SUCCESS') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_User_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (3, 'Login Failed', 'Authentication attempt failed due to invalid credentials or other authentication errors.', 'LOGIN_FAILED') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_User_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (4, 'Logout', 'User voluntarily terminated an authenticated session.', 'LOGOUT') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_User_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (5, 'Session Expired', 'User session expired due to inactivity or configured timeout.', 'SESSION_EXPIRED') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_User_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (6, 'Password Changed', 'User password was successfully changed.', 'PASSWORD_CHANGED') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_User_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (7, 'Password Reset Requested', 'User initiated a password reset process.', 'PASSWORD_RESET_REQUESTED') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_User_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (8, 'Password Reset Completed', 'Password reset process was successfully completed.', 'PASSWORD_RESET_COMPLETED') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_User_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (9, 'Account Locked', 'User account was locked due to security policy, excessive failures, or administrative action.', 'ACCOUNT_LOCKED') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_User_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (10, 'Account Unlocked', 'User account was unlocked and restored for authentication.', 'ACCOUNT_UNLOCKED') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_User_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (11, 'User Created', 'New user account was created.', 'USER_CREATED') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_User_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (12, 'User Updated', 'User account information was modified.', 'USER_UPDATED') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_User_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (13, 'User Activated', 'User account was activated and permitted to access the system.', 'USER_ACTIVATED') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_User_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (14, 'User Deactivated', 'User account was deactivated and prevented from accessing the system.', 'USER_DEACTIVATED') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_User_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (15, 'User Deleted', 'User account was removed from active use in the system.', 'USER_DELETED') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_User_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (16, 'Email Verified', 'Ownership of an authentication email address was successfully verified.', 'EMAIL_VERIFIED') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_User_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (17, 'Verification Token Generated', 'Security token was generated for a verification or security-related workflow.', 'TOKEN_GENERATED') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_User_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (18, 'Verification Token Used', 'Security token was successfully consumed.', 'TOKEN_USED') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_User_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (19, 'Verification Token Expired', 'Security token expired before successful completion of its intended purpose.', 'TOKEN_EXPIRED') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_User_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (20, 'OAuth Account Linked', 'External authentication provider account was linked to a user account.', 'OAUTH_LINKED') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_User_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (21, 'OAuth Account Unlinked', 'External authentication provider account was removed from a user account.', 'OAUTH_UNLINKED') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_User_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (22, 'Role Granted', 'Security role was assigned to a user.', 'ROLE_GRANTED') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_User_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (23, 'Role Revoked', 'Security role was removed from a user.', 'ROLE_REVOKED') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_User_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (24, 'Direct Right Granted', 'System right or privilege was granted directly to a user.', 'RIGHT_GRANTED') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_User_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (25, 'Direct Right Revoked', 'System right or privilege was revoked directly from a user.', 'RIGHT_REVOKED') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_User_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (26, 'Access Denied', 'User attempted an action without sufficient permissions.', 'ACCESS_DENIED') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_User_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (27, 'User Setting Changed', 'User-specific preference or configuration was modified.', 'USER_SETTING_CHANGED') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_User_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (28, 'System Setting Changed', 'Global system configuration was modified.', 'SYSTEM_SETTING_CHANGED') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_User_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (29, 'Data Exported', 'User exported data from the system.', 'DATA_EXPORTED') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_User_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (30, 'Suspicious Activity Detected', 'Potentially abnormal, risky, or suspicious activity was detected.', 'SUSPICIOUS_ACTIVITY') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_User_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (31, 'Document Signed', 'User completed a digital document signing operation.', 'DOCUMENT_SIGNED') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_User_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (32, 'File Uploaded', 'User uploaded a document or file to the system.', 'FILE_UPLOADED') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_User_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (33, 'File Deleted', 'User removed a document or file from the system.', 'FILE_DELETED') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_User_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (34, 'API Access Granted', 'API credentials or integration access were issued or enabled.', 'API_ACCESS_GRANTED') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_User_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (35, 'API Access Revoked', 'API credentials or integration access were revoked or disabled.', 'API_ACCESS_REVOKED') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_User_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (36, 'Impersonation Started', 'Administrator began operating under another user''s context.', 'IMPERSONATION_STARTED') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_User_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (37, 'Impersonation Ended', 'Administrator stopped operating under another user''s context.', 'IMPERSONATION_ENDED') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_User_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (38, 'MFA Enabled', 'Multi-factor authentication was enabled for a user account.', 'MFA_ENABLED') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_User_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (39, 'MFA Disabled', 'Multi-factor authentication was disabled for a user account.', 'MFA_DISABLED') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_User_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (40, 'Account Verification Requested', 'Verification process for a user account was initiated.', 'ACCOUNT_VERIFICATION_REQUESTED') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_User_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (41, 'Account Verification Completed', 'Verification process for a user account was completed successfully.', 'ACCOUNT_VERIFICATION_COMPLETED') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_User_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (42, 'Security Question Updated', 'Security questions or account recovery information were updated.', 'SECURITY_QUESTION_UPDATED') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_User_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (43, 'Terms Accepted', 'User accepted terms of use, policies, or agreements.', 'TERMS_ACCEPTED') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_User_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (44, 'Privacy Consent Updated', 'User updated data privacy consent or related preferences.', 'PRIVACY_CONSENT_UPDATED') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_User_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (45, 'Bulk User Import', 'User accounts were created or updated through a bulk import process.', 'USER_IMPORT') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_User_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (46, 'Bulk User Export', 'User information was exported through a bulk export operation.', 'USER_EXPORT') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_User_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (47, 'User Profile Viewed', 'User profile was viewed, typically by an authorized administrator or supervisor.', 'USER_PROFILE_VIEWED') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_User_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (48, 'Failed Authorization Check', 'Operation failed due to authorization validation failure.', 'AUTHORIZATION_FAILURE') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_User_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (49, 'Account Automatically Deactivated', 'System automatically deactivated an account based on configured rules or policies.', 'AUTO_DEACTIVATION') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_User_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (50, 'Account Automatically Reactivated', 'System automatically restored an account based on configured rules or administrative policy.', 'AUTO_REACTIVATION') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_User_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (51, 'Session Created', 'New authenticated session was established.', 'SESSION_CREATED') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_User_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (52, 'Session Revoked', 'Existing session was explicitly terminated before expiration.', 'SESSION_REVOKED') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_User_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (53, 'Session Timeout', 'Session was terminated after exceeding inactivity or duration limits.', 'SESSION_TIMEOUT') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_User_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (54, 'Persistent Login Created', 'Persistent authentication session was created through a remember-me or similar mechanism.', 'PERSISTENT_LOGIN_CREATED') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_User_Event_Type` (`event_type`, `name`, `description`, `code`) VALUES (55, 'Logout All Sessions', 'User or administrator terminated all active sessions associated with an account.', 'ALL_SESSIONS_REVOKED') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_User_Status` (`status`, `name`, `description`, `code`) VALUES (0, 'Unknown', 'User status is unspecified.', 'UNKNOWN') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_User_Status` (`status`, `name`, `description`, `code`) VALUES (1, 'Pending Verification', 'Account created but not yet verified.', 'PENDING_VERIFICATION') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_User_Status` (`status`, `name`, `description`, `code`) VALUES (2, 'Active', 'User account is active and may authenticate.', 'ACTIVE') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_User_Status` (`status`, `name`, `description`, `code`) VALUES (3, 'Locked', 'Account temporarily locked due to security policy.', 'LOCKED') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_User_Status` (`status`, `name`, `description`, `code`) VALUES (4, 'Suspended', 'Account suspended by an administrator.', 'SUSPENDED') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_User_Status` (`status`, `name`, `description`, `code`) VALUES (5, 'Inactive', 'Account is inactive and cannot authenticate.', 'INACTIVE') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_User_Status` (`status`, `name`, `description`, `code`) VALUES (6, 'Archived', 'Historical account retained for record purposes.', 'ARCHIVED') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_User_Type` (`user_type`, `name`, `description`, `code`) VALUES (0, 'Unknown', 'User type is unspecified or has not yet been determined.', 'UNKNOWN') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_User_Type` (`user_type`, `name`, `description`, `code`) VALUES (1, 'External', 'User is not a regular employee of the organization. Examples include applicants, contractors, consultants, retirees, or other external parties requiring limited system access.', 'EXTERNAL') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
+INSERT INTO `ENUM_User_Type` (`user_type`, `name`, `description`, `code`) VALUES (2, 'Employee', 'User is recognized as an employee of the organization and may participate in regular HR processes.', 'EMPLOYEE') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
 INSERT INTO `ENUM_Weekday` (`weekday`, `name`, `description`, `code`) VALUES (1, 'Monday', '', 'MON') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
 INSERT INTO `ENUM_Weekday` (`weekday`, `name`, `description`, `code`) VALUES (2, 'Tuesday', '', 'TUE') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
 INSERT INTO `ENUM_Weekday` (`weekday`, `name`, `description`, `code`) VALUES (3, 'Wednesday', '', 'WED') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `code`=VALUES(`code`);
@@ -4539,12 +4671,12 @@ INSERT INTO `Leave_Type` (`leave_typeId`, `leave_code`, `leave_name`, `descripti
 INSERT INTO `Leave_Type` (`leave_typeId`, `leave_code`, `leave_name`, `description`, `is_paid`, `is_credit_bearing`, `is_convertible`, `max_days_per_year`, `requires_attachment`, `requires_medical_certificate`, `notice_days`, `allow_half_day`, `active`) VALUES (3, 'PL', 'Paternity Leave', 'Paternity leave for married male employees', 1, 1, 0, 7.00, 1, 0, 0, 0, 1) ON DUPLICATE KEY UPDATE `leave_code`=VALUES(`leave_code`), `leave_name`=VALUES(`leave_name`), `description`=VALUES(`description`), `is_paid`=VALUES(`is_paid`), `is_credit_bearing`=VALUES(`is_credit_bearing`), `is_convertible`=VALUES(`is_convertible`), `max_days_per_year`=VALUES(`max_days_per_year`), `requires_attachment`=VALUES(`requires_attachment`), `requires_medical_certificate`=VALUES(`requires_medical_certificate`), `notice_days`=VALUES(`notice_days`), `allow_half_day`=VALUES(`allow_half_day`), `active`=VALUES(`active`);
 INSERT INTO `Leave_Type` (`leave_typeId`, `leave_code`, `leave_name`, `description`, `is_paid`, `is_credit_bearing`, `is_convertible`, `max_days_per_year`, `requires_attachment`, `requires_medical_certificate`, `notice_days`, `allow_half_day`, `active`) VALUES (4, 'ML', 'Maternity Leave', 'Maternity leave for female employees', 1, 1, 0, 105.00, 1, 1, 0, 0, 1) ON DUPLICATE KEY UPDATE `leave_code`=VALUES(`leave_code`), `leave_name`=VALUES(`leave_name`), `description`=VALUES(`description`), `is_paid`=VALUES(`is_paid`), `is_credit_bearing`=VALUES(`is_credit_bearing`), `is_convertible`=VALUES(`is_convertible`), `max_days_per_year`=VALUES(`max_days_per_year`), `requires_attachment`=VALUES(`requires_attachment`), `requires_medical_certificate`=VALUES(`requires_medical_certificate`), `notice_days`=VALUES(`notice_days`), `allow_half_day`=VALUES(`allow_half_day`), `active`=VALUES(`active`);
 INSERT INTO `Leave_Type` (`leave_typeId`, `leave_code`, `leave_name`, `description`, `is_paid`, `is_credit_bearing`, `is_convertible`, `max_days_per_year`, `requires_attachment`, `requires_medical_certificate`, `notice_days`, `allow_half_day`, `active`) VALUES (5, 'SL', 'Study Leave', 'Study leave for educational purposes', 1, 1, 0, 5.00, 1, 0, 5, 0, 1) ON DUPLICATE KEY UPDATE `leave_code`=VALUES(`leave_code`), `leave_name`=VALUES(`leave_name`), `description`=VALUES(`description`), `is_paid`=VALUES(`is_paid`), `is_credit_bearing`=VALUES(`is_credit_bearing`), `is_convertible`=VALUES(`is_convertible`), `max_days_per_year`=VALUES(`max_days_per_year`), `requires_attachment`=VALUES(`requires_attachment`), `requires_medical_certificate`=VALUES(`requires_medical_certificate`), `notice_days`=VALUES(`notice_days`), `allow_half_day`=VALUES(`allow_half_day`), `active`=VALUES(`active`);
-INSERT INTO `Role` (`roleId`, `code`, `name`, `description`) VALUES (0, 'JOB_APPLICANT', 'Job Applicant', 'Default role for new external signups; least rights') ON DUPLICATE KEY UPDATE `code`=VALUES(`code`), `name`=VALUES(`name`), `description`=VALUES(`description`);
-INSERT INTO `Role` (`roleId`, `code`, `name`, `description`) VALUES (1, 'EXT_USER', 'External User', 'Auxiliary personnel and verified externals') ON DUPLICATE KEY UPDATE `code`=VALUES(`code`), `name`=VALUES(`name`), `description`=VALUES(`description`);
-INSERT INTO `Role` (`roleId`, `code`, `name`, `description`) VALUES (2, 'REG_EMP', 'Regular Employee', 'Employee with linked DepEd account') ON DUPLICATE KEY UPDATE `code`=VALUES(`code`), `name`=VALUES(`name`), `description`=VALUES(`description`);
-INSERT INTO `Role` (`roleId`, `code`, `name`, `description`) VALUES (3, 'HRMO', 'Human Resource Management Officer', 'Human Resource Management Officer; full HRM + role assignment') ON DUPLICATE KEY UPDATE `code`=VALUES(`code`), `name`=VALUES(`name`), `description`=VALUES(`description`);
-INSERT INTO `Role` (`roleId`, `code`, `name`, `description`) VALUES (4, 'SYS_ADMIN', 'System Administrator', 'ITO sysadmin; full rights including user linking') ON DUPLICATE KEY UPDATE `code`=VALUES(`code`), `name`=VALUES(`name`), `description`=VALUES(`description`);
-INSERT INTO `Role` (`roleId`, `code`, `name`, `description`) VALUES (5, 'TOP_MGMT', 'Top Management', 'Primary access to Dashboard and Analytics tools; Approver of requests, documents, reports, and actions') ON DUPLICATE KEY UPDATE `code`=VALUES(`code`), `name`=VALUES(`name`), `description`=VALUES(`description`);
+INSERT INTO `Role` (`roleId`, `code`, `name`, `description`, `is_system`, `created_on`) VALUES (0, 'JOB_APPLICANT', 'Job Applicant', 'Default role for new external signups; least rights', NULL, NULL) ON DUPLICATE KEY UPDATE `code`=VALUES(`code`), `name`=VALUES(`name`), `description`=VALUES(`description`), `is_system`=VALUES(`is_system`), `created_on`=VALUES(`created_on`);
+INSERT INTO `Role` (`roleId`, `code`, `name`, `description`, `is_system`, `created_on`) VALUES (1, 'EXT_USER', 'External User', 'Auxiliary personnel and verified externals', NULL, NULL) ON DUPLICATE KEY UPDATE `code`=VALUES(`code`), `name`=VALUES(`name`), `description`=VALUES(`description`), `is_system`=VALUES(`is_system`), `created_on`=VALUES(`created_on`);
+INSERT INTO `Role` (`roleId`, `code`, `name`, `description`, `is_system`, `created_on`) VALUES (2, 'REG_EMP', 'Regular Employee', 'Employee with linked DepEd account', NULL, NULL) ON DUPLICATE KEY UPDATE `code`=VALUES(`code`), `name`=VALUES(`name`), `description`=VALUES(`description`), `is_system`=VALUES(`is_system`), `created_on`=VALUES(`created_on`);
+INSERT INTO `Role` (`roleId`, `code`, `name`, `description`, `is_system`, `created_on`) VALUES (3, 'HRMO', 'Human Resource Management Officer', 'Human Resource Management Officer; full HRM + role assignment', NULL, NULL) ON DUPLICATE KEY UPDATE `code`=VALUES(`code`), `name`=VALUES(`name`), `description`=VALUES(`description`), `is_system`=VALUES(`is_system`), `created_on`=VALUES(`created_on`);
+INSERT INTO `Role` (`roleId`, `code`, `name`, `description`, `is_system`, `created_on`) VALUES (4, 'SYS_ADMIN', 'System Administrator', 'ITO sysadmin; full rights including user linking', NULL, NULL) ON DUPLICATE KEY UPDATE `code`=VALUES(`code`), `name`=VALUES(`name`), `description`=VALUES(`description`), `is_system`=VALUES(`is_system`), `created_on`=VALUES(`created_on`);
+INSERT INTO `Role` (`roleId`, `code`, `name`, `description`, `is_system`, `created_on`) VALUES (5, 'TOP_MGMT', 'Top Management', 'Primary access to Dashboard and Analytics tools; Approver of requests, documents, reports, and actions', NULL, NULL) ON DUPLICATE KEY UPDATE `code`=VALUES(`code`), `name`=VALUES(`name`), `description`=VALUES(`description`), `is_system`=VALUES(`is_system`), `created_on`=VALUES(`created_on`);
 INSERT INTO `ENUM_Award_Type` (`description`, `award_type`, `cycle`, `name`) VALUES (NULL, 0, NULL, 'Not specified') ON DUPLICATE KEY UPDATE `description`=VALUES(`description`), `cycle`=VALUES(`cycle`), `name`=VALUES(`name`);
 INSERT INTO `ENUM_Award_Type` (`description`, `award_type`, `cycle`, `name`) VALUES (NULL, 1, NULL, 'Academic') ON DUPLICATE KEY UPDATE `description`=VALUES(`description`), `cycle`=VALUES(`cycle`), `name`=VALUES(`name`);
 INSERT INTO `ENUM_Award_Type` (`description`, `award_type`, `cycle`, `name`) VALUES (NULL, 2, NULL, 'Non-academic') ON DUPLICATE KEY UPDATE `description`=VALUES(`description`), `cycle`=VALUES(`cycle`), `name`=VALUES(`name`);
