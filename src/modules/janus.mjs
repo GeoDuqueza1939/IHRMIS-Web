@@ -1,5 +1,8 @@
 "use strict";
 
+import argon2 from 'argon2';
+import crypto from 'crypto';
+import { rateLimit } from 'express-rate-limit';
 import config from './config.mjs';
 
 /* Auth model, schema deltas and design rationale: see DevNotes.md
@@ -23,6 +26,16 @@ export const USER_STATUS = Object.freeze({ unspecified: 0, active: 1, inactive: 
 export const USER_TYPE = Object.freeze({ unspecified: 0, external: 1, employee: 2 });
 export const OAUTH_PROVIDER = Object.freeze({ unspecified: 0, local: 1, google: 2, ms365: 3 });
 export const UNLINK_STATUS = Object.freeze(['pending', 'approved', 'rejected']);
+
+// ENUM_User_Event_Type ids (model seed rows; keep in sync if rows change).
+export const USER_EVENT_TYPE = Object.freeze({
+    unknown: 0, loginAttempt: 1, loginSuccess: 2, loginFailed: 3, logout: 4,
+    sessionExpired: 5, sessionCreated: 51,
+});
+
+// Valid argon2id hash of a random secret. Verified against for unknown
+// emails so response timing does not reveal whether an account exists.
+const DUMMY_PASSWORD_HASH = '$argon2id$v=19$m=65536,t=3,p=4$YsBCD2j5u8/F+pdUpZuvnw$zk4lNrm2qg1ItTcfQfGDYjORVQa8FtXAO1gYzdgkjV8';
 
 export function userStatusId(status) {
     const id = USER_STATUS[String(status || '').toLowerCase()];
@@ -123,6 +136,7 @@ export default class janus {
                 password: '',
                 error: '',
                 warning: '',
+                csrfToken: this.#ensureCsrf(req),
             });
         };
         const passport = (provider) => (req, res) => {
@@ -132,54 +146,213 @@ export default class janus {
                 message: `${provider} sign-in is not configured yet (see config.oidc).`,
             });
         };
+        const loginLimiter = rateLimit({
+            windowMs: 15 * 60 * 1000,
+            limit: 10,
+            standardHeaders: true,
+            legacyHeaders: false,
+            handler: (req, res) => {
+                this.#logger?.warn(`JANUS login rate-limited: ${req.ip || 'unknown ip'}`);
+                res.status(429).render('login31', {
+                    baseDir: config.baseDir,
+                    username: normalizeEmail(req.body?.username),
+                    password: '',
+                    error: 'Too many sign-in attempts. Please wait a few minutes and try again.',
+                    warning: '',
+                    csrfToken: this.#ensureCsrf(req),
+                });
+            },
+        });
         try {
             this.#controller.addCustomRoute('get', `${b}/login`, renderLogin);
-            this.#controller.addCustomRoute('post', `${b}/login`, this.#handleEmailLogin.bind(this));
-            this.#controller.addCustomRoute('get', `${b}/logout`, (req, res) => res.redirect(`${b}/login`));
+            this.#controller.addCustomRoute('post', `${b}/login`, (req, res) => loginLimiter(req, res, () => this.#handleEmailLogin(req, res)));
+            this.#controller.addCustomRoute('get', `${b}/logout`, this.#handleLogout.bind(this));
             this.#controller.addCustomRoute('get', `${b}/signup`, (req, res) => res.render('login31', {
                 baseDir: config.baseDir, username: '', password: '', error: '', warning: 'Signup uses email verification (pending SMTP config).',
+                csrfToken: this.#ensureCsrf(req),
             }));
             this.#controller.addCustomRoute('post', `${b}/signup`, this.#handleSignup.bind(this));
             this.#controller.addCustomRoute('get', `${b}/auth/google`, passport('google'));
             this.#controller.addCustomRoute('get', `${b}/auth/ms365`, passport('ms365'));
             this.#controller.addCustomRoute('get', `${b}/forgot`, (req, res) => res.render('login31', {
                 baseDir: config.baseDir, username: '', password: '', error: '', warning: 'Password reset via email link (pending SMTP config).',
+                csrfToken: this.#ensureCsrf(req),
             }));
         } catch (err) {
             this.#logger?.error(`JANUS route setup failed: ${err?.message ?? String(err)}`);
         }
     }
 
-    async #handleEmailLogin(req, res) {
-        const username = normalizeEmail(req.body?.username);
-        const warning = emailLoginWarning(username);
-        if (warning) {
-            this.#logger?.warn(`JANUS email-login blocked for DepEd address: ${username}`);
-            return res.status(400).render('login31', {
-                baseDir: config.baseDir, username, password: '', error: '', warning,
-            });
+    // --- CSRF (synchronizer token in the anonymous session) ---
+
+    #ensureCsrf(req) {
+        if (!req?.session) return '';
+        if (!req.session.csrfToken) {
+            req.session.csrfToken = crypto.randomBytes(32).toString('hex');
         }
-        this.#logger?.info(`JANUS email-login attempt: ${username}`);
-        return res.status(501).render('login31', {
-            baseDir: config.baseDir, username, password: '',
-            error: 'Email sign-in is not fully wired yet (pending Auth_Email tables + argon2).',
-            warning: '',
+        return req.session.csrfToken;
+    }
+
+    #csrfValid(req) {
+        const expected = req?.session?.csrfToken || '';
+        const given = String(req?.body?._csrf || '');
+        if (!expected || !given || expected.length !== given.length) return false;
+        return crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(given));
+    }
+
+    #renderLogin(req, res, status, { username = '', error = '', warning = '' } = {}) {
+        return res.status(status).render('login31', {
+            baseDir: config.baseDir,
+            username, password: '', error, warning,
+            csrfToken: this.#ensureCsrf(req),
         });
     }
 
+    async #logEvent(userId, eventType, message, req) {
+        const db = this.#db();
+        if (!db || userId == null) return;
+        try {
+            await db.query(
+                'INSERT INTO `User_Event` (`userId`, `event_type`, `message`, `ip_address`, `created_on`) VALUES (?, ?, ?, ?, NOW())',
+                [userId, eventType, String(message).slice(0, 500), req?.ip ? String(req.ip).slice(0, 45) : null],
+            );
+        } catch (err) {
+            this.#logger?.warn(`JANUS event log failed (${eventType}): ${err.message}`);
+        }
+    }
+
+    /**
+     * Resolve a local-email account for authentication.
+     * Auth_Email carries no email string — it joins Email_Address (the
+     * address) and User (credentials/status). Only verified addresses may
+     * sign in with a password.
+     */
+    async #findUserByEmail(email) {
+        const db = this.#db();
+        if (!db) throw new Error('Database is not available.');
+        const [rows] = await db.query(
+            'SELECT u.`userId`, u.`password_hash`, u.`status`, u.`failed_attempts`, u.`locked_until`, '
+            + 'u.`user_type`, ea.`email_address` '
+            + 'FROM `Auth_Email` ae '
+            + 'JOIN `Email_Address` ea ON ea.`email_addressId` = ae.`email_addressId` '
+            + 'JOIN `User` u ON u.`userId` = ae.`userId` '
+            + 'WHERE ea.`email_address` = ? AND ae.`is_verified` = 1 '
+            + 'ORDER BY ae.`is_primary` DESC LIMIT 1',
+            [email],
+        );
+        return rows?.length ? rows[0] : null;
+    }
+
+    async #handleEmailLogin(req, res) {
+        if (!this.#csrfValid(req)) {
+            this.#logger?.warn(`JANUS email-login CSRF check failed: ${req.ip || 'unknown ip'}`);
+            return this.#renderLogin(req, res, 403, { error: 'Your session has expired. Please reload the sign-in page and try again.' });
+        }
+        const username = normalizeEmail(req.body?.username);
+        const password = String(req.body?.password || '');
+        const warning = emailLoginWarning(username);
+        if (warning) {
+            this.#logger?.warn(`JANUS email-login blocked for DepEd address: ${username}`);
+            return this.#renderLogin(req, res, 400, { username, warning });
+        }
+        this.#logger?.info(`JANUS email-login attempt: ${username}`);
+        const invalid = () => this.#renderLogin(req, res, 401, {
+            username, error: 'Invalid email or password.',
+        });
+        let user;
+        try {
+            user = await this.#findUserByEmail(username);
+        } catch (err) {
+            this.#logger?.error(`JANUS email-login lookup failed: ${err.message}`);
+            return this.#renderLogin(req, res, 503, {
+                username, error: 'Sign-in is temporarily unavailable. Please try again later.',
+            });
+        }
+        if (user) await this.#logEvent(user.userId, USER_EVENT_TYPE.loginAttempt, `Email sign-in attempt for ${username}.`, req);
+        if (user && user.locked_until && new Date(user.locked_until) > new Date()) {
+            this.#logger?.warn(`JANUS email-login refused (locked): ${username}`);
+            await this.#logEvent(user.userId, USER_EVENT_TYPE.loginFailed, 'Sign-in refused: account temporarily locked.', req);
+            return this.#renderLogin(req, res, 429, {
+                username, error: 'This account is temporarily locked after too many failed attempts. Please try again later.',
+            });
+        }
+        const active = user && Number(user.status) === USER_STATUS.active;
+        let ok = false;
+        try {
+            // Dummy verify for unknown/inactive accounts keeps timing uniform.
+            ok = await argon2.verify(active ? user.password_hash : DUMMY_PASSWORD_HASH, password);
+        } catch (err) {
+            this.#logger?.error(`JANUS password verify failed: ${err.message}`);
+            return this.#renderLogin(req, res, 503, {
+                username, error: 'Sign-in is temporarily unavailable. Please try again later.',
+            });
+        }
+        if (!active || !ok) {
+            if (user) {
+                const attempts = Number(user.failed_attempts || 0) + 1;
+                const lockUntil = attempts >= (config.janus.lockoutThreshold || 5)
+                    ? new Date(Date.now() + (config.janus.lockoutMinutes || 15) * 60 * 1000)
+                    : null;
+                const db = this.#db();
+                try {
+                    await db.query(
+                        'UPDATE `User` SET `failed_attempts` = ?, `locked_until` = ? WHERE `userId` = ?',
+                        [attempts, lockUntil, user.userId],
+                    );
+                } catch (err) {
+                    this.#logger?.warn(`JANUS failed-attempt update failed: ${err.message}`);
+                }
+                await this.#logEvent(user.userId, USER_EVENT_TYPE.loginFailed, lockUntil ? 'Sign-in failed; account locked.' : 'Sign-in failed: invalid password.', req);
+            }
+            return invalid();
+        }
+        // Success: reset lockout counters, rotate the session id, persist
+        // the authenticated session through the User_Session store.
+        const db = this.#db();
+        try {
+            await db.query('UPDATE `User` SET `failed_attempts` = 0, `locked_until` = NULL WHERE `userId` = ?', [user.userId]);
+        } catch (err) {
+            this.#logger?.warn(`JANUS lockout reset failed: ${err.message}`);
+        }
+        const persistent = req.body?.remember === 'on';
+        await new Promise((resolve) => req.session.regenerate(() => resolve()));
+        req.session.userId = Number(user.userId);
+        req.session.provider = OAUTH_PROVIDER.local;
+        req.session.email = username;
+        req.session.isPersistent = persistent;
+        req.session.ipAddress = req.ip ? String(req.ip) : '';
+        req.session.userAgent = String(req.headers['user-agent'] || '').slice(0, 500);
+        delete req.session.csrfToken; // rotate CSRF token with the new session
+        if (persistent) req.session.cookie.maxAge = config.janus.persistentSessionMaxAgeMs;
+        await this.#logEvent(user.userId, USER_EVENT_TYPE.loginSuccess, 'Email sign-in successful.', req);
+        this.#logger?.info(`JANUS email-login success: ${username} (userId=${user.userId})`);
+        return res.redirect(`${config.baseDir}/`);
+    }
+
+    async #handleLogout(req, res) {
+        const userId = req?.session?.userId;
+        if (userId != null) {
+            await this.#logEvent(userId, USER_EVENT_TYPE.logout, 'User signed out.', req);
+        }
+        if (req?.session) {
+            req.session.destroy(() => res.redirect(`${this.#janus_url}/login`));
+        } else {
+            res.redirect(`${this.#janus_url}/login`);
+        }
+    }
+
     async #handleSignup(req, res) {
+        if (!this.#csrfValid(req)) {
+            return this.#renderLogin(req, res, 403, { error: 'Your session has expired. Please reload the sign-in page and try again.' });
+        }
         const username = normalizeEmail(req.body?.username);
         const warning = emailLoginWarning(username);
         if (warning) {
-            return res.status(400).render('login31', {
-                baseDir: config.baseDir, username, password: '', error: '', warning,
-            });
+            return this.#renderLogin(req, res, 400, { username, warning });
         }
         this.#logger?.info(`JANUS signup attempt: ${username}`);
-        return res.status(501).render('login31', {
-            baseDir: config.baseDir, username, password: '',
-            error: 'Signup email verification is pending (SMTP + Security_Token).',
-            warning: '',
+        return this.#renderLogin(req, res, 501, {
+            username, error: 'Signup email verification is pending (SMTP + Security_Token).',
         });
     }
 
@@ -196,13 +369,15 @@ export default class janus {
         return { email, signInMethod };
     }
 
-    verifyPassword(username, password) { // for email logins only
+    async verifyPassword(username, password) { // for email logins only; lockout counting lives in #handleEmailLogin
         const email = normalizeEmail(username);
         const warning = emailLoginWarning(email);
         if (warning) throw new Error(warning);
         if (!password) throw new Error('Password is required.');
-        this.#logger?.info(`JANUS verifyPassword (stub): ${email}`);
-        return false;
+        const user = await this.#findUserByEmail(email);
+        if (!user || Number(user.status) !== USER_STATUS.active) return false;
+        if (user.locked_until && new Date(user.locked_until) > new Date()) return false;
+        return argon2.verify(user.password_hash, String(password));
     }
 
     verifyToken(username, token) { // legacy DepEd token hook; prefer verifyOAuthUser
@@ -212,7 +387,8 @@ export default class janus {
     }
 
     logout() {
-        // Session destroy happens in route layer (express-session store).
+        // Session destroy happens in the route layer (#handleLogout):
+        // logs a LOGOUT event and revokes the User_Session row via the store.
         this.#logger?.info('JANUS logout');
     }
 

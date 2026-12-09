@@ -29,6 +29,10 @@ export default class emre {
         const views = { 1: 'emre1', 2: 'emre2', 3: 'emre3' };
 
         const renderViewer = (view) => (req, res) => {
+            if (!req.session?.userId) {
+                this.#logger?.info(`EmRE Viewer redirected to login (no session): ${req.method} ${req.url}`);
+                return res.redirect(`${config.baseDir}/janus/login`);
+            }
             this.#logger?.info(`EmRE Viewer page (${view}): ${req.method} ${req.url}`);
             res.render(view, {
                 baseDir: config.baseDir,

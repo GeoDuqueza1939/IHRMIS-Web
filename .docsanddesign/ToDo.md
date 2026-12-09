@@ -108,26 +108,31 @@ under **P0 — Feature suites**.
 
 #### Wire the security middleware (installed, never imported)
 
-- [ ] `helmet`, `express-session` + `User_Session` store, `express-rate-limit`
-      on the auth routes
-- [ ] CSRF protection on state-changing requests
-- Live responses today carry **no** HSTS, `X-Frame-Options`, CSP, `nosniff`,
-  and no session cookie at all
+- [x] `helmet` (tuned CSP), `express-session` + `User_Session` store
+      (`src/modules/user-session-store.mjs`; memory fallback when DB is
+      down), `express-rate-limit` on `POST /janus/login` — implemented,
+      smoke-tested at boot (headers/cookie present)
+- [x] CSRF protection — hand-rolled synchronizer token (`_csrf` hidden
+      field in `login31.ejs`, validated on login/signup POSTs)
+- Live test still pending: export `IHRMIS_SESSION_SECRET` +
+      `IHRMIS_MYSQL_*`, run `db/verify-and-bootstrap.sql`, sign in
 
 #### Implement login
 
-- [ ] **Email sign-in** — `argon2.verify` of `User.password_hash` joined via
-      `Auth_Email`; check `User.status` and lockout (`failed_attempts`,
-      `locked_until`); rotate session into `User_Session`; update
-      `failed_attempts`
+- [x] **Email sign-in** — `argon2.verify` of `User.password_hash` joined via
+      `Auth_Email`/`Email_Address` (verified addresses only); status +
+      lockout (`failed_attempts`/`locked_until` per config) enforced;
+      session regenerated and persisted to `User_Session`; remember-me
+      persistence supported. Implemented; live test pending bootstrap
 - [ ] **OIDC** — Authorization Code + PKCE via `openid-client`/`jose`; enforce
-      `hd`/`tenant` = `deped.gov.ph`; JWKS-validate `id_token` (iss/aud/exp)
+      `hd`/`tenant` = `deped.gov.ph`; JWKS-validate `id_token` (iss/aud/exp).
+      Blocked on IdP app registrations + MS365 tenant ID
 - [ ] **OAuth account handling** — `OAuth_Account` lookup/link on verified
       institutional email (`linkOAuthAccount`); provider ids from
       `ENUM_Auth_Provider` via `loadEnumMaps`
-- [ ] **Audit login events** — write `User_Event` rows (using
-      `ENUM_User_Event_Type` codes per `06-Event-Catalog.md`: `LOGIN_ATTEMPT`,
-      `LOGIN_SUCCESS`, `LOGIN_FAILED`, `LOGOUT`, session events)
+- [x] **Audit login events** — `User_Event` rows for `LOGIN_ATTEMPT`,
+      `LOGIN_SUCCESS`, `LOGIN_FAILED`, `LOGOUT` on the email path (OAuth
+      path pending Phase 1b)
 
 ### Phase 2 — Account lifecycle and credentials
 

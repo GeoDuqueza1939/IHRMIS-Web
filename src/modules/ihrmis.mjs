@@ -2,7 +2,10 @@
 
 import path from 'path';
 import express from 'express';
+import helmet from 'helmet';
+import session from 'express-session';
 import argus from './argus.mjs';
+import userSessionStore from './user-session-store.mjs';
 import config from './config.mjs';
 import server from './server.mjs';
 import lifecycle from './lifecycle.mjs';
@@ -57,6 +60,49 @@ export default class ihrmis_app {
             this.#lifecycle.shutdown(1);
             return;
         }
+
+        // Security middleware + sessions (Phase 1 login). Registered on the
+        // app before the controller mounts its router, so every route —
+        // JANUS and EmRE alike — gets headers, a session, and (where
+        // handlers check) CSRF protection.
+        this.#app.use(helmet({
+            contentSecurityPolicy: {
+                directives: {
+                    defaultSrc: ["'self'"],
+                    // EJS views still carry inline scripts/styles; loosen
+                    // only these two until views are externalized.
+                    scriptSrc: ["'self'", "'unsafe-inline'"],
+                    styleSrc: ["'self'", "'unsafe-inline'"],
+                    imgSrc: ["'self'", 'data:'],
+                    fontSrc: ["'self'", 'data:'],
+                    objectSrc: ["'none'"],
+                    frameAncestors: ["'none'"],
+                },
+            },
+            crossOriginEmbedderPolicy: false,
+        }));
+        if (!config.janus.sessionSecret) {
+            this.#logger.warn('IHRMIS_SESSION_SECRET is not set — using an insecure dev fallback secret. Set it before any real deployment.');
+        }
+        this.#app.use(session({
+            name: 'ihrmis.sid',
+            secret: config.janus.sessionSecret || 'ihrmis-dev-secret-change-me',
+            store: new userSessionStore({
+                db: this.#nabu,
+                logger: this.#logger,
+                sessionMaxAgeMs: config.janus.sessionMaxAgeMs,
+            }),
+            resave: false,
+            saveUninitialized: true, // pre-auth sessions hold the CSRF token
+            rolling: true,
+            cookie: {
+                httpOnly: true,
+                secure: true, // app is HTTPS-only (server.mjs redirects HTTP -> HTTPS)
+                sameSite: 'lax', // OAuth IdP redirects must return with the cookie
+                maxAge: config.janus.sessionMaxAgeMs,
+                path: config.baseDir || '/',
+            },
+        }));
 
         this.#controller = new controller({ app: this.#app, logger: this.#logger });
 

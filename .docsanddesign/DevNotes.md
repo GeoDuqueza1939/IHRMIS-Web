@@ -28,6 +28,55 @@
 
 ---
 
+Date/Time: 2026-12-09 04:01 PM
+Developer: Kaori
+ATTN: Geo
+
+**Phase 1a login implemented; FLOAT→DECIMAL synced to test DB.** Following the
+successful test deployment, the login-first path is now built (pending a live
+DB test with real credentials, which I cannot supply from my shell):
+
+- **Middleware** (`ihrmis.mjs`): `helmet` with tuned CSP (inline
+  script/style allowed until views are externalized), `express-session`
+  backed by the new `user-session-store.mjs` (authenticated sessions persist
+  to `User_Session` keyed by SHA-256 of the session id; anonymous sessions
+  stay in memory; DB-down degrades to memory with a warning), rate limiting
+  on `POST /janus/login` (10/15 min), and CSRF synchronizer tokens
+  (hand-rolled, hidden `_csrf` field in `login31.ejs`). Cookie:
+  `ihrmis.sid`, HttpOnly/Secure/SameSite=Lax. Set
+  `IHRMIS_SESSION_SECRET` in the environment (dev fallback warns at boot).
+- **Email login is real:** `#handleEmailLogin` resolves the account via
+  `Auth_Email → Email_Address → User` (verified addresses only), enforces
+  status/lockout (`config.janus` thresholds), verifies with `argon2`
+  (dummy-hash timing guard for unknown emails), updates
+  `failed_attempts`/`locked_until`, regenerates the session, honors
+  remember-me persistence, and writes `User_Event` rows
+  (`LOGIN_ATTEMPT`/`LOGIN_FAILED`/`LOGIN_SUCCESS`/`LOGOUT`). Logout revokes
+  the `User_Session` row. EmRE routes now redirect unauthenticated requests
+  to the login page.
+- **Smoke-tested without DB credentials:** security headers + cookie
+  present, CSRF field renders, EmRE guard 302s to login, POST without CSRF
+  → 403, POST with CSRF while DB is down → graceful 503.
+- **To run the live test:** execute `db/verify-and-bootstrap.sql` in
+  Workbench (replace `<ARGON2_HASH>` first; instructions in the file),
+  export `IHRMIS_MYSQL_USER/PASSWORD` and `IHRMIS_SESSION_SECRET`, restart,
+  and sign in with the bootstrap account.
+- **FLOAT→DECIMAL(18,4) synced:** all 65 FLOAT columns converted in the
+  model (52 UNSIGNED preserved) and applied to the test DB via
+  `db/alter-float-to-decimal-2026-12-09.sql`, including drop/re-add of
+  `fk_ENUM_PPST_Indicator_ENUM_PPST_Strand1` around its PK conversion.
+  Gotcha recorded in that file's header: Workbench 8.0's File → Run SQL
+  Script wizard crashes with a `NoneType` comparison (Bug #106892) —
+  always use the SQL Editor's Execute All instead.
+- **Schema-name case:** the model schema is `IHRMIS`; `mwb-ddl` now emits
+  it verbatim and the app default database is `IHRMIS` (lowercase
+  `ihrmis` failed with ERROR 1049 on this case-sensitive server).
+- **Deferred:** OAuth start/callback (needs IdP registrations + MS365
+  tenant ID), and a future model tweak to add a UNIQUE index on
+  `User_Session.session_token_hash`.
+
+---
+
 Date/Time: 2026-12-09 01:27 PM
 Developer: Kaori
 ATTN: Geo

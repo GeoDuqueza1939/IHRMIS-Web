@@ -60,6 +60,7 @@
             </div>
             
             <form method="POST" action="<%= baseDir %>/janus/login">
+                <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>" />
                 <% if (typeof error !== 'undefined' && error) { %>
                 <p class="alert error" role="alert"><%= error %></p>
                 <% } %>

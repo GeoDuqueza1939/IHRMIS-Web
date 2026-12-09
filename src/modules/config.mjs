@@ -47,7 +47,9 @@ const config = {
     janus: {
         depedDomain: process.env.IHRMIS_DEPED_DOMAIN || 'deped.gov.ph',
         maxAltLogins: Number(process.env.IHRMIS_MAX_ALT_LOGINS) || 3, // primary + up to 3 alt local emails
+        sessionSecret: process.env.IHRMIS_SESSION_SECRET || '', // required in production; dev fallback is logged at boot
         sessionMaxAgeMs: Number(process.env.IHRMIS_SESSION_MAX_AGE_MS) || 12 * 60 * 60 * 1000,
+        persistentSessionMaxAgeMs: Number(process.env.IHRMIS_PERSISTENT_SESSION_MAX_AGE_MS) || (30 * 24 * 60 * 60 * 1000),
         lockoutThreshold: Number(process.env.IHRMIS_LOCKOUT_THRESHOLD) || 5,
         lockoutMinutes: Number(process.env.IHRMIS_LOCKOUT_MINUTES) || 15,
     },
