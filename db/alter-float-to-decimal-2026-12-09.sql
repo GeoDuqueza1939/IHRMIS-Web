@@ -1,7 +1,11 @@
 -- FLOAT -> DECIMAL(18,4) conversion for the deployed test database.
 -- Generated from the finalized model (.docsanddesign/DB-ERD.mwb) after
 -- converting all 65 FLOAT columns (52 UNSIGNED preserved, 13 signed).
--- Run in MySQL Workbench against the `ihrmis` database, then verify:
+-- Run in MySQL Workbench against the `ihrmis` database, then verify.
+-- NOTE: open this file in the SQL Editor (File > Open SQL Script) and
+-- Execute All. Do NOT use File > Run SQL Script: that wizard crashes in
+-- Workbench 8.0 with "'>' not supported between 'NoneType' and 'int'"
+-- (MySQL Bug #106892, legacy reporter bug, unrelated to script content).
 --   SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS
 --    WHERE TABLE_SCHEMA='ihrmis' AND DATA_TYPE='float';  -- expect 0
 
