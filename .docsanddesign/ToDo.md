@@ -84,7 +84,7 @@ under **P0 — Feature suites**.
 
 - [x] Regenerate `db/schema.sql` from the completed model (`fa2267e`)
 - [ ] Load it, and verify the table, FK and seed counts — final model figures
-      are **262 tables / 450 FKs / 861 seed rows** in `data.db` (783 named
+      are **262 tables / 449 FKs / 861 seed rows** in `data.db` (783 named
       rows emitted to DDL; 78 orphan GUID rows excluded — see RBAC cleanup)
 - [ ] Create the least-privilege app user and export `IHRMIS_MYSQL_*`
 - [ ] Wire the app's connection check green
@@ -180,7 +180,7 @@ Transitions, 05 Permission Matrix, 06 Event Catalog).
 - [ ] CI workflow
 - [ ] `dotenv` + `.env.example` — configuration is export-only today
 - [ ] Root `README.md` with setup instructions
-- [x] Correct the stale counts in `db/README.md` — now **262 tables / 450 FKs /
+- [x] Correct the stale counts in `db/README.md` — now **262 tables / 449 FKs /
       861 seed rows** (783 emitted to DDL)
 - [ ] Sitemap for the `emre3` card deck: the card body scrolls internally, which is awkward for printing
 - [ ] `emre3` spine labels are abbreviated ("Job", "Eligibility") to keep the vertical strips short

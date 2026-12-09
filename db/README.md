@@ -22,7 +22,7 @@ step for now.
 
 ## Files
 
-- `schema.sql` — full schema (262 tables, 450 FKs) + seed `INSERT`s, generated
+- `schema.sql` — full schema (262 tables, 449 FKs) + seed `INSERT`s, generated
   by `tools/mwb-ddl.mjs`. Self-contained: creates database `ihrmis`
   (utf8/utf8_general_ci), disables `FOREIGN_KEY_CHECKS` for the load.
 - `README.md` — this file.
@@ -43,7 +43,7 @@ Verify afterwards (expected values in parentheses):
 
 ```sql
 SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA='ihrmis'; -- 262
-SELECT COUNT(*) FROM INFORMATION_SCHEMA.REFERENTIAL_CONSTRAINTS WHERE CONSTRAINT_SCHEMA='ihrmis'; -- 450
+SELECT COUNT(*) FROM INFORMATION_SCHEMA.REFERENTIAL_CONSTRAINTS WHERE CONSTRAINT_SCHEMA='ihrmis'; -- 449
 SELECT * FROM ENUM_User_Status;      -- 7 rows
 SELECT * FROM ENUM_User_Type;        -- 3 rows
 SELECT * FROM ENUM_Auth_Provider;    -- 4 rows
