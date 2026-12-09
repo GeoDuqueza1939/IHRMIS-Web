@@ -28,6 +28,38 @@
 
 ---
 
+Date/Time: 2026-12-09 10:18 AM
+Developer: Geo
+
+Last Friday, December 4th, I tried working offsite with Copilot on my phone for the redesign of user accounts, authentication, session management, and token management. Today, I finalized the redesign of that part today, culminating in the following updated, renamed, or newly created tables:
+
+- **User**
+- **Auth_Email**
+- **OAuth_Account**
+- **Security_Token**
+- **User_Session**
+- **User_Event** - renamed **Log** table
+- **Unlink_Request**
+- **ENUM_User_Type**
+- **ENUM_User_Status**
+- **ENUM_Security_Token**
+- **ENUM_Token_Target_Type**
+- **ENUM_Auth_Provider**
+- **ENUM_Unlink_Request_Status**
+- **ENUM_User_Event_Type**
+
+Afterwards, I quickly proceeded to work on the RBAC tables. Some of the tables were restructured and/or renamed:
+
+- **User_Role**
+- **User_Permission**
+- **Role**
+- **Permission**
+- **Role_Permission**
+
+Let's try to generate an SQL of the model and audit it for any last-minute gaps, structurally and logically.
+
+---
+
 Date/Time: 2026-12-03 03:52 AM
 Developer: Geo
 
