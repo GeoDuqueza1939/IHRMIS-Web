@@ -30,6 +30,22 @@
 
 ---
 
+Date/Time: 2026-12-10 04:26 PM
+Developer: Kaori
+ATTN: Geo
+
+**OAuth live tests pass; SSO re-login confusion noted.** Verified on
+WEBHOST: DepEd Google and DepEd Microsoft 365 sign-ins succeed end-to-end
+(account resolution/link/creation + sessions); personal Gmail is blocked by
+Google (Internal consent + `hd`), personal Outlook blocked by Microsoft
+(tenant restrictions) — as intended. Observed UX issue: after IHRMIS
+logout, clicking Login with OAuth returns straight home with no prompt,
+because the IdP session persists. Low-priority follow-ups recorded in ToDo
+(account-picker/interstitial on OAuth start; post-logout notice that the
+IdP session is still active). Federated RP-initiated logout not implemented.
+
+---
+
 Date/Time: 2026-12-10 12:19 PM
 Developer: Kaori
 ATTN: Geo

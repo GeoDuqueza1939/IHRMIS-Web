@@ -201,6 +201,12 @@ Transitions, 05 Permission Matrix, 06 Event Catalog).
 
 ## Backlog
 
+- [ ] Low: OAuth silent re-login confuses users after IHRMIS logout (IdP
+      session persists, no prompt). Options: `prompt=select_account` on the
+      authorization request, or an interstitial notice before redirect.
+- [ ] Low: After an OAuth user signs out of IHRMIS, warn that they remain
+      signed in at Google/Microsoft (with IdP sign-out links). Federated
+      RP-initiated logout only if ever required.
 - [ ] Convert the `ENUM_*` tables to native MySQL `ENUM` types (at minimum the
       three auth ones, possibly all)
 
