@@ -1,0 +1,32 @@
+<%# TEMPORARY landing content: signed-in status banner + login/logout
+    button until a real home/dashboard view replaces this page. %>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <base href="<%= baseDir %>">
+  <title>IHRMIS</title>
+  <link rel="stylesheet" href="/styles/default.css">
+  <style>
+    .auth-status { margin: 2rem auto; max-width: 32rem; padding: 1.25rem 1.5rem; border: 1px solid #cbd5e1; border-radius: .5rem; text-align: center; }
+    .auth-status .btn { display: inline-block; margin: .35rem; padding: .5rem 1.25rem; border-radius: .375rem; background: #1d4ed8; color: #fff; text-decoration: none; }
+    .auth-status .btn.secondary { background: #475569; }
+  </style>
+</head>
+<body>
+  <main class="auth-status">
+    <h1>IHRMIS</h1>
+    <% if (typeof isSignedIn !== 'undefined' && isSignedIn) { %>
+      <p>Signed in as <strong><%= email %></strong></p>
+      <p>
+        <a class="btn" href="<%= baseDir %>/janus/logout">Logout</a>
+        <a class="btn secondary" href="<%= baseDir %>/janus/account">My account</a>
+      </p>
+    <% } else { %>
+      <p>You are not signed in.</p>
+      <p><a class="btn" href="<%= baseDir %>/janus/login">Login</a></p>
+    <% } %>
+  </main>
+</body>
+</html>

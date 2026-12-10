@@ -63,6 +63,23 @@ export default class nabu { // Networked Archive and Back-end Utility; MySQL dat
         }
     }
 
+    /** Live one-off ping for the CLI `dbcheck` command; logs nothing itself. */
+    async checkDbHealth() {
+        if (!this.#pool) {
+            this.#dbHealthy = false;
+            return { ok: false, latencyMs: 0, error: new Error('connection pool is not initialized') };
+        }
+        const started = Date.now();
+        try {
+            await this.#ping();
+            this.#dbHealthy = true;
+            return { ok: true, latencyMs: Date.now() - started, error: null };
+        } catch (err) {
+            this.#dbHealthy = false;
+            return { ok: false, latencyMs: Date.now() - started, error: err };
+        }
+    }
+
     /**
      * Periodic health monitor: logs only on state transitions (lost /
      * restored) so a long outage doesn't spam the CLI. Interval from

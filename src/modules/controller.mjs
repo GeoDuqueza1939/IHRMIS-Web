@@ -22,7 +22,11 @@ export default class controller {
         // define routes
         this.#router.get(config.baseDir, (req, res) => {
             this.#logger.info(`${req.method} ${req.url}`);
-            res.render('index', { baseDir: config.baseDir, name: '' });
+            res.render('index', {
+                baseDir: config.baseDir, name: '',
+                isSignedIn: !!req.session?.userId,
+                email: req.session?.email || '',
+            });
         });
 
         // this.#setupJanusRoutes();

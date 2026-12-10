@@ -44,7 +44,9 @@ and logs only transitions (lost/restored); pool `error` events (dropped
 idle connections) are logged immediately. Verified against a dead port
 then a live throwaway instance: FAILED banner → silent retries →
 `Connection restored`. Side fix: our `healthCheckMs` config key is
-stripped before `createPool` (mysql2 warns on unknown options).
+stripped before `createPool` (mysql2 warns on unknown options). The REPL
+gained a `dbcheck` command that live-pings DBHOST on demand
+(`[DBHOST] OK — ping N ms` / `FAILED — <reason>`).
 
 ---
 

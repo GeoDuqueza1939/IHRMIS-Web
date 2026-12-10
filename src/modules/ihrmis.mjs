@@ -52,7 +52,8 @@ export default class ihrmis_app {
 
         this.#lifecycle = new lifecycle({
             logger: this.#logger,
-            closeAll: () => this.#closeResources()
+            closeAll: () => this.#closeResources(),
+            dbCheck: () => this.#nabu?.checkDbHealth()
         });
 
         this.#nabu = new nabu({ logger: this.#logger });

@@ -4,13 +4,15 @@ export default class lifecycle {
     // Fields
     #logger = null;
     #closeAll = null;
+    #dbCheck = null;
     #consoleInterface = null;
     #isShuttingDown = false;
 
     // Constructor
-    constructor({ logger, closeAll }) {
+    constructor({ logger, closeAll, dbCheck = null }) {
         this.#logger = logger;
         this.#closeAll = closeAll;
+        this.#dbCheck = dbCheck;
         this.#registerShutdownHandlers();
     }
 
@@ -34,10 +36,31 @@ export default class lifecycle {
                     this.#logger.info("Showing help...");
 
                     console.log('\nAvailable commands:\n'
-                        + '  status - Show the latest server status.\n'
-                        + '  help   - Show this help message.\n'
-                        + '  exit   - Exit the application.\n');
+                        + '  status  - Show the latest server status.\n'
+                        + '  dbcheck - Ping DBHOST and show its health status.\n'
+                        + '  help    - Show this help message.\n'
+                        + '  exit    - Exit the application.\n');
                     break;
+                case 'dbcheck': {
+                    if (this.#isShuttingDown) {
+                        console.log('\n[DBHOST] skipped — server is shutting down\n');
+                        break;
+                    }
+                    // Live ping via callback; console.log like `status` so
+                    // the logger doesn't overwrite the REPL prompt line.
+                    void (async () => {
+                        let result = null;
+                        try {
+                            result = await this.#dbCheck?.();
+                        } catch (err) {
+                            result = { ok: false, error: err };
+                        }
+                        console.log(result?.ok
+                            ? `\n[DBHOST] OK — ping ${result.latencyMs} ms\n`
+                            : `\n[DBHOST] FAILED — ${result?.error?.message || 'health check unavailable'}\n`);
+                    })();
+                    break;
+                }
                 case 'exit':
                     this.#logger.info('Exiting the application...');
                     this.shutdown(0);
