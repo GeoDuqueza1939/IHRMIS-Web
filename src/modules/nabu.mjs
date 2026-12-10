@@ -7,6 +7,8 @@ export default class nabu { // Networked Archive and Back-end Utility; MySQL dat
     // Fields
     #logger = null;
     #pool = null;
+    #healthTimer = null;
+    #dbHealthy = null; // null = unknown yet, true/false = last known state
 
     // Constructor
     constructor({ logger }) {
@@ -15,25 +17,77 @@ export default class nabu { // Networked Archive and Back-end Utility; MySQL dat
     }
 
     // Methods
-    async checkConnection() {
-        if (!this.#pool) {
-            this.#logger.error('MySQL connection pool is not initialized.');
-            return false;
-        }
+    #where() {
+        return `${config.mysql.host}:${config.mysql.port}/${config.mysql.database}`;
+    }
 
-        try {
+    async #ping(timeoutMs = 0) {
+        const attempt = (async () => {
             const connection = await this.#pool.getConnection();
             try {
                 await connection.ping();
             } finally {
                 connection.release();
             }
-            this.#logger.info(`MySQL connection is healthy [${config.mysql.host}:${config.mysql.port}/${config.mysql.database}].`);
-            return true;
-        } catch (err) {
-            this.#logger.error(`MySQL connection check failed: ${err.message}`);
+        })();
+        if (!timeoutMs) return attempt;
+        let timer;
+        try {
+            return await Promise.race([
+                attempt,
+                new Promise((_, reject) => {
+                    timer = setTimeout(() => reject(new Error(`timed out after ${timeoutMs} ms`)), timeoutMs);
+                }),
+            ]);
+        } finally {
+            clearTimeout(timer);
+        }
+    }
+
+    /** One-shot boot check with a prominent [DBHOST] result line. */
+    async checkConnection({ timeoutMs = 5000 } = {}) {
+        if (!this.#pool) {
+            this.#logger.error('[DBHOST] Connection FAILED — MySQL connection pool is not initialized.');
+            this.#dbHealthy = false;
             return false;
         }
+        try {
+            await this.#ping(timeoutMs);
+            this.#dbHealthy = true;
+            this.#logger.info(`[DBHOST] Connection OK [${this.#where()}].`);
+            return true;
+        } catch (err) {
+            this.#dbHealthy = false;
+            this.#logger.error(`[DBHOST] Connection FAILED [${this.#where()}]: ${err.message} — continuing in degraded mode (logins/sessions unavailable until DBHOST is reachable).`);
+            return false;
+        }
+    }
+
+    /**
+     * Periodic health monitor: logs only on state transitions (lost /
+     * restored) so a long outage doesn't spam the CLI. Interval from
+     * config.mysql.healthCheckMs (0 disables). Timer is unref'd and
+     * cleared on close().
+     */
+    startHealthChecks() {
+        const intervalMs = Number(config.mysql.healthCheckMs) || 0;
+        if (!this.#pool || intervalMs <= 0 || this.#healthTimer) return;
+        this.#healthTimer = setInterval(async () => {
+            if (!this.#pool) return;
+            try {
+                await this.#ping();
+                if (this.#dbHealthy === false) {
+                    this.#logger.info(`[DBHOST] Connection restored [${this.#where()}].`);
+                }
+                this.#dbHealthy = true;
+            } catch (err) {
+                if (this.#dbHealthy !== false) {
+                    this.#logger.error(`[DBHOST] Connection lost [${this.#where()}]: ${err.message} — will retry silently every ${Math.round(intervalMs / 1000)}s.`);
+                }
+                this.#dbHealthy = false;
+            }
+        }, intervalMs);
+        this.#healthTimer.unref?.();
     }
 
     async query(sql, params) {
@@ -49,19 +103,40 @@ export default class nabu { // Networked Archive and Back-end Utility; MySQL dat
     }
 
     async close() {
+        if (this.#healthTimer) {
+            clearInterval(this.#healthTimer);
+            this.#healthTimer = null;
+        }
         if (!this.#pool) {
             return;
         }
-        await this.#pool.end();
+        const pool = this.#pool;
         this.#pool = null;
+        try {
+            await pool.end();
+        } catch (err) {
+            // e.g. a queued connection attempt rejected while ending
+            // (boot-time checkConnection racing shutdown). The pool is
+            // closing regardless; don't abort graceful shutdown over it.
+            this.#logger.warn(`MySQL pool end reported an error (continuing shutdown): ${err.message}`);
+        }
         this.#logger.info('MySQL connection pool closed.');
     }
 
     // Private methods
     #initPool() {
         try {
-            this.#pool = mysql.createPool(config.mysql);
-            this.#logger.info(`MySQL connection pool initialized [${config.mysql.host}:${config.mysql.port}/${config.mysql.database}].`);
+            // healthCheckMs is our own setting, not a mysql2 option —
+            // passing it through makes mysql2 warn (and future versions
+            // will throw), so strip it before creating the pool.
+            const { healthCheckMs, ...poolConfig } = config.mysql;
+            this.#pool = mysql.createPool(poolConfig);
+            // Idle connections dropped by DBHOST/network surface here
+            // immediately instead of at the next query.
+            this.#pool.on('error', (err) => {
+                this.#logger.error(`[DBHOST] Pool error: ${err.message}`);
+            });
+            this.#logger.info(`MySQL connection pool initialized [${this.#where()}].`);
         } catch (err) {
             this.#logger.error(`Unable to initialize the MySQL connection pool: ${err.message}`);
             this.#pool = null;

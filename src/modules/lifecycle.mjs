@@ -68,11 +68,15 @@ export default class lifecycle {
         } catch (err) {
             this.#logger.error(`Error during shutdown: ${err?.message ?? String(err)}`);
             exitCode = 1;
+        } finally {
+            // Do not rely on the event loop draining on its own: live
+            // keep-alive sockets, pool timers, or a TTY stdin can keep it
+            // alive indefinitely after cleanup finished (the `exit`
+            // command appeared to do nothing). Give pending log writes a
+            // brief tick to flush, then exit explicitly.
+            process.exitCode = exitCode;
+            setTimeout(() => process.exit(exitCode), 50).unref?.();
         }
-
-        // let the event loop drain so pending log writes flush; the process
-        // exits on its own with the requested code.
-        process.exitCode = exitCode;
     }
 
     // Private methods

@@ -30,7 +30,8 @@ export const UNLINK_STATUS = Object.freeze(['pending', 'approved', 'rejected']);
 // ENUM_User_Event_Type ids (model seed rows; keep in sync if rows change).
 export const USER_EVENT_TYPE = Object.freeze({
     unknown: 0, loginAttempt: 1, loginSuccess: 2, loginFailed: 3, logout: 4,
-    sessionExpired: 5, sessionCreated: 51,
+    sessionExpired: 5, passwordChanged: 6, accountLocked: 9, userUpdated: 12,
+    userActivated: 13, userDeactivated: 14, sessionCreated: 51,
 });
 
 // Valid argon2id hash of a random secret. Verified against for unknown
@@ -178,6 +179,12 @@ export default class janus {
                 baseDir: config.baseDir, username: '', password: '', error: '', warning: 'Password reset via email link (pending SMTP config).',
                 csrfToken: this.#ensureCsrf(req),
             }));
+            // Phase 2a account self-service + admin status (login-required inside handlers)
+            this.#controller.addCustomRoute('get', `${b}/account`, this.#handleAccountPage.bind(this));
+            this.#controller.addCustomRoute('post', `${b}/account/password`, this.#handleChangePassword.bind(this));
+            this.#controller.addCustomRoute('post', `${b}/account/emails`, this.#handleAddLogin.bind(this));
+            this.#controller.addCustomRoute('post', `${b}/account/emails/remove`, this.#handleRemoveLogin.bind(this));
+            this.#controller.addCustomRoute('post', `${b}/admin/users/status`, this.#handleSetUserStatus.bind(this));
         } catch (err) {
             this.#logger?.error(`JANUS route setup failed: ${err?.message ?? String(err)}`);
         }
@@ -241,6 +248,60 @@ export default class janus {
             [email],
         );
         return rows?.length ? rows[0] : null;
+    }
+
+    /** All local sign-in emails for a user (primary first). */
+    async #accountEmails(userId) {
+        const db = this.#db();
+        if (!db) throw new Error('Database is not available.');
+        const [rows] = await db.query(
+            'SELECT ae.`auth_emailId`, ae.`is_primary`, ae.`is_verified`, ea.`email_address` '
+            + 'FROM `Auth_Email` ae JOIN `Email_Address` ea ON ea.`email_addressId` = ae.`email_addressId` '
+            + 'WHERE ae.`userId` = ? ORDER BY ae.`is_primary` DESC, ae.`added_on` ASC',
+            [userId],
+        );
+        return rows || [];
+    }
+
+    /** Interim SYS_ADMIN check (role-code based; Permission seeding deferred). */
+    async #isSysAdmin(userId) {
+        const db = this.#db();
+        if (!db || userId == null) return false;
+        try {
+            const [rows] = await db.query(
+                'SELECT r.`code` FROM `User_Role` ur JOIN `Role` r ON r.`roleId` = ur.`roleId` '
+                + 'WHERE ur.`userId` = ? AND ur.`revoked_on` IS NULL '
+                + 'AND (ur.`effective_until` IS NULL OR ur.`effective_until` > NOW())',
+                [userId],
+            );
+            return (rows || []).some((r) => r.code === 'SYS_ADMIN');
+        } catch (err) {
+            this.#logger?.warn(`JANUS SYS_ADMIN check failed: ${err.message}`);
+            return false;
+        }
+    }
+
+    /** Revoke User_Session rows for a user; optionally keep the current session. */
+    async #revokeUserSessions(userId, exceptSessionId = null) {
+        const db = this.#db();
+        if (!db || userId == null) return;
+        try {
+            if (exceptSessionId) {
+                const hash = crypto.createHash('sha256').update(String(exceptSessionId)).digest('hex');
+                await db.query(
+                    'UPDATE `User_Session` SET `revoked_on` = NOW() WHERE `userId` = ? '
+                    + 'AND `revoked_on` IS NULL AND `session_token_hash` <> ?',
+                    [userId, hash],
+                );
+            } else {
+                await db.query(
+                    'UPDATE `User_Session` SET `revoked_on` = NOW() WHERE `userId` = ? AND `revoked_on` IS NULL',
+                    [userId],
+                );
+            }
+        } catch (err) {
+            this.#logger?.warn(`JANUS session revocation failed: ${err.message}`);
+        }
     }
 
     async #handleEmailLogin(req, res) {
@@ -339,6 +400,96 @@ export default class janus {
             req.session.destroy(() => res.redirect(`${this.#janus_url}/login`));
         } else {
             res.redirect(`${this.#janus_url}/login`);
+        }
+    }
+
+    // --- Phase 2a account self-service handlers ---
+
+    #requireSession(req, res) {
+        if (req?.session?.userId != null) return true;
+        res.redirect(`${this.#janus_url}/login`);
+        return false;
+    }
+
+    #accountRedirect(req, res, params) {
+        const qs = new URLSearchParams(params).toString();
+        return res.redirect(`${this.#janus_url}/account${qs ? `?${qs}` : ''}`);
+    }
+
+    async #handleAccountPage(req, res) {
+        if (!this.#requireSession(req, res)) return;
+        let emails = [];
+        try {
+            emails = await this.#accountEmails(req.session.userId);
+        } catch (err) {
+            this.#logger?.error(`JANUS account page load failed: ${err.message}`);
+            return this.#accountRedirect(req, res, { error: 'Account details are temporarily unavailable.' });
+        }
+        return res.render('account', {
+            baseDir: config.baseDir,
+            email: req.session.email || '',
+            emails,
+            error: String(req.query?.error || ''),
+            warning: String(req.query?.warning || ''),
+            success: String(req.query?.success || ''),
+            csrfToken: this.#ensureCsrf(req),
+        });
+    }
+
+    async #handleChangePassword(req, res) {
+        if (!this.#requireSession(req, res)) return;
+        if (!this.#csrfValid(req)) return this.#accountRedirect(req, res, { error: 'Your session has expired. Please reload this page and try again.' });
+        const current = String(req.body?.currentPassword || '');
+        const next = String(req.body?.newPassword || '');
+        const confirm = String(req.body?.confirmPassword || '');
+        if (next !== confirm) return this.#accountRedirect(req, res, { error: 'New password and confirmation do not match.' });
+        try {
+            await this.changePassword(req.session.email, current, next);
+        } catch (err) {
+            return this.#accountRedirect(req, res, { error: err.message });
+        }
+        await this.#revokeUserSessions(req.session.userId, req.sessionID);
+        this.#logger?.info(`JANUS password changed: ${req.session.email}`);
+        return this.#accountRedirect(req, res, { success: 'Password updated. Other sessions have been signed out.' });
+    }
+
+    async #handleAddLogin(req, res) {
+        if (!this.#requireSession(req, res)) return;
+        if (!this.#csrfValid(req)) return this.#accountRedirect(req, res, { error: 'Your session has expired. Please reload this page and try again.' });
+        try {
+            await this.addLogin(req.session.userId, String(req.body?.email || ''));
+            return this.#accountRedirect(req, res, { success: 'Email added as pending verification. It cannot be used to sign in yet.' });
+        } catch (err) {
+            return this.#accountRedirect(req, res, { error: err.message });
+        }
+    }
+
+    async #handleRemoveLogin(req, res) {
+        if (!this.#requireSession(req, res)) return;
+        if (!this.#csrfValid(req)) return this.#accountRedirect(req, res, { error: 'Your session has expired. Please reload this page and try again.' });
+        try {
+            await this.removeLogin(req.session.userId, String(req.body?.email || ''));
+            return this.#accountRedirect(req, res, { success: 'Email removed from your sign-in options.' });
+        } catch (err) {
+            return this.#accountRedirect(req, res, { error: err.message });
+        }
+    }
+
+    async #handleSetUserStatus(req, res) {
+        if (!this.#requireSession(req, res)) return;
+        if (!this.#csrfValid(req)) return this.#accountRedirect(req, res, { error: 'Your session has expired. Please reload this page and try again.' });
+        if (!await this.#isSysAdmin(req.session.userId)) {
+            this.#logger?.warn(`JANUS setUserStatus refused (not SYS_ADMIN): userId=${req.session.userId}`);
+            return res.status(403).render('error', {
+                baseDir: config.baseDir, app_name: config.shortname, statusCode: 403,
+                message: 'Administrator role (SYS_ADMIN) is required for this action.',
+            });
+        }
+        try {
+            await this.setUserStatus(String(req.body?.username || ''), String(req.body?.status || ''));
+            return this.#accountRedirect(req, res, { success: 'User status updated.' });
+        } catch (err) {
+            return this.#accountRedirect(req, res, { error: err.message });
         }
     }
 
@@ -459,23 +610,88 @@ export default class janus {
         this.#logger?.info(`JANUS unlink ${approve ? 'approved' : 'rejected'} (stub): req=${requestId} by=${approverId}`);
     }
 
-    changePassword(username, oldPassword, newPassword) { // for email logins only
+    async changePassword(username, oldPassword, newPassword) { // for email logins only
         const email = normalizeEmail(username);
         const warning = emailLoginWarning(email);
         if (warning) throw new Error(warning);
+        if (!oldPassword) throw new Error('Current password is required.');
         if (!newPassword) throw new Error('New password is required.');
-        this.#logger?.info(`JANUS changePassword (stub): ${email}`);
+        if (String(newPassword).length < 8) throw new Error('New password must be at least 8 characters long.');
+        if (String(newPassword) === String(oldPassword)) throw new Error('New password must differ from the current password.');
+        const db = this.#db();
+        if (!db) throw new Error('Database is not available.');
+        const user = await this.#findUserByEmail(email);
+        if (!user || Number(user.status) !== USER_STATUS.active) throw new Error('Current password is incorrect.');
+        let ok = false;
+        try {
+            ok = await argon2.verify(user.password_hash, String(oldPassword));
+        } catch (err) {
+            this.#logger?.error(`JANUS changePassword verify failed for ${email}: ${err.message}`);
+            ok = false;
+        }
+        if (!ok) throw new Error('Current password is incorrect.');
+        const hash = await argon2.hash(String(newPassword));
+        await db.query(
+            'UPDATE `User` SET `password_hash` = ?, `failed_attempts` = 0, `locked_until` = NULL, '
+            + '`initial_login` = 0, `updated_on` = NOW() WHERE `userId` = ?',
+            [hash, user.userId],
+        );
+        await this.#logEvent(user.userId, USER_EVENT_TYPE.passwordChanged, 'Password changed.', null);
+        this.#logger?.info(`JANUS changePassword: ${email}`);
     }
 
-    addLogin(userId, email) { // add alternative email for login use (max 3 alts, non-DepEd only)
+    async addLogin(userId, email) { // add alternative email for login use (max 3 alts, non-DepEd only)
         const alt = normalizeEmail(email);
         const warning = emailLoginWarning(alt);
         if (warning) throw new Error(warning);
-        this.#logger?.info(`JANUS addLogin (stub): user=${userId} alt=${alt} (limit ${MAX_ALT_LOGINS}, provider_id=${OAUTH_PROVIDER.local})`);
+        if (!alt || !alt.includes('@')) throw new Error('A valid email address is required.');
+        const db = this.#db();
+        if (!db) throw new Error('Database is not available.');
+        const [urows] = await db.query('SELECT `personId` FROM `User` WHERE `userId` = ?', [userId]);
+        if (!urows?.length) throw new Error('User not found.');
+        const existing = await this.#accountEmails(userId);
+        if (existing.length >= 1 + MAX_ALT_LOGINS) {
+            throw new Error(`Maximum of ${MAX_ALT_LOGINS} alternative emails reached. Remove one before adding another.`);
+        }
+        if (existing.some((r) => String(r.email_address).toLowerCase() === alt)) {
+            throw new Error('That email is already linked to your account.');
+        }
+        const [taken] = await db.query(
+            'SELECT ae.`auth_emailId` FROM `Auth_Email` ae JOIN `Email_Address` ea '
+            + 'ON ea.`email_addressId` = ae.`email_addressId` WHERE ea.`email_address` = ? LIMIT 1',
+            [alt],
+        );
+        if (taken?.length) throw new Error('That email is already used for sign-in.');
+        const [ins] = await db.query(
+            'INSERT INTO `Email_Address` (`email_address`, `personId`) VALUES (?, ?)',
+            [alt, urows[0].personId],
+        );
+        await db.query(
+            'INSERT INTO `Auth_Email` (`userId`, `email_addressId`, `is_primary`, `is_verified`, `added_on`) '
+            + 'VALUES (?, ?, 0, 0, NOW())',
+            [userId, ins.insertId],
+        );
+        await this.#logEvent(userId, USER_EVENT_TYPE.userUpdated, `Alternative sign-in email added (pending verification): ${alt}.`, null);
+        this.#logger?.info(`JANUS addLogin: user=${userId} alt=${alt} (pending verification)`);
     }
 
-    removeLogin(userId, email) {
-        this.#logger?.info(`JANUS removeLogin (stub): user=${userId} email=${normalizeEmail(email)}`);
+    async removeLogin(userId, email) {
+        const target = normalizeEmail(email);
+        const db = this.#db();
+        if (!db) throw new Error('Database is not available.');
+        const rows = await this.#accountEmails(userId);
+        const row = rows.find((r) => String(r.email_address).toLowerCase() === target);
+        if (!row) throw new Error('That email is not linked to your account.');
+        if (Number(row.is_primary) === 1) throw new Error('Your primary email cannot be removed.');
+        const verifiedCount = rows.filter((r) => Number(r.is_verified) === 1).length;
+        if (Number(row.is_verified) === 1 && verifiedCount <= 1) {
+            throw new Error('Cannot remove your last verified sign-in email.');
+        }
+        // Remove only the login link; the Email_Address row may be a
+        // shared Person contact and stays.
+        await db.query('DELETE FROM `Auth_Email` WHERE `auth_emailId` = ?', [row.auth_emailId]);
+        await this.#logEvent(userId, USER_EVENT_TYPE.userUpdated, `Alternative sign-in email removed: ${target}.`, null);
+        this.#logger?.info(`JANUS removeLogin: user=${userId} email=${target}`);
     }
 
     addRole(username, role) {
@@ -499,9 +715,28 @@ export default class janus {
         this.#logger?.warn(`JANUS mergeUsers (stub): ${normalizeEmail(username1)} + ${normalizeEmail(username2)}`);
     }
 
-    setUserStatus(username, status) { // 'active'->1, 'inactive'->2, 'separated'->3 (ENUM_User_Status).
+    async setUserStatus(username, status) { // 'active'->1, 'inactive'->2, 'separated'->3 (ENUM_User_Status).
         const statusId = userStatusId(status); // throws on unknown
-        this.#logger?.info(`JANUS setUserStatus (stub): ${normalizeEmail(username)} -> ${status} (status_id=${statusId})`);
+        const db = this.#db();
+        if (!db) throw new Error('Database is not available.');
+        const [rows] = await db.query(
+            'SELECT `userId` FROM `User` WHERE `username` = ? LIMIT 1',
+            [normalizeEmail(username)],
+        );
+        if (!rows?.length) throw new Error('User not found.');
+        const userId = rows[0].userId;
+        await db.query(
+            'UPDATE `User` SET `status` = ?, `updated_on` = NOW() WHERE `userId` = ?',
+            [statusId, userId],
+        );
+        if (statusId !== USER_STATUS.active) await this.#revokeUserSessions(userId);
+        await this.#logEvent(
+            userId,
+            statusId === USER_STATUS.active ? USER_EVENT_TYPE.userActivated : USER_EVENT_TYPE.userDeactivated,
+            statusId === USER_STATUS.active ? 'Account activated.' : `Account status set to ${status}. Sessions revoked.`,
+            null,
+        );
+        this.#logger?.info(`JANUS setUserStatus: ${normalizeEmail(username)} -> ${status} (status_id=${statusId})`);
     }
 
     deleteUser(username) { // USE WITH CAUTION — external accounts only per Workflows.md:325

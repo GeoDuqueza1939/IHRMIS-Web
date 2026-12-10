@@ -139,10 +139,14 @@ under **P0 — Feature suites**.
 - [ ] **Signup / addUser / verifyUser** — `User` + `Auth_Email` +
       `Security_Token` (purpose via `ENUM_Security_Token_Purpose`); send the
       SMTP link
-- [ ] **Credentials** — `changePassword`, `addLogin` (max 3 alts), `removeLogin`
+- [x] **Credentials** — `changePassword` (min. 8 chars, differs from current
+      password; history checks deferred by owner decision), `addLogin`
+      (max 3 alts, pending verification), `removeLogin`; account page at
+      `/janus/account`. Implemented; live test pending WEBHOST restart
 - [ ] **OAuth unlinking** — `requestUnlink`, `approveUnlink`
       (`Unlink_Request` + `ENUM_Unlink_Request_Status`)
-- [ ] **Account lifecycle** — `mergeUsers`, `setUserStatus`, `deleteUser`
+- [ ] **Account lifecycle** — `setUserStatus` implemented (SYS_ADMIN-guarded
+      route, session revocation); `mergeUsers` and `deleteUser` still open
 - [ ] Add the missing `addDepEdUser`
 - [ ] Replace the silent stubs with real errors
 

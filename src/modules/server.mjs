@@ -69,8 +69,23 @@ export default class server {
     // Private methods
     #closeServer(server) {
         return new Promise((resolve) => {
+            let settled = false;
+            const finish = () => {
+                if (settled) return;
+                settled = true;
+                clearTimeout(timer);
+                resolve();
+            };
+            // Grace period for keep-alive sockets (browser/nginx) to
+            // finish; then force-close whatever remains so shutdown
+            // cannot hang on a lingering connection.
+            const timer = setTimeout(() => {
+                server.closeAllConnections?.();
+                finish();
+            }, 3000);
+            timer.unref?.();
             server.closeIdleConnections?.();
-            server.close(() => resolve());
+            server.close(() => finish());
         });
     }
 }

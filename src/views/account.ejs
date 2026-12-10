@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <base href="<%= baseDir %>">
+  <title>My account - IHRMIS</title>
+  <link rel="stylesheet" href="/styles/default.css">
+  <link rel="stylesheet" href="/styles/login.css">
+</head>
+<body class="login">
+    <header class="topbar">
+        <div class="brand">
+            <img src="/images/logo-depedstotomas.webp" alt="logo: DepEd Sto. Tomas City">
+            <h1 class="name"><span class="full-name">Integrated Human Resource Management Information System </span><abbrev>IHRMIS </abbrev></h1>
+        </div>
+        <nav>
+            <ul>
+                <li><a href="<%= baseDir %>/janus/logout">Sign out</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="login-form">
+        <h2>My account</h2>
+        <p>Signed in as <strong><%= email %></strong></p>
+
+        <% if (typeof error !== 'undefined' && error) { %>
+        <p class="alert error" role="alert"><%= error %></p>
+        <% } %>
+        <% if (typeof warning !== 'undefined' && warning) { %>
+        <p class="alert warn" role="alert"><%= warning %></p>
+        <% } %>
+        <% if (typeof success !== 'undefined' && success) { %>
+        <p class="alert" role="status"><%= success %></p>
+        <% } %>
+
+        <h3>Sign-in emails</h3>
+        <ul>
+            <% (emails || []).forEach(function (row) { %>
+            <li>
+                <%= row.email_address %>
+                <% if (Number(row.is_primary) === 1) { %> <em>(primary)</em><% } %>
+                <% if (Number(row.is_verified) !== 1) { %> <em>(pending verification — cannot sign in yet)</em><% } %>
+                <% if (Number(row.is_primary) !== 1) { %>
+                <form method="POST" action="<%= baseDir %>/janus/account/emails/remove" style="display:inline">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                    <input type="hidden" name="email" value="<%= row.email_address %>" />
+                    <button type="submit">Remove</button>
+                </form>
+                <% } %>
+            </li>
+            <% }); %>
+        </ul>
+
+        <form method="POST" action="<%= baseDir %>/janus/account/emails">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+            <div class="field">
+                <input type="email" id="alt-email" name="email" placeholder=" " autocomplete="email" required />
+                <label for="alt-email">Add alternative email (max 3)</label>
+            </div>
+            <button type="submit">Add email</button>
+        </form>
+
+        <h3>Change password</h3>
+        <form method="POST" action="<%= baseDir %>/janus/account/password">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+            <div class="field">
+                <input type="password" id="current-password" name="currentPassword" placeholder=" " autocomplete="current-password" required />
+                <label for="current-password">Current password</label>
+            </div>
+            <div class="field">
+                <input type="password" id="new-password" name="newPassword" placeholder=" " autocomplete="new-password" required />
+                <label for="new-password">New password (min. 8 characters)</label>
+            </div>
+            <div class="field">
+                <input type="password" id="confirm-password" name="confirmPassword" placeholder=" " autocomplete="new-password" required />
+                <label for="confirm-password">Confirm new password</label>
+            </div>
+            <button type="submit">Update password</button>
+        </form>
+    </main>
+</body>
+</html>

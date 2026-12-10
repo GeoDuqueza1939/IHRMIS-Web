@@ -129,9 +129,19 @@ export default class ihrmis_app {
         }
 
         this.#lifecycle.startRepl();
+        void this.#init();
+    }
+
+    async #init() {
+        // Check DBHOST *before* accepting traffic so connection problems
+        // are the first thing in the CLI (previously the check ran after
+        // "Secure server is running" and was easy to miss). The check is
+        // time-boxed; on failure the server still starts (degraded) and
+        // the health monitor keeps retrying in the background.
+        await this.#nabu?.checkConnection();
+        this.#nabu?.startHealthChecks();
         this.#server.start();
         this.#logger.info('Server is running.');
-        this.#nabu?.checkConnection();
     }
 
     getDatabase(app) {

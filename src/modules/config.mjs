@@ -42,6 +42,7 @@ const config = {
         waitForConnections: true,
         connectionLimit: Number(process.env.IHRMIS_MYSQL_CONNECTION_LIMIT) || 10,
         queueLimit: 0,
+        healthCheckMs: Number(process.env.IHRMIS_DB_HEALTHCHECK_MS ?? 30000), // 0 disables periodic DBHOST health logging
     },
 
     janus: {

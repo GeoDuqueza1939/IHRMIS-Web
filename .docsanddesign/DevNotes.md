@@ -30,6 +30,74 @@
 
 ---
 
+Date/Time: 2026-12-10 11:27 AM
+Developer: Kaori
+ATTN: Geo
+
+**DBHOST connection health is now visible in the CLI.** Previously the
+connection check ran once, after `Secure server is running`, as an easily
+missed line, and mid-operation drops surfaced only indirectly. Now:
+boot checks DBHOST *before* accepting traffic (5s timeout, degraded mode
+on failure) with a prominent `[DBHOST] Connection OK/FAILED` line; a
+background monitor pings every 30s (`IHRMIS_DB_HEALTHCHECK_MS`, 0 disables)
+and logs only transitions (lost/restored); pool `error` events (dropped
+idle connections) are logged immediately. Verified against a dead port
+then a live throwaway instance: FAILED banner → silent retries →
+`Connection restored`. Side fix: our `healthCheckMs` config key is
+stripped before `createPool` (mysql2 warns on unknown options).
+
+---
+
+Date/Time: 2026-12-10 11:15 AM
+Developer: Kaori
+ATTN: Geo
+
+**Console `exit` now stops the server.** Typing `exit` at the server CLI
+hung indefinitely on WEBHOST. Root causes: `lifecycle.shutdown()` relied on
+the event loop draining after cleanup (live keep-alive sockets / TTY stdin
+can keep it alive forever), and a boot-time `checkConnection()` racing
+`pool.end()` rejected shutdown and skipped the graceful path. Fixes:
+explicit `process.exit()` after a brief flush tick in `shutdown()`'s
+`finally`; `nabu.close()` now swallows `pool.end()` errors and logs a
+warning; `server.#closeServer` force-closes remaining connections after a
+3s grace period. Verified: pipe stdin, held-open stdin, and PTY runs all
+exit 0 with the graceful-shutdown log sequence.
+
+---
+
+Date/Time: 2026-12-10 11:10 AM
+Developer: Kaori
+ATTN: Geo
+
+**Phase 2a account lifecycle implemented (on WEBHOST tree via mount).**
+Email login against the deployed DBHOST database is live (verified by Geo:
+sign-in success + redirect home). Built on top of it:
+
+- **`changePassword`** (async): email accounts only, old password verified
+  with argon2, new password min. 8 chars and must differ from the
+  *current* password only — password-history reuse checks deferred by
+  owner decision (model stores only the active hash; A→B→A is currently
+  allowed). On success: counters reset, `initial_login` cleared, other
+  sessions revoked, `PASSWORD_CHANGED` event logged.
+- **`addLogin` / `removeLogin`:** alt emails (non-DepEd only, primary + max
+  3 alts) inserted as `is_verified=0` — pending verification, cannot sign
+  in until the SMTP verification flow lands. Removal guards: never the
+  primary, never the last verified login; only the `Auth_Email` link is
+  deleted (shared `Email_Address` contact rows stay).
+- **`setUserStatus`:** updates `User.status`, revokes all sessions when
+  inactive/separated, logs activated/deactivated events. The admin route
+  is guarded by an interim SYS_ADMIN role-code check (full `Permission`
+  checks arrive with RBAC seeding).
+- **Routes/UI:** `GET /janus/account` plus CSRF-protected POSTs for
+  password change and email add/remove, and `POST /janus/admin/users/status`;
+  new minimal `src/views/account.ejs`. Unauthenticated requests redirect
+  to login (smoke-verified locally; live test pending a WEBHOST restart).
+- **Next:** live-test the account page with the bootstrap account (change
+  its password for real), then OAuth Phase 1b once IdP registrations and
+  the MS365 tenant ID are available.
+
+---
+
 Date/Time: 2026-12-10 10:14 AM
 Developer: Kaori
 ATTN: Geo
