@@ -3,6 +3,7 @@
 import argon2 from 'argon2';
 import crypto from 'crypto';
 import { rateLimit } from 'express-rate-limit';
+import * as oidc from 'openid-client';
 import config from './config.mjs';
 
 /* Auth model, schema deltas and design rationale: see DevNotes.md
@@ -30,9 +31,36 @@ export const UNLINK_STATUS = Object.freeze(['pending', 'approved', 'rejected']);
 // ENUM_User_Event_Type ids (model seed rows; keep in sync if rows change).
 export const USER_EVENT_TYPE = Object.freeze({
     unknown: 0, loginAttempt: 1, loginSuccess: 2, loginFailed: 3, logout: 4,
-    sessionExpired: 5, passwordChanged: 6, accountLocked: 9, userUpdated: 12,
-    userActivated: 13, userDeactivated: 14, sessionCreated: 51,
+    sessionExpired: 5, passwordChanged: 6, accountLocked: 9, userCreated: 11,
+    userUpdated: 12, userActivated: 13, userDeactivated: 14, oauthLinked: 20,
+    sessionCreated: 51,
 });
+
+// --- OIDC provider configuration (openid-client v6 discovery, cached) ---
+
+const oidcConfigCache = new Map();
+
+function oidcProviderConfig(providerKey) {
+    const g = config.oidc?.google || {};
+    const m = config.oidc?.ms365 || {};
+    if (providerKey === 'google') {
+        if (!g.clientId || !g.clientSecret) return null;
+        return { clientId: g.clientId, clientSecret: g.clientSecret, issuer: 'https://accounts.google.com', hd: g.hd || 'deped.gov.ph' };
+    }
+    if (providerKey === 'ms365') {
+        if (!m.clientId || !m.clientSecret) return null;
+        const tenant = m.tenant || 'common';
+        return { clientId: m.clientId, clientSecret: m.clientSecret, issuer: `https://login.microsoftonline.com/${tenant}/v2.0`, tenant };
+    }
+    return null;
+}
+
+async function getOidcConfiguration(providerKey, cfg) {
+    if (!oidcConfigCache.has(providerKey)) {
+        oidcConfigCache.set(providerKey, oidc.discovery(new URL(cfg.issuer), cfg.clientId, { client_secret: cfg.clientSecret }));
+    }
+    return oidcConfigCache.get(providerKey);
+}
 
 // Valid argon2id hash of a random secret. Verified against for unknown
 // emails so response timing does not reveal whether an account exists.
@@ -140,13 +168,7 @@ export default class janus {
                 csrfToken: this.#ensureCsrf(req),
             });
         };
-        const passport = (provider) => (req, res) => {
-            this.#logger?.info(`JANUS SSO start: provider=${provider}`);
-            res.status(501).render('error', {
-                baseDir: config.baseDir, app_name: config.shortname, statusCode: 501,
-                message: `${provider} sign-in is not configured yet (see config.oidc).`,
-            });
-        };
+        const passport = (provider) => this.#handleOAuthStart.bind(this, provider);
         const loginLimiter = rateLimit({
             windowMs: 15 * 60 * 1000,
             limit: 10,
@@ -175,6 +197,8 @@ export default class janus {
             this.#controller.addCustomRoute('post', `${b}/signup`, this.#handleSignup.bind(this));
             this.#controller.addCustomRoute('get', `${b}/auth/google`, passport('google'));
             this.#controller.addCustomRoute('get', `${b}/auth/ms365`, passport('ms365'));
+            this.#controller.addCustomRoute('get', `${b}/auth/google/callback`, this.#handleOAuthCallback.bind(this, 'google'));
+            this.#controller.addCustomRoute('get', `${b}/auth/ms365/callback`, this.#handleOAuthCallback.bind(this, 'ms365'));
             this.#controller.addCustomRoute('get', `${b}/forgot`, (req, res) => res.render('login31', {
                 baseDir: config.baseDir, username: '', password: '', error: '', warning: 'Password reset via email link (pending SMTP config).',
                 csrfToken: this.#ensureCsrf(req),
@@ -403,6 +427,114 @@ export default class janus {
         }
     }
 
+    // --- OAuth (Phase 1b) handlers ---
+
+    #oauthCallbackUrl(req, provider) {
+        return `${req.protocol}://${req.get('host')}${config.baseDir}/janus/auth/${provider}/callback`;
+    }
+
+    #oauthNotConfigured(res, provider) {
+        return res.status(501).render('error', {
+            baseDir: config.baseDir, app_name: config.shortname, statusCode: 501,
+            message: `${provider} sign-in is not configured yet (see config.oidc).`,
+        });
+    }
+
+    async #handleOAuthStart(provider, req, res) {
+        this.#logger?.info(`JANUS SSO start: provider=${provider}`);
+        const cfg = oidcProviderConfig(provider);
+        if (!cfg) return this.#oauthNotConfigured(res, provider);
+        try {
+            const configuration = await getOidcConfiguration(provider, cfg);
+            const state = oidc.randomState();
+            const nonce = oidc.randomNonce();
+            const verifier = oidc.randomPKCECodeVerifier();
+            const challenge = await oidc.calculatePKCECodeChallenge(verifier);
+            if (req.session) {
+                req.session.oauthPending = { provider, state, nonce, verifier };
+            }
+            const params = {
+                redirect_uri: this.#oauthCallbackUrl(req, provider),
+                scope: 'openid email profile',
+                response_type: 'code',
+                code_challenge: challenge,
+                code_challenge_method: 'S256',
+                state,
+                nonce,
+            };
+            if (provider === 'google') params.hd = cfg.hd;
+            return res.redirect(oidc.buildAuthorizationUrl(configuration, params).href);
+        } catch (err) {
+            this.#logger?.error(`JANUS SSO start failed (${provider}): ${err.message}`);
+            return this.#renderLogin(req, res, 503, { error: 'Sign-in is temporarily unavailable. Please try again later.' });
+        }
+    }
+
+    async #handleOAuthCallback(provider, req, res) {
+        const cfg = oidcProviderConfig(provider);
+        if (!cfg) return this.#oauthNotConfigured(res, provider);
+        const pending = req.session?.oauthPending;
+        if (req.session) delete req.session.oauthPending;
+        if (!pending || pending.provider !== provider) {
+            this.#logger?.warn(`JANUS SSO callback without pending state: provider=${provider}`);
+            return this.#renderLogin(req, res, 400, { error: 'Your sign-in session has expired. Please try signing in again.' });
+        }
+        try {
+            const configuration = await getOidcConfiguration(provider, cfg);
+            const currentUrl = new URL(`${req.protocol}://${req.get('host')}${req.originalUrl}`);
+            const tokens = await oidc.authorizationCodeGrant(configuration, currentUrl, {
+                expectedState: pending.state,
+                expectedNonce: pending.nonce,
+                pkceCodeVerifier: pending.verifier,
+                idTokenExpected: true,
+            });
+            let claims = (typeof tokens.claims === 'function' ? tokens.claims() : null) || {};
+            let email = normalizeEmail(claims.email || claims.preferred_username || '');
+            if ((!email || !claims.sub) && tokens.access_token) {
+                const userInfo = await oidc.fetchUserInfo(configuration, tokens.access_token);
+                claims = { ...(userInfo || {}), ...claims };
+                email = normalizeEmail(claims.email || claims.preferred_username || email);
+            }
+            const subject = String(claims.sub || '');
+            if (provider === 'google') {
+                if (claims.hd && String(claims.hd).toLowerCase() !== String(cfg.hd).toLowerCase()) {
+                    return this.#renderLogin(req, res, 403, { error: 'Please sign in with your DepEd Google account.' });
+                }
+                if (claims.email_verified !== true) {
+                    return this.#renderLogin(req, res, 403, { error: 'Your email address could not be verified by the provider.' });
+                }
+            }
+            if (provider === 'ms365' && cfg.tenant && cfg.tenant !== 'common' && claims.tid && claims.tid !== cfg.tenant) {
+                return this.#renderLogin(req, res, 403, { error: 'Please sign in with your DepEd Microsoft 365 account.' });
+            }
+            const resolved = await this.verifyOAuthUser(email, { ...claims, sub: subject }, provider, req);
+            await new Promise((resolve) => req.session.regenerate(() => resolve()));
+            req.session.userId = Number(resolved.userId);
+            req.session.provider = resolved.providerId;
+            req.session.email = email;
+            req.session.isPersistent = false;
+            req.session.ipAddress = req.ip ? String(req.ip) : '';
+            req.session.userAgent = String(req.headers['user-agent'] || '').slice(0, 500);
+            delete req.session.csrfToken;
+            await this.#logEvent(resolved.userId, USER_EVENT_TYPE.loginSuccess, `OAuth sign-in successful (${provider}).`, req);
+            this.#logger?.info(`JANUS OAuth login success: ${email} via ${provider} (userId=${resolved.userId})`);
+            return res.redirect(`${config.baseDir}/`);
+        } catch (err) {
+            if (err instanceof oidc.AuthorizationResponseError) {
+                this.#logger.warn(`JANUS SSO callback error (${provider}): ${err.error} ${err.error_description || ''}`);
+                return this.#renderLogin(req, res, 400, { error: 'Sign-in was cancelled or denied by the provider. Please try again.' });
+            }
+            const status = Number(err?.statusCode || 503);
+            this.#logger?.error(`JANUS SSO callback failed (${provider}): ${err.message}`);
+            if (/state|nonce/i.test(String(err.message || ''))) {
+                return this.#renderLogin(req, res, 400, { error: 'Your sign-in session has expired. Please try signing in again.' });
+            }
+            return this.#renderLogin(req, res, status, {
+                error: status === 503 ? 'Sign-in is temporarily unavailable. Please try again later.' : (err.message || 'Sign-in failed.'),
+            });
+        }
+    }
+
     // --- Phase 2a account self-service handlers ---
 
     #requireSession(req, res) {
@@ -581,22 +713,128 @@ export default class janus {
         this.#logger?.info(`JANUS verifyUser (stub): ${normalizeEmail(username)}`);
     }
 
-    verifyOAuthUser(username, token, provider) { // token from identity provider
+    /**
+     * Resolve (or create/link) the local user for a verified IdP identity.
+     * `claims` is the validated ID-token claims object (must carry `sub`).
+     * Returns { userId, oauthId, providerId, created, linked }.
+     */
+    async verifyOAuthUser(username, claims, provider, req = null) {
         const email = normalizeEmail(username);
-        const providerId = oAuthProviderId(provider); // throws on unknown; 'google'->2, 'ms365'->3
-        if (!['google', 'ms365'].includes(String(provider).toLowerCase())) throw new Error(`Unknown provider: ${provider}`);
+        const providerId = oAuthProviderId(provider); // throws on unknown; aliases incl. microsoft365 -> ms365 (3)
+        if (![OAUTH_PROVIDER.google, OAUTH_PROVIDER.ms365].includes(providerId)) {
+            throw new Error(`Unknown provider: ${provider}`);
+        }
         if (!isDepEdEmail(email)) throw new Error(`Only ${DEPED_SUFFIX} accounts may use ${provider} sign-in.`);
-        if (!token) throw new Error('IdP token is required.');
-        this.#logger?.info(`JANUS verifyOAuthUser (stub): ${email} via ${provider} (provider_id=${providerId})`);
-        return false;
+        const subject = String(claims?.sub || '');
+        if (!subject) throw new Error('IdP identity (sub) is required.');
+        return this.#resolveOAuthUser({ providerId, subject, email, claims }, req);
     }
 
-    linkOAuthAccount(userId, provider, subject, depedEmail) {
+    async linkOAuthAccount(userId, provider, subject, depedEmail, req = null) {
         // Both Google and MS365 DepEd accounts may link to the SAME user.
         const providerId = oAuthProviderId(provider);
         if (![OAUTH_PROVIDER.google, OAUTH_PROVIDER.ms365].includes(providerId)) throw new Error(`Unknown provider: ${provider}`);
         if (!isDepEdEmail(depedEmail)) throw new Error(`Only ${DEPED_SUFFIX} addresses can be linked via ${provider}.`);
-        this.#logger?.info(`JANUS linkOAuthAccount (stub): user=${userId} ${provider}:${normalizeEmail(depedEmail)} (provider_id=${providerId})`);
+        const db = this.#db();
+        if (!db) throw new Error('Database is not available.');
+        const [existing] = await db.query(
+            'SELECT `oauthId`, `userId` FROM `OAuth_Account` WHERE `provider` = ? AND `subject` = ? LIMIT 1',
+            [providerId, String(subject)],
+        );
+        if (existing?.length) {
+            if (Number(existing[0].userId) === Number(userId)) return Number(existing[0].oauthId);
+            throw new Error('This provider account is already linked to a different user.');
+        }
+        const [ins] = await db.query(
+            'INSERT INTO `OAuth_Account` (`userId`, `provider`, `subject`, `institutional_email`, `linked_on`) '
+            + 'VALUES (?, ?, ?, ?, NOW())',
+            [userId, providerId, String(subject), normalizeEmail(depedEmail)],
+        );
+        await this.#logEvent(userId, USER_EVENT_TYPE.oauthLinked, `OAuth account linked (${provider}): ${normalizeEmail(depedEmail)}.`, req);
+        this.#logger?.info(`JANUS linkOAuthAccount: user=${userId} ${provider}:${normalizeEmail(depedEmail)}`);
+        return Number(ins.insertId);
+    }
+
+    async #resolveOAuthUser({ providerId, subject, email, claims }, req) {
+        const db = this.#db();
+        if (!db) throw new Error('Database is not available.');
+        const providerKey = providerId === OAUTH_PROVIDER.google ? 'google' : 'ms365';
+        // 1) Existing link by (provider, subject)
+        const [bySubject] = await db.query(
+            'SELECT oa.`oauthId`, oa.`userId`, u.`status` FROM `OAuth_Account` oa '
+            + 'JOIN `User` u ON u.`userId` = oa.`userId` WHERE oa.`provider` = ? AND oa.`subject` = ? LIMIT 1',
+            [providerId, subject],
+        );
+        if (bySubject?.length) {
+            const row = bySubject[0];
+            if (Number(row.status) !== USER_STATUS.active) {
+                const err = new Error('This account is not active. Please contact your administrator.');
+                err.statusCode = 403;
+                throw err;
+            }
+            await db.query('UPDATE `OAuth_Account` SET `last_login_on` = NOW() WHERE `oauthId` = ?', [row.oauthId]);
+            return { userId: Number(row.userId), oauthId: Number(row.oauthId), providerId, created: false, linked: false };
+        }
+        // 2) Verified-email match: another provider's link, or a verified local email
+        let targetUserId = null;
+        const [byEmailLink] = await db.query(
+            'SELECT `userId` FROM `OAuth_Account` WHERE `institutional_email` = ? ORDER BY `oauthId` LIMIT 1',
+            [email],
+        );
+        if (byEmailLink?.length) {
+            targetUserId = Number(byEmailLink[0].userId);
+        } else {
+            const [byLocal] = await db.query(
+                'SELECT ae.`userId` FROM `Auth_Email` ae JOIN `Email_Address` ea '
+                + 'ON ea.`email_addressId` = ae.`email_addressId` '
+                + 'WHERE ea.`email_address` = ? AND ae.`is_verified` = 1 LIMIT 1',
+                [email],
+            );
+            if (byLocal?.length) targetUserId = Number(byLocal[0].userId);
+        }
+        if (targetUserId != null) {
+            const oauthId = await this.linkOAuthAccount(targetUserId, providerKey, subject, email, req);
+            await db.query('UPDATE `OAuth_Account` SET `last_login_on` = NOW() WHERE `oauthId` = ?', [oauthId]);
+            return { userId: targetUserId, oauthId, providerId, created: false, linked: true };
+        }
+        // 3) First sign-in: create Person + Email_Address + User + OAuth_Account atomically
+        const conn = await db.getConnection();
+        try {
+            await conn.beginTransaction();
+            const givenName = String(claims.given_name || claims.name || email.split('@')[0] || 'User').trim().slice(0, 100) || 'User';
+            const familyName = claims.family_name ? String(claims.family_name).trim().slice(0, 100) : null;
+            const [pins] = await conn.query(
+                'INSERT INTO `Person` (`given_name`, `family_name`) VALUES (?, ?)', [givenName, familyName],
+            );
+            const personId = pins.insertId;
+            const [eins] = await conn.query(
+                'INSERT INTO `Email_Address` (`email_address`, `personId`) VALUES (?, ?)', [email, personId],
+            );
+            // password_hash is NOT NULL: OAuth-only users get an unusable
+            // random hash (email+password sign-in is blocked for DepEd
+            // addresses anyway) until/if they set a local password.
+            const unusableHash = await argon2.hash(crypto.randomBytes(32).toString('hex'));
+            const [uins] = await conn.query(
+                'INSERT INTO `User` (`username`, `password_hash`, `personId`, `status`, `user_type`, '
+                + '`initial_login`, `created_on`, `updated_on`) VALUES (?, ?, ?, ?, ?, 1, NOW(), NOW())',
+                [email, unusableHash, personId, USER_STATUS.active, USER_TYPE.employee],
+            );
+            const [oins] = await conn.query(
+                'INSERT INTO `OAuth_Account` (`userId`, `provider`, `subject`, `institutional_email`, `linked_on`, `last_login_on`) '
+                + 'VALUES (?, ?, ?, ?, NOW(), NOW())',
+                [uins.insertId, providerId, subject, email],
+            );
+            await conn.commit();
+            await this.#logEvent(uins.insertId, USER_EVENT_TYPE.userCreated, `User created via ${providerKey} sign-in: ${email}.`, req);
+            await this.#logEvent(uins.insertId, USER_EVENT_TYPE.oauthLinked, `OAuth account linked (${providerKey}): ${email}.`, req);
+            this.#logger?.info(`JANUS OAuth user created: ${email} via ${providerKey} (userId=${uins.insertId})`);
+            return { userId: Number(uins.insertId), oauthId: Number(oins.insertId), providerId, created: true, linked: true };
+        } catch (err) {
+            await conn.rollback().catch(() => {});
+            throw err;
+        } finally {
+            conn.release();
+        }
     }
 
     requestUnlink(userId, oauthId) {

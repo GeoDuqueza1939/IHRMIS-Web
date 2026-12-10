@@ -30,6 +30,30 @@
 
 ---
 
+Date/Time: 2026-12-10 12:19 PM
+Developer: Kaori
+ATTN: Geo
+
+**OAuth Phase 1b implemented (env-gated).** Google/Microsoft 365 sign-in
+code is in `janus.mjs` using `openid-client` v6: discovery (cached per
+provider), PKCE S256 + state/nonce in the pre-auth session, callback via
+`authorizationCodeGrant`, claim enforcement (Google `hd` +
+`email_verified`; MS365 `tid` vs configured tenant), then account
+resolution — existing `(provider, subject)` link → verified-email link →
+transactional creation of `Person`/`Email_Address`/`User` (employee,
+active, unusable random hash)/`OAuth_Account`. Sessions regenerate with
+provider 2/3; `LOGIN_SUCCESS`/`OAUTH_LINKED`/`USER_CREATED` events logged.
+The `verifyOAuthUser` double-gate nit is fixed (provider IDs checked after
+alias normalization). Smoke-tested: missing env → 501 page; fake Google
+credentials → real discovery redirect with PKCE + `hd=deped.gov.ph`;
+bogus callback → graceful login render, no 500. **To go live:** register
+IdP apps with redirect URIs `https://sdo-devpc00/ihrmis/janus/auth/google/callback`
+and `…/ms365/callback`, set `IHRMIS_GOOGLE_CLIENT_ID/SECRET` and
+`IHRMIS_MS_CLIENT_ID/SECRET` + specific `IHRMIS_MS_TENANT` on WEBHOST,
+restart, and test with real DepEd accounts.
+
+---
+
 Date/Time: 2026-12-10 11:27 AM
 Developer: Kaori
 ATTN: Geo

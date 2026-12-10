@@ -124,15 +124,18 @@ under **P0 — Feature suites**.
       lockout (`failed_attempts`/`locked_until` per config) enforced;
       session regenerated and persisted to `User_Session`; remember-me
       persistence supported. Implemented; live test pending bootstrap
-- [ ] **OIDC** — Authorization Code + PKCE via `openid-client`/`jose`; enforce
-      `hd`/`tenant` = `deped.gov.ph`; JWKS-validate `id_token` (iss/aud/exp).
-      Blocked on IdP app registrations + MS365 tenant ID
-- [ ] **OAuth account handling** — `OAuth_Account` lookup/link on verified
-      institutional email (`linkOAuthAccount`); provider ids from
+- [x] **OIDC** — Authorization Code + PKCE via `openid-client` (discovery,
+      state/nonce, `hd` for Google, `tid` tenant check for MS365, ID-token
+      validation via the library's JWKS). Implemented env-gated; blocked on
+      IdP app registrations + MS365 tenant ID for the live test
+- [x] **OAuth account handling** — `OAuth_Account` lookup by
+      `(provider, subject)`, linking on verified institutional email
+      (`linkOAuthAccount`), transactional first-sign-in creation
+      (`Person`/`Email_Address`/`User`/`OAuth_Account`); provider ids from
       `ENUM_Auth_Provider` via `loadEnumMaps`
 - [x] **Audit login events** — `User_Event` rows for `LOGIN_ATTEMPT`,
-      `LOGIN_SUCCESS`, `LOGIN_FAILED`, `LOGOUT` on the email path (OAuth
-      path pending Phase 1b)
+      `LOGIN_SUCCESS`, `LOGIN_FAILED`, `LOGOUT` (email + OAuth paths,
+      incl. `OAUTH_LINKED`/`USER_CREATED`)
 
 ### Phase 2 — Account lifecycle and credentials
 
