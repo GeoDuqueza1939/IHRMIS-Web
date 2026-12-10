@@ -11,6 +11,8 @@
   - `Developer:` — human name, or the designated name of the agentic developer
   - `ATTN:` — optional; the developer the note is specifically for
 - Leave one empty line after the `ATTN:` line, then the note body.
+- Hostnames are redacted: `WEBHOST` = web server, `DBHOST` = database
+  server, `FILEHOST` = file/OpenCode host (same machine as DBHOST today).
 - Notes are separated by a horizontal rule (three dashes on their own line,
   with a blank line either side so it does not read as a heading underline).
 
@@ -25,6 +27,52 @@
   later, once it is no longer needed.
 - Comments inside CSS files stay in their stylesheets; they carry styling
   instructions and the rationale for it.
+
+---
+
+Date/Time: 2026-12-10 10:14 AM
+Developer: Kaori
+ATTN: Geo
+
+**`schema.sql` now loads end-to-end (verified on a throwaway MariaDB
+instance).** The first real load attempts surfaced four generator/model
+issues, all fixed in the model/master tree on WEBHOST (accessed via the
+sshfs mount on FILEHOST; local clone here is frozen as fallback):
+
+- **`mwb-ddl` bugs fixed:** (1) model defaults are stored pre-quoted
+  (`'2023-06-13'`, `''`) — generator double-quoted them; now emitted verbatim
+  (was ERROR 1067). (2) `TIME_F` columns (8) now map to `TIME`
+  (was ERROR 4161). (3) Seed INSERTs now filter to model columns, ignoring
+  phantom columns left in `data.db` by dropped model columns
+  (`ENUM_Item_Action` ×7, `ENUM_Item_Status`, `ENUM_Position_Action`,
+  `ENUM_Step_Increment_Reason` ×1 each — also cleaned at source via
+  `mwb-inserts --set-rows`). (4) Load session now sets
+  `NO_AUTO_VALUE_ON_ZERO`: explicit seed id `0` into AUTO_INCREMENT columns
+  was silently becoming `1` and colliding, dropping every table's
+  "Not specified" row (Sex/Civil/Role counts were each one short).
+- **Model widened:** 21 `ENUM_*.name` columns `VARCHAR(10)`/`(20)` →
+  `VARCHAR(100)` (seed values like "Not specified" alone exceed 10 chars;
+  62 length violations total), and `ENUM_Competency_Indicator.name`
+  `VARCHAR(100)` → `VARCHAR(500)` (indicator statements up to 259 chars).
+- **Seeds completed:** explicit zero-based PKs assigned where blank
+  (`ENUM_Civil_Status` 0–4, `ENUM_LD_Delivery_Type` 0–3,
+  `ENUM_Schedule_Request_Status` 0–2, `ENUM_Competency_Type`
+  Technical/Functional = 3); `Role.is_system=1` +
+  `created_on=CURRENT_TIMESTAMP` filled; `ENUM_Eligibility_Type.dbm_abbrev`
+  set to `-` (matching its `abbrev`).
+- **Verified:** fresh load on a throwaway instance completes with exit 0 —
+  262 tables, 449 FKs, 783 seed rows (Sex 3, Civil 5, Role 6, Competency
+  Indicator 46, Blood Type 9), 0 FLOAT columns, and a defaulted `Person`
+  insert (`sex=0`) satisfies its FKs.
+- **Deployment note:** Workbench forward-engineering alone does **not**
+  insert Inserts-tab seeds (that caused the original empty-`ENUM_Sex`
+  failure) — deploy from `db/schema.sql` (SQL Editor → Execute All; never
+  the Run-SQL-Script wizard, Bug #106892). Also recorded: DBHOST's
+  `eno1` fixed address `192.168.123.1` was removed (DHCP-only now) after
+  it collided with the segment router and dropped connections.
+- **Security:** `db/verify-and-bootstrap.sql` on SDO currently contains
+  Geo's real bootstrap hash/email — keep it uncommitted (or restore the
+  `<ARGON2_HASH>` placeholder) before committing.
 
 ---
 

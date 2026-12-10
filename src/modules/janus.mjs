@@ -282,10 +282,11 @@ export default class janus {
             // Dummy verify for unknown/inactive accounts keeps timing uniform.
             ok = await argon2.verify(active ? user.password_hash : DUMMY_PASSWORD_HASH, password);
         } catch (err) {
-            this.#logger?.error(`JANUS password verify failed: ${err.message}`);
-            return this.#renderLogin(req, res, 503, {
-                username, error: 'Sign-in is temporarily unavailable. Please try again later.',
-            });
+            // A malformed stored hash (not an argon2 string) is a data
+            // problem on this account, not a server outage: log it and
+            // fall through to the normal failure path below.
+            this.#logger?.error(`JANUS password verify failed for ${username}: ${err.message}`);
+            ok = false;
         }
         if (!active || !ok) {
             if (user) {

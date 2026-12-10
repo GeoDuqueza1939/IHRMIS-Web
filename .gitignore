@@ -4,3 +4,4 @@ src/node_modules/
 # Ignore the runtime log directory (system logs from the ARGUS module)
 src/logs/
 
+db/verify-and-bootstrap.sql

@@ -1,10 +1,11 @@
 -- Schema generated from .docsanddesign/DB-ERD.mwb
--- by tools/mwb-ddl.mjs on 2026-12-09T07:44:11.673Z
+-- by tools/mwb-ddl.mjs on 2026-12-10T02:14:33.221Z
 -- DO NOT hand-edit: the .mwb model is the source of truth; regenerate.
 
 CREATE DATABASE IF NOT EXISTS `IHRMIS` CHARACTER SET utf8 COLLATE utf8_general_ci;
 USE `IHRMIS`;
 SET FOREIGN_KEY_CHECKS=0;
+SET SESSION sql_mode = CONCAT(@@SESSION.sql_mode, ',NO_AUTO_VALUE_ON_ZERO');
 
 CREATE TABLE `Classroom_Observation` (
   `classroom_observationId` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -18,7 +19,7 @@ CREATE TABLE `Classroom_Observation` (
 
 CREATE TABLE `ENUM_Amount_Strategy` (
   `amount_strategy` TINYINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  `name` VARCHAR(10) NOT NULL,
+  `name` VARCHAR(100) NOT NULL,
   `description` LONGTEXT NULL,
   PRIMARY KEY (`amount_strategy`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci COMMENT='0: Fixed
@@ -77,7 +78,7 @@ CREATE TABLE `ENUM_Billing_Status` (
 
 CREATE TABLE `ENUM_Blood_Type` (
   `blood_type` TINYINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  `name` VARCHAR(10) NOT NULL,
+  `name` VARCHAR(100) NOT NULL,
   `description` LONGTEXT NULL,
   PRIMARY KEY (`blood_type`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci COMMENT='0: Unknown/Not specified
@@ -219,7 +220,7 @@ CREATE TABLE `ENUM_Day_Type` (
 
 CREATE TABLE `ENUM_Deduction_Category` (
   `deduction_category` TINYINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  `name` VARCHAR(10) NOT NULL,
+  `name` VARCHAR(100) NOT NULL,
   `description` LONGTEXT NULL,
   PRIMARY KEY (`deduction_category`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci COMMENT='0: Not specified
@@ -250,7 +251,7 @@ CREATE TABLE `ENUM_Disability_Type` (
 
 CREATE TABLE `ENUM_Disbursement_Status` (
   `disbursement_status` TINYINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  `name` VARCHAR(10) NOT NULL,
+  `name` VARCHAR(100) NOT NULL,
   `description` LONGTEXT NULL,
   PRIMARY KEY (`disbursement_status`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci COMMENT='0: Not Specified
@@ -271,7 +272,7 @@ CREATE TABLE `ENUM_Doc_Req_Action` (
 
 CREATE TABLE `ENUM_Doc_Req_Status` (
   `document_request_status` TINYINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  `name` VARCHAR(10) NOT NULL,
+  `name` VARCHAR(100) NOT NULL,
   `description` LONGTEXT NULL,
   PRIMARY KEY (`document_request_status`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci;
@@ -411,7 +412,7 @@ CREATE TABLE `ENUM_HR_Action` (
 
 CREATE TABLE `ENUM_Half_Day_Type` (
   `half_day_type` TINYINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  `name` VARCHAR(10) NOT NULL,
+  `name` VARCHAR(100) NOT NULL,
   `description` LONGTEXT NULL,
   PRIMARY KEY (`half_day_type`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci;
@@ -473,14 +474,14 @@ CREATE TABLE `ENUM_Item_Status` (
 
 CREATE TABLE `ENUM_LD_Delivery_Type` (
   `delivery_type` TINYINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  `name` VARCHAR(10) NOT NULL,
+  `name` VARCHAR(100) NOT NULL,
   `description` LONGTEXT NULL,
   PRIMARY KEY (`delivery_type`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci;
 
 CREATE TABLE `ENUM_LD_Plan_Action` (
   `ld_plan_action` TINYINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  `name` VARCHAR(10) NOT NULL,
+  `name` VARCHAR(100) NOT NULL,
   `description` LONGTEXT NULL,
   PRIMARY KEY (`ld_plan_action`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci COMMENT='0: Not Specified
@@ -495,7 +496,7 @@ CREATE TABLE `ENUM_LD_Plan_Action` (
 
 CREATE TABLE `ENUM_LD_Plan_Status` (
   `ld_plan_status` TINYINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  `name` VARCHAR(10) NOT NULL,
+  `name` VARCHAR(100) NOT NULL,
   `description` LONGTEXT NULL,
   `is_terminal` TINYINT UNSIGNED NOT NULL,
   PRIMARY KEY (`ld_plan_status`)
@@ -658,14 +659,14 @@ CREATE TABLE `ENUM_Payroll_Action` (
 
 CREATE TABLE `ENUM_Payroll_Attendance_Basis` (
   `attendance_basis` TINYINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  `name` VARCHAR(10) NOT NULL,
+  `name` VARCHAR(100) NOT NULL,
   `description` LONGTEXT NULL,
   PRIMARY KEY (`attendance_basis`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci;
 
 CREATE TABLE `ENUM_Payroll_Component_Type` (
   `component_type` TINYINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  `name` VARCHAR(20) NOT NULL,
+  `name` VARCHAR(100) NOT NULL,
   `code` VARCHAR(5) NOT NULL,
   `description` LONGTEXT NULL,
   PRIMARY KEY (`component_type`)
@@ -676,7 +677,7 @@ CREATE TABLE `ENUM_Payroll_Component_Type` (
 
 CREATE TABLE `ENUM_Payroll_Disbursement_Type` (
   `disbursement_type` TINYINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  `name` VARCHAR(10) NOT NULL,
+  `name` VARCHAR(100) NOT NULL,
   `description` LONGTEXT NULL,
   PRIMARY KEY (`disbursement_type`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci COMMENT='0: Other
@@ -846,7 +847,7 @@ CREATE TABLE `ENUM_Remittance_Entity_Type` (
 
 CREATE TABLE `ENUM_Remittance_Status` (
   `remittance_status` TINYINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  `name` VARCHAR(10) NOT NULL,
+  `name` VARCHAR(100) NOT NULL,
   `description` LONGTEXT NULL,
   PRIMARY KEY (`remittance_status`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci COMMENT='0: Generated
@@ -869,21 +870,21 @@ CREATE TABLE `ENUM_Res_Hosting_Type` (
 
 CREATE TABLE `ENUM_Schedule_Request_Status` (
   `status` TINYINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  `name` VARCHAR(10) NOT NULL,
+  `name` VARCHAR(100) NOT NULL,
   `description` LONGTEXT NULL,
   PRIMARY KEY (`status`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci;
 
 CREATE TABLE `ENUM_Schedule_Request_Type` (
   `request_type` TINYINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  `name` VARCHAR(10) NOT NULL,
+  `name` VARCHAR(100) NOT NULL,
   `description` LONGTEXT NULL,
   PRIMARY KEY (`request_type`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci;
 
 CREATE TABLE `ENUM_Schedule_Type` (
   `schedule_type` TINYINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  `name` VARCHAR(10) NOT NULL,
+  `name` VARCHAR(100) NOT NULL,
   `description` LONGTEXT NULL,
   PRIMARY KEY (`schedule_type`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci COMMENT='0: Regular
@@ -991,7 +992,7 @@ CREATE TABLE `ENUM_Training_Type` (
 
 CREATE TABLE `ENUM_Unlink_Request_Status` (
   `status` TINYINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  `name` VARCHAR(10) NOT NULL,
+  `name` VARCHAR(100) NOT NULL,
   `code` VARCHAR(45) NULL,
   `description` LONGTEXT NULL,
   PRIMARY KEY (`status`)
@@ -1025,7 +1026,7 @@ CREATE TABLE `ENUM_User_Type` (
 
 CREATE TABLE `ENUM_Weekday` (
   `weekday` TINYINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  `name` VARCHAR(10) NOT NULL,
+  `name` VARCHAR(100) NOT NULL,
   `code` VARCHAR(3) NOT NULL,
   `description` LONGTEXT NULL,
   PRIMARY KEY (`weekday`)
@@ -1045,14 +1046,14 @@ CREATE TABLE `ENUM_Workload_Status` (
 
 CREATE TABLE `ENUM_Workload_Type` (
   `workload_type` TINYINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  `name` VARCHAR(10) NOT NULL,
+  `name` VARCHAR(100) NOT NULL,
   `description` LONGTEXT NULL,
   PRIMARY KEY (`workload_type`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci;
 
 CREATE TABLE `ENUM_Year_Level_Completed` (
   `level_completed` TINYINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  `name` VARCHAR(10) NOT NULL,
+  `name` VARCHAR(100) NOT NULL,
   `description` LONGTEXT NULL,
   PRIMARY KEY (`level_completed`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci COMMENT='For Bachelor''s Degree only:
@@ -1321,9 +1322,9 @@ CREATE TABLE `Role_Permission` (
 
 CREATE TABLE `Salary_Schedule` (
   `salary_scheduleId` INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  `salary_tag` VARCHAR(45) NOT NULL DEFAULT '''''' COMMENT 'May be used to identify non-SGd salary or SGd salary groups; May use unique position title, designation, description, and/or official issuances for easier identification and standardization, especially of non-SGd salary (uniqueness check will be left to the user); Use NBC or issuancs for SGd salaries.',
+  `salary_tag` VARCHAR(45) NOT NULL DEFAULT '' COMMENT 'May be used to identify non-SGd salary or SGd salary groups; May use unique position title, designation, description, and/or official issuances for easier identification and standardization, especially of non-SGd salary (uniqueness check will be left to the user); Use NBC or issuancs for SGd salaries.',
   `salary_period` TINYINT UNSIGNED NOT NULL COMMENT 'Will use only day, week, month, and year enum values; default will be month',
-  `effective_date` DATE NOT NULL DEFAULT '''2023-06-13''' COMMENT 'Founding date of SDO as default',
+  `effective_date` DATE NOT NULL DEFAULT '2023-06-13' COMMENT 'Founding date of SDO as default',
   `legal_basisId` BIGINT UNSIGNED NULL,
   `remarks` LONGTEXT NULL,
   PRIMARY KEY (`salary_scheduleId`),
@@ -1338,10 +1339,10 @@ CREATE TABLE `Schedule` (
   `schedule_name` VARCHAR(100) NOT NULL,
   `schedule_type` TINYINT UNSIGNED NOT NULL DEFAULT 0,
   `cycle_length` TINYINT UNSIGNED NOT NULL COMMENT 'Number of days before the schedule pattern repeats.',
-  `default_start_time` TIME_F NULL COMMENT 'Creation defaults only',
-  `default_end_time` TIME_F NULL COMMENT 'Creation defaults only',
-  `default_earliest_in` TIME_F NULL COMMENT 'Creation defaults only',
-  `default_latest_in` TIME_F NULL COMMENT 'Creation defaults only',
+  `default_start_time` TIME NULL COMMENT 'Creation defaults only',
+  `default_end_time` TIME NULL COMMENT 'Creation defaults only',
+  `default_earliest_in` TIME NULL COMMENT 'Creation defaults only',
+  `default_latest_in` TIME NULL COMMENT 'Creation defaults only',
   `description` LONGTEXT NULL,
   `active` TINYINT UNSIGNED NOT NULL DEFAULT 1,
   PRIMARY KEY (`scheduleId`),
@@ -1392,7 +1393,7 @@ CREATE TABLE `Address` (
 CREATE TABLE `ENUM_Competency_Indicator` (
   `competency_indicator` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `competency_index` TINYINT NULL,
-  `name` VARCHAR(100) NOT NULL,
+  `name` VARCHAR(500) NOT NULL,
   `description` LONGTEXT NULL,
   `competency` BIGINT UNSIGNED NOT NULL,
   PRIMARY KEY (`competency_indicator`),
@@ -2794,7 +2795,7 @@ CREATE TABLE `Plantilla_Item_History` (
   `successor_item_number` VARCHAR(50) NULL COMMENT 'Specify successor item number, if available. Otherwise, keep this NULL',
   `from_orgId` BIGINT UNSIGNED NULL COMMENT 'For transferring items',
   `to_orgId` BIGINT UNSIGNED NULL COMMENT 'For transferring items',
-  `effective_date` DATE NOT NULL DEFAULT '''2022-06-13''' COMMENT 'If effective date is in the future, vacancy will be treated as anticipated.',
+  `effective_date` DATE NOT NULL DEFAULT '2022-06-13' COMMENT 'If effective date is in the future, vacancy will be treated as anticipated.',
   `processed_by` VARCHAR(50) NOT NULL,
   `processed_at` DATETIME NOT NULL,
   `main_document_referenceId` BIGINT UNSIGNED NULL,
@@ -2823,7 +2824,7 @@ CREATE TABLE `Position_History` (
   `successor_position` BIGINT UNSIGNED NULL COMMENT 'Specify successor position ID, if available. Otherwise, keep this NULL',
   `from_orgId` BIGINT UNSIGNED NULL COMMENT 'For transferring items',
   `to_orgId` BIGINT UNSIGNED NULL COMMENT 'For transferring items',
-  `effective_date` DATE NOT NULL DEFAULT '''2022-06-13''' COMMENT 'If effective date is in the future, vacancy will be treated as anticipated.',
+  `effective_date` DATE NOT NULL DEFAULT '2022-06-13' COMMENT 'If effective date is in the future, vacancy will be treated as anticipated.',
   `processed_by` VARCHAR(50) NOT NULL,
   `processed_at` DATETIME NOT NULL,
   `main_document_referenceId` BIGINT UNSIGNED NULL,
@@ -3258,7 +3259,7 @@ CREATE TABLE `Payroll_Component_Version` (
   `tax_threshold` DECIMAL(18,4) UNSIGNED NOT NULL DEFAULT 0 COMMENT 'Zero (0)/no threshold means full amount is taxable. To date, 90,000.00 is the annual threshold for taxable bonuses and incentives. Not applicable if taxable flag is FALSE.',
   `formula_expression` LONGTEXT NOT NULL COMMENT 'Textual representation of formula, if any',
   `legal_basisId` BIGINT UNSIGNED NULL,
-  `effective_date` DATE NOT NULL DEFAULT '''2023-06-13''' COMMENT 'Default is founding anniversary of the DepEd Sto. Tomas City',
+  `effective_date` DATE NOT NULL DEFAULT '2023-06-13' COMMENT 'Default is founding anniversary of the DepEd Sto. Tomas City',
   `defunct_date` DATE NULL,
   `remarks` LONGTEXT NULL,
   PRIMARY KEY (`component_versionId`),
@@ -3355,10 +3356,10 @@ CREATE TABLE `Schedule_Entry` (
   `assignmentId` BIGINT UNSIGNED NULL COMMENT 'Use only for Session schedule type',
   `schedule_day` TINYINT UNSIGNED NULL COMMENT 'Day of the week or day of the schedule cycle; Use 0 (zero) for unforeseen use case scenario
 ',
-  `start_time` TIME_F NULL,
-  `end_time` TIME_F NULL COMMENT 'Descriptive only; Derive expected end time via business logic to ensure simpler calculations',
-  `earliest_in` TIME_F NULL COMMENT 'For full flexi schedule type',
-  `latest_in` TIME_F NULL COMMENT 'For full flexi schedule type',
+  `start_time` TIME NULL,
+  `end_time` TIME NULL COMMENT 'Descriptive only; Derive expected end time via business logic to ensure simpler calculations',
+  `earliest_in` TIME NULL COMMENT 'For full flexi schedule type',
+  `latest_in` TIME NULL COMMENT 'For full flexi schedule type',
   `work_minutes` DECIMAL(18,4) UNSIGNED NOT NULL DEFAULT 480 COMMENT 'Minutes that should be alloted to work; 480-minute default, equivalent to 8 hours; Will be ignored for rest days',
   `paid_break_minutes` DECIMAL(18,4) UNSIGNED NOT NULL DEFAULT 30 COMMENT 'Minutes alloted for paid break times; Counted as work time; Will be ignored for rest days',
   `unpaid_break_minutes` DECIMAL(18,4) UNSIGNED NOT NULL DEFAULT 0 COMMENT 'Minutes alloted for unpaid break times; Not counted as work time; Will be ignored for rest days',
@@ -4032,15 +4033,15 @@ INSERT INTO `ENUM_Case_Type` (`case_type`, `name`, `description`) VALUES (2, 'Gr
 INSERT INTO `ENUM_Case_Type` (`case_type`, `name`, `description`) VALUES (3, 'Complaint', '') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
 INSERT INTO `ENUM_Case_Type` (`case_type`, `name`, `description`) VALUES (4, 'Appeal', '') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
 INSERT INTO `ENUM_Case_Type` (`case_type`, `name`, `description`) VALUES (5, 'Other', '') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
-INSERT INTO `ENUM_Civil_Status` (`description`, `name`) VALUES (NULL, 'Not specified') ON DUPLICATE KEY UPDATE `description`=VALUES(`description`), `name`=VALUES(`name`);
-INSERT INTO `ENUM_Civil_Status` (`description`, `name`) VALUES ('Unmarried; includes parties of annulled marriages', 'Single') ON DUPLICATE KEY UPDATE `description`=VALUES(`description`), `name`=VALUES(`name`);
-INSERT INTO `ENUM_Civil_Status` (`description`, `name`) VALUES ('With marriage certificate', 'Married') ON DUPLICATE KEY UPDATE `description`=VALUES(`description`), `name`=VALUES(`name`);
-INSERT INTO `ENUM_Civil_Status` (`description`, `name`) VALUES ('Included to cover cases of divorce that happened outside Philippine jurisdiction', 'Divorced') ON DUPLICATE KEY UPDATE `description`=VALUES(`description`), `name`=VALUES(`name`);
-INSERT INTO `ENUM_Civil_Status` (`description`, `name`) VALUES (NULL, 'Widow/Widower') ON DUPLICATE KEY UPDATE `description`=VALUES(`description`), `name`=VALUES(`name`);
-INSERT INTO `ENUM_Competency_Type` (`name`, `competency_type`, `description`) VALUES ('Unknown', 0, NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
-INSERT INTO `ENUM_Competency_Type` (`name`, `competency_type`, `description`) VALUES ('Core', 1, NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
-INSERT INTO `ENUM_Competency_Type` (`name`, `competency_type`, `description`) VALUES ('Leadership', 2, NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
-INSERT INTO `ENUM_Competency_Type` (`name`, `description`) VALUES ('Technical/Functional', NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
+INSERT INTO `ENUM_Civil_Status` (`civil_status`, `name`, `description`) VALUES (0, 'Not specified', NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
+INSERT INTO `ENUM_Civil_Status` (`civil_status`, `name`, `description`) VALUES (1, 'Single', 'Unmarried; includes parties of annulled marriages') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
+INSERT INTO `ENUM_Civil_Status` (`civil_status`, `name`, `description`) VALUES (2, 'Married', 'With marriage certificate') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
+INSERT INTO `ENUM_Civil_Status` (`civil_status`, `name`, `description`) VALUES (3, 'Divorced', 'Included to cover cases of divorce that happened outside Philippine jurisdiction') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
+INSERT INTO `ENUM_Civil_Status` (`civil_status`, `name`, `description`) VALUES (4, 'Widow/Widower', NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
+INSERT INTO `ENUM_Competency_Type` (`competency_type`, `name`, `description`) VALUES (0, 'Unknown', NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
+INSERT INTO `ENUM_Competency_Type` (`competency_type`, `name`, `description`) VALUES (1, 'Core', NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
+INSERT INTO `ENUM_Competency_Type` (`competency_type`, `name`, `description`) VALUES (2, 'Leadership', NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
+INSERT INTO `ENUM_Competency_Type` (`competency_type`, `name`, `description`) VALUES (3, 'Technical/Functional', NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
 INSERT INTO `ENUM_Criterion_Type` (`name`, `description`, `criterion_type`) VALUES ('Raw', NULL, 0) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
 INSERT INTO `ENUM_Criterion_Type` (`name`, `description`, `criterion_type`) VALUES ('Weighted', NULL, 1) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
 INSERT INTO `ENUM_Criterion_Type` (`name`, `description`, `criterion_type`) VALUES ('Cumulative', NULL, 2) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
@@ -4117,7 +4118,7 @@ INSERT INTO `ENUM_Educ_Level` (`name`, `description`, `educ_level`) VALUES ('Com
 INSERT INTO `ENUM_Educ_Level` (`name`, `description`, `educ_level`) VALUES ('Bachelor''s Degree', NULL, 6) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
 INSERT INTO `ENUM_Educ_Level` (`name`, `description`, `educ_level`) VALUES ('Master''s Degree', NULL, 7) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
 INSERT INTO `ENUM_Educ_Level` (`name`, `description`, `educ_level`) VALUES ('Doctorate', NULL, 8) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
-INSERT INTO `ENUM_Eligibility_Type` (`eligibility_type`, `description`, `name`, `abbrev`, `dbm_abbrev`) VALUES (0, NULL, 'None', '-', NULL) ON DUPLICATE KEY UPDATE `description`=VALUES(`description`), `name`=VALUES(`name`), `abbrev`=VALUES(`abbrev`), `dbm_abbrev`=VALUES(`dbm_abbrev`);
+INSERT INTO `ENUM_Eligibility_Type` (`eligibility_type`, `name`, `description`, `abbrev`, `dbm_abbrev`) VALUES (0, 'None', NULL, '-', '-') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `abbrev`=VALUES(`abbrev`), `dbm_abbrev`=VALUES(`dbm_abbrev`);
 INSERT INTO `ENUM_Emp_Status` (`employment_status`, `description`, `name`) VALUES (0, NULL, 'Unknown') ON DUPLICATE KEY UPDATE `description`=VALUES(`description`), `name`=VALUES(`name`);
 INSERT INTO `ENUM_Emp_Status` (`employment_status`, `description`, `name`) VALUES (1, NULL, 'Permanent') ON DUPLICATE KEY UPDATE `description`=VALUES(`description`), `name`=VALUES(`name`);
 INSERT INTO `ENUM_Emp_Status` (`employment_status`, `description`, `name`) VALUES (2, NULL, 'Provisional') ON DUPLICATE KEY UPDATE `description`=VALUES(`description`), `name`=VALUES(`name`);
@@ -4193,32 +4194,32 @@ INSERT INTO `ENUM_ID_Type` (`id_type`, `name`, `description`) VALUES (9, 'Voter'
 INSERT INTO `ENUM_ID_Type` (`id_type`, `name`, `description`) VALUES (10, 'Postal ID', NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
 INSERT INTO `ENUM_ID_Type` (`id_type`, `name`, `description`) VALUES (11, 'NBI Clearance', NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
 INSERT INTO `ENUM_ID_Type` (`id_type`, `name`, `description`) VALUES (12, 'Police Clearance', NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
-INSERT INTO `ENUM_Item_Action` (`item_action`, `name`, `description`, `4d08fc2c-dd60-11f1-b954-f4b5207d8e9c`, `5bb4b87e-dd60-11f1-b954-f4b5207d8e9c`, `027a7be0-dd79-11f1-b954-f4b5207d8e9c`, `07ccaabe-dd79-11f1-b954-f4b5207d8e9c`, `1fc80310-dd98-11f1-ab1a-f4b5207d8e9c`, `23d925b0-dd98-11f1-ab1a-f4b5207d8e9c`, `38c859cc-de4d-11f1-a258-f4b5207d8e9c`) VALUES (0, 'Vacated', 'Incumbent ceases to occupy the item', '0', 'Active', 'Active; Retained', 'N/A', '0', '0', NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `4d08fc2c-dd60-11f1-b954-f4b5207d8e9c`=VALUES(`4d08fc2c-dd60-11f1-b954-f4b5207d8e9c`), `5bb4b87e-dd60-11f1-b954-f4b5207d8e9c`=VALUES(`5bb4b87e-dd60-11f1-b954-f4b5207d8e9c`), `027a7be0-dd79-11f1-b954-f4b5207d8e9c`=VALUES(`027a7be0-dd79-11f1-b954-f4b5207d8e9c`), `07ccaabe-dd79-11f1-b954-f4b5207d8e9c`=VALUES(`07ccaabe-dd79-11f1-b954-f4b5207d8e9c`), `1fc80310-dd98-11f1-ab1a-f4b5207d8e9c`=VALUES(`1fc80310-dd98-11f1-ab1a-f4b5207d8e9c`), `23d925b0-dd98-11f1-ab1a-f4b5207d8e9c`=VALUES(`23d925b0-dd98-11f1-ab1a-f4b5207d8e9c`), `38c859cc-de4d-11f1-a258-f4b5207d8e9c`=VALUES(`38c859cc-de4d-11f1-a258-f4b5207d8e9c`);
-INSERT INTO `ENUM_Item_Action` (`item_action`, `name`, `description`, `4d08fc2c-dd60-11f1-b954-f4b5207d8e9c`, `5bb4b87e-dd60-11f1-b954-f4b5207d8e9c`, `027a7be0-dd79-11f1-b954-f4b5207d8e9c`, `07ccaabe-dd79-11f1-b954-f4b5207d8e9c`, `1fc80310-dd98-11f1-ab1a-f4b5207d8e9c`, `23d925b0-dd98-11f1-ab1a-f4b5207d8e9c`, `38c859cc-de4d-11f1-a258-f4b5207d8e9c`) VALUES (1, 'Filled', 'An incumbent is appointed to occupy the item', '0', 'Active', 'Active; Retained', 'N/A', '0', '0', NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `4d08fc2c-dd60-11f1-b954-f4b5207d8e9c`=VALUES(`4d08fc2c-dd60-11f1-b954-f4b5207d8e9c`), `5bb4b87e-dd60-11f1-b954-f4b5207d8e9c`=VALUES(`5bb4b87e-dd60-11f1-b954-f4b5207d8e9c`), `027a7be0-dd79-11f1-b954-f4b5207d8e9c`=VALUES(`027a7be0-dd79-11f1-b954-f4b5207d8e9c`), `07ccaabe-dd79-11f1-b954-f4b5207d8e9c`=VALUES(`07ccaabe-dd79-11f1-b954-f4b5207d8e9c`), `1fc80310-dd98-11f1-ab1a-f4b5207d8e9c`=VALUES(`1fc80310-dd98-11f1-ab1a-f4b5207d8e9c`), `23d925b0-dd98-11f1-ab1a-f4b5207d8e9c`=VALUES(`23d925b0-dd98-11f1-ab1a-f4b5207d8e9c`), `38c859cc-de4d-11f1-a258-f4b5207d8e9c`=VALUES(`38c859cc-de4d-11f1-a258-f4b5207d8e9c`);
-INSERT INTO `ENUM_Item_Action` (`item_action`, `name`, `description`, `4d08fc2c-dd60-11f1-b954-f4b5207d8e9c`, `5bb4b87e-dd60-11f1-b954-f4b5207d8e9c`, `027a7be0-dd79-11f1-b954-f4b5207d8e9c`, `07ccaabe-dd79-11f1-b954-f4b5207d8e9c`, `1fc80310-dd98-11f1-ab1a-f4b5207d8e9c`, `23d925b0-dd98-11f1-ab1a-f4b5207d8e9c`, `38c859cc-de4d-11f1-a258-f4b5207d8e9c`) VALUES (2, 'Created', 'Creation of item', '1', 'N/A', 'N/A', 'Active; Attached', '1', '1', NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `4d08fc2c-dd60-11f1-b954-f4b5207d8e9c`=VALUES(`4d08fc2c-dd60-11f1-b954-f4b5207d8e9c`), `5bb4b87e-dd60-11f1-b954-f4b5207d8e9c`=VALUES(`5bb4b87e-dd60-11f1-b954-f4b5207d8e9c`), `027a7be0-dd79-11f1-b954-f4b5207d8e9c`=VALUES(`027a7be0-dd79-11f1-b954-f4b5207d8e9c`), `07ccaabe-dd79-11f1-b954-f4b5207d8e9c`=VALUES(`07ccaabe-dd79-11f1-b954-f4b5207d8e9c`), `1fc80310-dd98-11f1-ab1a-f4b5207d8e9c`=VALUES(`1fc80310-dd98-11f1-ab1a-f4b5207d8e9c`), `23d925b0-dd98-11f1-ab1a-f4b5207d8e9c`=VALUES(`23d925b0-dd98-11f1-ab1a-f4b5207d8e9c`), `38c859cc-de4d-11f1-a258-f4b5207d8e9c`=VALUES(`38c859cc-de4d-11f1-a258-f4b5207d8e9c`);
-INSERT INTO `ENUM_Item_Action` (`item_action`, `name`, `description`, `4d08fc2c-dd60-11f1-b954-f4b5207d8e9c`, `5bb4b87e-dd60-11f1-b954-f4b5207d8e9c`, `027a7be0-dd79-11f1-b954-f4b5207d8e9c`, `07ccaabe-dd79-11f1-b954-f4b5207d8e9c`, `1fc80310-dd98-11f1-ab1a-f4b5207d8e9c`, `23d925b0-dd98-11f1-ab1a-f4b5207d8e9c`, `38c859cc-de4d-11f1-a258-f4b5207d8e9c`) VALUES (3, 'Opened', 'Previously frozen or closed item becomes fillable again', '0', 'Active', 'Active; Retained', 'N/A', '0', '0', NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `4d08fc2c-dd60-11f1-b954-f4b5207d8e9c`=VALUES(`4d08fc2c-dd60-11f1-b954-f4b5207d8e9c`), `5bb4b87e-dd60-11f1-b954-f4b5207d8e9c`=VALUES(`5bb4b87e-dd60-11f1-b954-f4b5207d8e9c`), `027a7be0-dd79-11f1-b954-f4b5207d8e9c`=VALUES(`027a7be0-dd79-11f1-b954-f4b5207d8e9c`), `07ccaabe-dd79-11f1-b954-f4b5207d8e9c`=VALUES(`07ccaabe-dd79-11f1-b954-f4b5207d8e9c`), `1fc80310-dd98-11f1-ab1a-f4b5207d8e9c`=VALUES(`1fc80310-dd98-11f1-ab1a-f4b5207d8e9c`), `23d925b0-dd98-11f1-ab1a-f4b5207d8e9c`=VALUES(`23d925b0-dd98-11f1-ab1a-f4b5207d8e9c`), `38c859cc-de4d-11f1-a258-f4b5207d8e9c`=VALUES(`38c859cc-de4d-11f1-a258-f4b5207d8e9c`);
-INSERT INTO `ENUM_Item_Action` (`item_action`, `name`, `description`, `4d08fc2c-dd60-11f1-b954-f4b5207d8e9c`, `5bb4b87e-dd60-11f1-b954-f4b5207d8e9c`, `027a7be0-dd79-11f1-b954-f4b5207d8e9c`, `07ccaabe-dd79-11f1-b954-f4b5207d8e9c`, `1fc80310-dd98-11f1-ab1a-f4b5207d8e9c`, `23d925b0-dd98-11f1-ab1a-f4b5207d8e9c`, `38c859cc-de4d-11f1-a258-f4b5207d8e9c`) VALUES (4, 'Frozen', 'Item cannot be used temporarily', NULL, NULL, NULL, NULL, NULL, NULL, NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `4d08fc2c-dd60-11f1-b954-f4b5207d8e9c`=VALUES(`4d08fc2c-dd60-11f1-b954-f4b5207d8e9c`), `5bb4b87e-dd60-11f1-b954-f4b5207d8e9c`=VALUES(`5bb4b87e-dd60-11f1-b954-f4b5207d8e9c`), `027a7be0-dd79-11f1-b954-f4b5207d8e9c`=VALUES(`027a7be0-dd79-11f1-b954-f4b5207d8e9c`), `07ccaabe-dd79-11f1-b954-f4b5207d8e9c`=VALUES(`07ccaabe-dd79-11f1-b954-f4b5207d8e9c`), `1fc80310-dd98-11f1-ab1a-f4b5207d8e9c`=VALUES(`1fc80310-dd98-11f1-ab1a-f4b5207d8e9c`), `23d925b0-dd98-11f1-ab1a-f4b5207d8e9c`=VALUES(`23d925b0-dd98-11f1-ab1a-f4b5207d8e9c`), `38c859cc-de4d-11f1-a258-f4b5207d8e9c`=VALUES(`38c859cc-de4d-11f1-a258-f4b5207d8e9c`);
-INSERT INTO `ENUM_Item_Action` (`item_action`, `name`, `description`, `4d08fc2c-dd60-11f1-b954-f4b5207d8e9c`, `5bb4b87e-dd60-11f1-b954-f4b5207d8e9c`, `027a7be0-dd79-11f1-b954-f4b5207d8e9c`, `07ccaabe-dd79-11f1-b954-f4b5207d8e9c`, `1fc80310-dd98-11f1-ab1a-f4b5207d8e9c`, `23d925b0-dd98-11f1-ab1a-f4b5207d8e9c`, `38c859cc-de4d-11f1-a258-f4b5207d8e9c`) VALUES (5, 'Split', 'One item is terminated while two or more replace it, usually splitting the funding', NULL, NULL, NULL, NULL, NULL, NULL, NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `4d08fc2c-dd60-11f1-b954-f4b5207d8e9c`=VALUES(`4d08fc2c-dd60-11f1-b954-f4b5207d8e9c`), `5bb4b87e-dd60-11f1-b954-f4b5207d8e9c`=VALUES(`5bb4b87e-dd60-11f1-b954-f4b5207d8e9c`), `027a7be0-dd79-11f1-b954-f4b5207d8e9c`=VALUES(`027a7be0-dd79-11f1-b954-f4b5207d8e9c`), `07ccaabe-dd79-11f1-b954-f4b5207d8e9c`=VALUES(`07ccaabe-dd79-11f1-b954-f4b5207d8e9c`), `1fc80310-dd98-11f1-ab1a-f4b5207d8e9c`=VALUES(`1fc80310-dd98-11f1-ab1a-f4b5207d8e9c`), `23d925b0-dd98-11f1-ab1a-f4b5207d8e9c`=VALUES(`23d925b0-dd98-11f1-ab1a-f4b5207d8e9c`), `38c859cc-de4d-11f1-a258-f4b5207d8e9c`=VALUES(`38c859cc-de4d-11f1-a258-f4b5207d8e9c`);
-INSERT INTO `ENUM_Item_Action` (`item_action`, `name`, `description`, `4d08fc2c-dd60-11f1-b954-f4b5207d8e9c`, `5bb4b87e-dd60-11f1-b954-f4b5207d8e9c`, `027a7be0-dd79-11f1-b954-f4b5207d8e9c`, `07ccaabe-dd79-11f1-b954-f4b5207d8e9c`, `1fc80310-dd98-11f1-ab1a-f4b5207d8e9c`, `23d925b0-dd98-11f1-ab1a-f4b5207d8e9c`, `38c859cc-de4d-11f1-a258-f4b5207d8e9c`) VALUES (6, 'Merged', 'Two or more items are terminated, while only one is created in their place, combining the funding of the dissolved items', NULL, NULL, NULL, NULL, NULL, NULL, NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `4d08fc2c-dd60-11f1-b954-f4b5207d8e9c`=VALUES(`4d08fc2c-dd60-11f1-b954-f4b5207d8e9c`), `5bb4b87e-dd60-11f1-b954-f4b5207d8e9c`=VALUES(`5bb4b87e-dd60-11f1-b954-f4b5207d8e9c`), `027a7be0-dd79-11f1-b954-f4b5207d8e9c`=VALUES(`027a7be0-dd79-11f1-b954-f4b5207d8e9c`), `07ccaabe-dd79-11f1-b954-f4b5207d8e9c`=VALUES(`07ccaabe-dd79-11f1-b954-f4b5207d8e9c`), `1fc80310-dd98-11f1-ab1a-f4b5207d8e9c`=VALUES(`1fc80310-dd98-11f1-ab1a-f4b5207d8e9c`), `23d925b0-dd98-11f1-ab1a-f4b5207d8e9c`=VALUES(`23d925b0-dd98-11f1-ab1a-f4b5207d8e9c`), `38c859cc-de4d-11f1-a258-f4b5207d8e9c`=VALUES(`38c859cc-de4d-11f1-a258-f4b5207d8e9c`);
-INSERT INTO `ENUM_Item_Action` (`item_action`, `name`, `description`, `4d08fc2c-dd60-11f1-b954-f4b5207d8e9c`, `5bb4b87e-dd60-11f1-b954-f4b5207d8e9c`, `027a7be0-dd79-11f1-b954-f4b5207d8e9c`, `07ccaabe-dd79-11f1-b954-f4b5207d8e9c`, `1fc80310-dd98-11f1-ab1a-f4b5207d8e9c`, `23d925b0-dd98-11f1-ab1a-f4b5207d8e9c`, `38c859cc-de4d-11f1-a258-f4b5207d8e9c`) VALUES (7, 'Transferred', 'Ownership or jurisdiction of the item is transferred to another organizational unit', NULL, NULL, NULL, NULL, NULL, NULL, NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `4d08fc2c-dd60-11f1-b954-f4b5207d8e9c`=VALUES(`4d08fc2c-dd60-11f1-b954-f4b5207d8e9c`), `5bb4b87e-dd60-11f1-b954-f4b5207d8e9c`=VALUES(`5bb4b87e-dd60-11f1-b954-f4b5207d8e9c`), `027a7be0-dd79-11f1-b954-f4b5207d8e9c`=VALUES(`027a7be0-dd79-11f1-b954-f4b5207d8e9c`), `07ccaabe-dd79-11f1-b954-f4b5207d8e9c`=VALUES(`07ccaabe-dd79-11f1-b954-f4b5207d8e9c`), `1fc80310-dd98-11f1-ab1a-f4b5207d8e9c`=VALUES(`1fc80310-dd98-11f1-ab1a-f4b5207d8e9c`), `23d925b0-dd98-11f1-ab1a-f4b5207d8e9c`=VALUES(`23d925b0-dd98-11f1-ab1a-f4b5207d8e9c`), `38c859cc-de4d-11f1-a258-f4b5207d8e9c`=VALUES(`38c859cc-de4d-11f1-a258-f4b5207d8e9c`);
-INSERT INTO `ENUM_Item_Action` (`item_action`, `name`, `description`, `4d08fc2c-dd60-11f1-b954-f4b5207d8e9c`, `5bb4b87e-dd60-11f1-b954-f4b5207d8e9c`, `027a7be0-dd79-11f1-b954-f4b5207d8e9c`, `07ccaabe-dd79-11f1-b954-f4b5207d8e9c`, `1fc80310-dd98-11f1-ab1a-f4b5207d8e9c`, `23d925b0-dd98-11f1-ab1a-f4b5207d8e9c`, `38c859cc-de4d-11f1-a258-f4b5207d8e9c`) VALUES (8, 'Closed', 'Seldom used; Item is removed from active use and cannot currently be filled', NULL, NULL, NULL, NULL, NULL, NULL, NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `4d08fc2c-dd60-11f1-b954-f4b5207d8e9c`=VALUES(`4d08fc2c-dd60-11f1-b954-f4b5207d8e9c`), `5bb4b87e-dd60-11f1-b954-f4b5207d8e9c`=VALUES(`5bb4b87e-dd60-11f1-b954-f4b5207d8e9c`), `027a7be0-dd79-11f1-b954-f4b5207d8e9c`=VALUES(`027a7be0-dd79-11f1-b954-f4b5207d8e9c`), `07ccaabe-dd79-11f1-b954-f4b5207d8e9c`=VALUES(`07ccaabe-dd79-11f1-b954-f4b5207d8e9c`), `1fc80310-dd98-11f1-ab1a-f4b5207d8e9c`=VALUES(`1fc80310-dd98-11f1-ab1a-f4b5207d8e9c`), `23d925b0-dd98-11f1-ab1a-f4b5207d8e9c`=VALUES(`23d925b0-dd98-11f1-ab1a-f4b5207d8e9c`), `38c859cc-de4d-11f1-a258-f4b5207d8e9c`=VALUES(`38c859cc-de4d-11f1-a258-f4b5207d8e9c`);
-INSERT INTO `ENUM_Item_Action` (`item_action`, `name`, `description`, `4d08fc2c-dd60-11f1-b954-f4b5207d8e9c`, `5bb4b87e-dd60-11f1-b954-f4b5207d8e9c`, `027a7be0-dd79-11f1-b954-f4b5207d8e9c`, `07ccaabe-dd79-11f1-b954-f4b5207d8e9c`, `1fc80310-dd98-11f1-ab1a-f4b5207d8e9c`, `23d925b0-dd98-11f1-ab1a-f4b5207d8e9c`, `38c859cc-de4d-11f1-a258-f4b5207d8e9c`) VALUES (9, 'Abolished', 'Item is permanently removed from the staffing pattern', NULL, NULL, NULL, NULL, NULL, NULL, NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `4d08fc2c-dd60-11f1-b954-f4b5207d8e9c`=VALUES(`4d08fc2c-dd60-11f1-b954-f4b5207d8e9c`), `5bb4b87e-dd60-11f1-b954-f4b5207d8e9c`=VALUES(`5bb4b87e-dd60-11f1-b954-f4b5207d8e9c`), `027a7be0-dd79-11f1-b954-f4b5207d8e9c`=VALUES(`027a7be0-dd79-11f1-b954-f4b5207d8e9c`), `07ccaabe-dd79-11f1-b954-f4b5207d8e9c`=VALUES(`07ccaabe-dd79-11f1-b954-f4b5207d8e9c`), `1fc80310-dd98-11f1-ab1a-f4b5207d8e9c`=VALUES(`1fc80310-dd98-11f1-ab1a-f4b5207d8e9c`), `23d925b0-dd98-11f1-ab1a-f4b5207d8e9c`=VALUES(`23d925b0-dd98-11f1-ab1a-f4b5207d8e9c`), `38c859cc-de4d-11f1-a258-f4b5207d8e9c`=VALUES(`38c859cc-de4d-11f1-a258-f4b5207d8e9c`);
-INSERT INTO `ENUM_Item_Action` (`item_action`, `name`, `description`, `4d08fc2c-dd60-11f1-b954-f4b5207d8e9c`, `5bb4b87e-dd60-11f1-b954-f4b5207d8e9c`, `027a7be0-dd79-11f1-b954-f4b5207d8e9c`, `07ccaabe-dd79-11f1-b954-f4b5207d8e9c`, `1fc80310-dd98-11f1-ab1a-f4b5207d8e9c`, `23d925b0-dd98-11f1-ab1a-f4b5207d8e9c`, `38c859cc-de4d-11f1-a258-f4b5207d8e9c`) VALUES (10, 'Pre-existed', 'Item existed prior to system implementation and was recorded during initial migration', NULL, NULL, NULL, NULL, NULL, NULL, NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `4d08fc2c-dd60-11f1-b954-f4b5207d8e9c`=VALUES(`4d08fc2c-dd60-11f1-b954-f4b5207d8e9c`), `5bb4b87e-dd60-11f1-b954-f4b5207d8e9c`=VALUES(`5bb4b87e-dd60-11f1-b954-f4b5207d8e9c`), `027a7be0-dd79-11f1-b954-f4b5207d8e9c`=VALUES(`027a7be0-dd79-11f1-b954-f4b5207d8e9c`), `07ccaabe-dd79-11f1-b954-f4b5207d8e9c`=VALUES(`07ccaabe-dd79-11f1-b954-f4b5207d8e9c`), `1fc80310-dd98-11f1-ab1a-f4b5207d8e9c`=VALUES(`1fc80310-dd98-11f1-ab1a-f4b5207d8e9c`), `23d925b0-dd98-11f1-ab1a-f4b5207d8e9c`=VALUES(`23d925b0-dd98-11f1-ab1a-f4b5207d8e9c`), `38c859cc-de4d-11f1-a258-f4b5207d8e9c`=VALUES(`38c859cc-de4d-11f1-a258-f4b5207d8e9c`);
-INSERT INTO `ENUM_Item_Action` (`item_action`, `name`, `description`, `4d08fc2c-dd60-11f1-b954-f4b5207d8e9c`, `5bb4b87e-dd60-11f1-b954-f4b5207d8e9c`, `027a7be0-dd79-11f1-b954-f4b5207d8e9c`, `07ccaabe-dd79-11f1-b954-f4b5207d8e9c`, `1fc80310-dd98-11f1-ab1a-f4b5207d8e9c`, `23d925b0-dd98-11f1-ab1a-f4b5207d8e9c`, `38c859cc-de4d-11f1-a258-f4b5207d8e9c`) VALUES (11, 'Retitled', 'Original item is replaced by another item with a different title and the same SG', NULL, NULL, NULL, NULL, NULL, NULL, NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `4d08fc2c-dd60-11f1-b954-f4b5207d8e9c`=VALUES(`4d08fc2c-dd60-11f1-b954-f4b5207d8e9c`), `5bb4b87e-dd60-11f1-b954-f4b5207d8e9c`=VALUES(`5bb4b87e-dd60-11f1-b954-f4b5207d8e9c`), `027a7be0-dd79-11f1-b954-f4b5207d8e9c`=VALUES(`027a7be0-dd79-11f1-b954-f4b5207d8e9c`), `07ccaabe-dd79-11f1-b954-f4b5207d8e9c`=VALUES(`07ccaabe-dd79-11f1-b954-f4b5207d8e9c`), `1fc80310-dd98-11f1-ab1a-f4b5207d8e9c`=VALUES(`1fc80310-dd98-11f1-ab1a-f4b5207d8e9c`), `23d925b0-dd98-11f1-ab1a-f4b5207d8e9c`=VALUES(`23d925b0-dd98-11f1-ab1a-f4b5207d8e9c`), `38c859cc-de4d-11f1-a258-f4b5207d8e9c`=VALUES(`38c859cc-de4d-11f1-a258-f4b5207d8e9c`);
-INSERT INTO `ENUM_Item_Action` (`item_action`, `name`, `description`, `4d08fc2c-dd60-11f1-b954-f4b5207d8e9c`, `5bb4b87e-dd60-11f1-b954-f4b5207d8e9c`, `027a7be0-dd79-11f1-b954-f4b5207d8e9c`, `07ccaabe-dd79-11f1-b954-f4b5207d8e9c`, `1fc80310-dd98-11f1-ab1a-f4b5207d8e9c`, `23d925b0-dd98-11f1-ab1a-f4b5207d8e9c`, `38c859cc-de4d-11f1-a258-f4b5207d8e9c`) VALUES (12, 'Reclassified', 'Original item is replaced by another item with higher SG on the same career line', NULL, NULL, NULL, NULL, NULL, NULL, NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `4d08fc2c-dd60-11f1-b954-f4b5207d8e9c`=VALUES(`4d08fc2c-dd60-11f1-b954-f4b5207d8e9c`), `5bb4b87e-dd60-11f1-b954-f4b5207d8e9c`=VALUES(`5bb4b87e-dd60-11f1-b954-f4b5207d8e9c`), `027a7be0-dd79-11f1-b954-f4b5207d8e9c`=VALUES(`027a7be0-dd79-11f1-b954-f4b5207d8e9c`), `07ccaabe-dd79-11f1-b954-f4b5207d8e9c`=VALUES(`07ccaabe-dd79-11f1-b954-f4b5207d8e9c`), `1fc80310-dd98-11f1-ab1a-f4b5207d8e9c`=VALUES(`1fc80310-dd98-11f1-ab1a-f4b5207d8e9c`), `23d925b0-dd98-11f1-ab1a-f4b5207d8e9c`=VALUES(`23d925b0-dd98-11f1-ab1a-f4b5207d8e9c`), `38c859cc-de4d-11f1-a258-f4b5207d8e9c`=VALUES(`38c859cc-de4d-11f1-a258-f4b5207d8e9c`);
-INSERT INTO `ENUM_Item_Action` (`item_action`, `name`, `description`, `4d08fc2c-dd60-11f1-b954-f4b5207d8e9c`, `5bb4b87e-dd60-11f1-b954-f4b5207d8e9c`, `027a7be0-dd79-11f1-b954-f4b5207d8e9c`, `07ccaabe-dd79-11f1-b954-f4b5207d8e9c`, `1fc80310-dd98-11f1-ab1a-f4b5207d8e9c`, `23d925b0-dd98-11f1-ab1a-f4b5207d8e9c`, `38c859cc-de4d-11f1-a258-f4b5207d8e9c`) VALUES (13, 'Replaced', 'Seldom used; Original item is replaced by another item not otherwise covered by a more specific action', NULL, NULL, NULL, NULL, NULL, NULL, NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `4d08fc2c-dd60-11f1-b954-f4b5207d8e9c`=VALUES(`4d08fc2c-dd60-11f1-b954-f4b5207d8e9c`), `5bb4b87e-dd60-11f1-b954-f4b5207d8e9c`=VALUES(`5bb4b87e-dd60-11f1-b954-f4b5207d8e9c`), `027a7be0-dd79-11f1-b954-f4b5207d8e9c`=VALUES(`027a7be0-dd79-11f1-b954-f4b5207d8e9c`), `07ccaabe-dd79-11f1-b954-f4b5207d8e9c`=VALUES(`07ccaabe-dd79-11f1-b954-f4b5207d8e9c`), `1fc80310-dd98-11f1-ab1a-f4b5207d8e9c`=VALUES(`1fc80310-dd98-11f1-ab1a-f4b5207d8e9c`), `23d925b0-dd98-11f1-ab1a-f4b5207d8e9c`=VALUES(`23d925b0-dd98-11f1-ab1a-f4b5207d8e9c`), `38c859cc-de4d-11f1-a258-f4b5207d8e9c`=VALUES(`38c859cc-de4d-11f1-a258-f4b5207d8e9c`);
-INSERT INTO `ENUM_Item_Action` (`item_action`, `name`, `description`, `4d08fc2c-dd60-11f1-b954-f4b5207d8e9c`, `5bb4b87e-dd60-11f1-b954-f4b5207d8e9c`, `027a7be0-dd79-11f1-b954-f4b5207d8e9c`, `07ccaabe-dd79-11f1-b954-f4b5207d8e9c`, `1fc80310-dd98-11f1-ab1a-f4b5207d8e9c`, `23d925b0-dd98-11f1-ab1a-f4b5207d8e9c`, `38c859cc-de4d-11f1-a258-f4b5207d8e9c`) VALUES (14, 'Upgraded', 'Seldom used; Original item is replaced by another item associated with a higher-level position', NULL, NULL, NULL, NULL, NULL, NULL, NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `4d08fc2c-dd60-11f1-b954-f4b5207d8e9c`=VALUES(`4d08fc2c-dd60-11f1-b954-f4b5207d8e9c`), `5bb4b87e-dd60-11f1-b954-f4b5207d8e9c`=VALUES(`5bb4b87e-dd60-11f1-b954-f4b5207d8e9c`), `027a7be0-dd79-11f1-b954-f4b5207d8e9c`=VALUES(`027a7be0-dd79-11f1-b954-f4b5207d8e9c`), `07ccaabe-dd79-11f1-b954-f4b5207d8e9c`=VALUES(`07ccaabe-dd79-11f1-b954-f4b5207d8e9c`), `1fc80310-dd98-11f1-ab1a-f4b5207d8e9c`=VALUES(`1fc80310-dd98-11f1-ab1a-f4b5207d8e9c`), `23d925b0-dd98-11f1-ab1a-f4b5207d8e9c`=VALUES(`23d925b0-dd98-11f1-ab1a-f4b5207d8e9c`), `38c859cc-de4d-11f1-a258-f4b5207d8e9c`=VALUES(`38c859cc-de4d-11f1-a258-f4b5207d8e9c`);
-INSERT INTO `ENUM_Item_Action` (`item_action`, `name`, `description`, `4d08fc2c-dd60-11f1-b954-f4b5207d8e9c`, `5bb4b87e-dd60-11f1-b954-f4b5207d8e9c`, `027a7be0-dd79-11f1-b954-f4b5207d8e9c`, `07ccaabe-dd79-11f1-b954-f4b5207d8e9c`, `1fc80310-dd98-11f1-ab1a-f4b5207d8e9c`, `23d925b0-dd98-11f1-ab1a-f4b5207d8e9c`, `38c859cc-de4d-11f1-a258-f4b5207d8e9c`) VALUES (15, 'Downgraded', 'Seldom used; Original item is replaced by another item associated with a lower-level position', NULL, NULL, NULL, NULL, NULL, NULL, NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `4d08fc2c-dd60-11f1-b954-f4b5207d8e9c`=VALUES(`4d08fc2c-dd60-11f1-b954-f4b5207d8e9c`), `5bb4b87e-dd60-11f1-b954-f4b5207d8e9c`=VALUES(`5bb4b87e-dd60-11f1-b954-f4b5207d8e9c`), `027a7be0-dd79-11f1-b954-f4b5207d8e9c`=VALUES(`027a7be0-dd79-11f1-b954-f4b5207d8e9c`), `07ccaabe-dd79-11f1-b954-f4b5207d8e9c`=VALUES(`07ccaabe-dd79-11f1-b954-f4b5207d8e9c`), `1fc80310-dd98-11f1-ab1a-f4b5207d8e9c`=VALUES(`1fc80310-dd98-11f1-ab1a-f4b5207d8e9c`), `23d925b0-dd98-11f1-ab1a-f4b5207d8e9c`=VALUES(`23d925b0-dd98-11f1-ab1a-f4b5207d8e9c`), `38c859cc-de4d-11f1-a258-f4b5207d8e9c`=VALUES(`38c859cc-de4d-11f1-a258-f4b5207d8e9c`);
-INSERT INTO `ENUM_Item_Action` (`item_action`, `name`, `description`, `4d08fc2c-dd60-11f1-b954-f4b5207d8e9c`, `5bb4b87e-dd60-11f1-b954-f4b5207d8e9c`, `027a7be0-dd79-11f1-b954-f4b5207d8e9c`, `07ccaabe-dd79-11f1-b954-f4b5207d8e9c`, `1fc80310-dd98-11f1-ab1a-f4b5207d8e9c`, `23d925b0-dd98-11f1-ab1a-f4b5207d8e9c`, `38c859cc-de4d-11f1-a258-f4b5207d8e9c`) VALUES (16, 'Converted', 'Original item is replaced with an entry-level position in the same career line, typically to improve fillability', NULL, NULL, NULL, NULL, NULL, NULL, NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `4d08fc2c-dd60-11f1-b954-f4b5207d8e9c`=VALUES(`4d08fc2c-dd60-11f1-b954-f4b5207d8e9c`), `5bb4b87e-dd60-11f1-b954-f4b5207d8e9c`=VALUES(`5bb4b87e-dd60-11f1-b954-f4b5207d8e9c`), `027a7be0-dd79-11f1-b954-f4b5207d8e9c`=VALUES(`027a7be0-dd79-11f1-b954-f4b5207d8e9c`), `07ccaabe-dd79-11f1-b954-f4b5207d8e9c`=VALUES(`07ccaabe-dd79-11f1-b954-f4b5207d8e9c`), `1fc80310-dd98-11f1-ab1a-f4b5207d8e9c`=VALUES(`1fc80310-dd98-11f1-ab1a-f4b5207d8e9c`), `23d925b0-dd98-11f1-ab1a-f4b5207d8e9c`=VALUES(`23d925b0-dd98-11f1-ab1a-f4b5207d8e9c`), `38c859cc-de4d-11f1-a258-f4b5207d8e9c`=VALUES(`38c859cc-de4d-11f1-a258-f4b5207d8e9c`);
-INSERT INTO `ENUM_Item_Action` (`item_action`, `name`, `description`, `4d08fc2c-dd60-11f1-b954-f4b5207d8e9c`, `5bb4b87e-dd60-11f1-b954-f4b5207d8e9c`, `027a7be0-dd79-11f1-b954-f4b5207d8e9c`, `07ccaabe-dd79-11f1-b954-f4b5207d8e9c`, `1fc80310-dd98-11f1-ab1a-f4b5207d8e9c`, `23d925b0-dd98-11f1-ab1a-f4b5207d8e9c`, `38c859cc-de4d-11f1-a258-f4b5207d8e9c`) VALUES (17, 'Renumbered', 'Original item is replaced solely to change the item number while retaining organizational continuity', NULL, NULL, NULL, NULL, NULL, NULL, NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `4d08fc2c-dd60-11f1-b954-f4b5207d8e9c`=VALUES(`4d08fc2c-dd60-11f1-b954-f4b5207d8e9c`), `5bb4b87e-dd60-11f1-b954-f4b5207d8e9c`=VALUES(`5bb4b87e-dd60-11f1-b954-f4b5207d8e9c`), `027a7be0-dd79-11f1-b954-f4b5207d8e9c`=VALUES(`027a7be0-dd79-11f1-b954-f4b5207d8e9c`), `07ccaabe-dd79-11f1-b954-f4b5207d8e9c`=VALUES(`07ccaabe-dd79-11f1-b954-f4b5207d8e9c`), `1fc80310-dd98-11f1-ab1a-f4b5207d8e9c`=VALUES(`1fc80310-dd98-11f1-ab1a-f4b5207d8e9c`), `23d925b0-dd98-11f1-ab1a-f4b5207d8e9c`=VALUES(`23d925b0-dd98-11f1-ab1a-f4b5207d8e9c`), `38c859cc-de4d-11f1-a258-f4b5207d8e9c`=VALUES(`38c859cc-de4d-11f1-a258-f4b5207d8e9c`);
-INSERT INTO `ENUM_Item_Status` (`item_status`, `name`, `description`, `5ba1b75e-de4d-11f1-a258-f4b5207d8e9c`) VALUES (0, 'Active', 'Item is in use, whether active or vacant', NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `5ba1b75e-de4d-11f1-a258-f4b5207d8e9c`=VALUES(`5ba1b75e-de4d-11f1-a258-f4b5207d8e9c`);
-INSERT INTO `ENUM_Item_Status` (`item_status`, `name`, `description`, `5ba1b75e-de4d-11f1-a258-f4b5207d8e9c`) VALUES (1, 'Frozen', 'Item remains vacant until unfrozen', NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `5ba1b75e-de4d-11f1-a258-f4b5207d8e9c`=VALUES(`5ba1b75e-de4d-11f1-a258-f4b5207d8e9c`);
-INSERT INTO `ENUM_Item_Status` (`item_status`, `name`, `description`, `5ba1b75e-de4d-11f1-a258-f4b5207d8e9c`) VALUES (2, 'Closed', 'Seldom used; Item cannot be used indefinitely but may be reinstated anytime', NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `5ba1b75e-de4d-11f1-a258-f4b5207d8e9c`=VALUES(`5ba1b75e-de4d-11f1-a258-f4b5207d8e9c`);
-INSERT INTO `ENUM_Item_Status` (`item_status`, `name`, `description`, `5ba1b75e-de4d-11f1-a258-f4b5207d8e9c`) VALUES (3, 'Terminated', 'Permanent', NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `5ba1b75e-de4d-11f1-a258-f4b5207d8e9c`=VALUES(`5ba1b75e-de4d-11f1-a258-f4b5207d8e9c`);
-INSERT INTO `ENUM_LD_Delivery_Type` (`name`, `description`) VALUES ('Other', NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
-INSERT INTO `ENUM_LD_Delivery_Type` (`name`, `description`) VALUES ('Seminar/Workshop', NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
-INSERT INTO `ENUM_LD_Delivery_Type` (`name`, `description`) VALUES ('In-Service Training (INSET)', NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
-INSERT INTO `ENUM_LD_Delivery_Type` (`name`, `description`) VALUES ('Learning Action Cell (LAC) Session', NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
+INSERT INTO `ENUM_Item_Action` (`item_action`, `name`, `description`) VALUES (0, 'Vacated', 'Incumbent ceases to occupy the item') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
+INSERT INTO `ENUM_Item_Action` (`item_action`, `name`, `description`) VALUES (1, 'Filled', 'An incumbent is appointed to occupy the item') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
+INSERT INTO `ENUM_Item_Action` (`item_action`, `name`, `description`) VALUES (2, 'Created', 'Creation of item') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
+INSERT INTO `ENUM_Item_Action` (`item_action`, `name`, `description`) VALUES (3, 'Opened', 'Previously frozen or closed item becomes fillable again') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
+INSERT INTO `ENUM_Item_Action` (`item_action`, `name`, `description`) VALUES (4, 'Frozen', 'Item cannot be used temporarily') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
+INSERT INTO `ENUM_Item_Action` (`item_action`, `name`, `description`) VALUES (5, 'Split', 'One item is terminated while two or more replace it, usually splitting the funding') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
+INSERT INTO `ENUM_Item_Action` (`item_action`, `name`, `description`) VALUES (6, 'Merged', 'Two or more items are terminated, while only one is created in their place, combining the funding of the dissolved items') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
+INSERT INTO `ENUM_Item_Action` (`item_action`, `name`, `description`) VALUES (7, 'Transferred', 'Ownership or jurisdiction of the item is transferred to another organizational unit') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
+INSERT INTO `ENUM_Item_Action` (`item_action`, `name`, `description`) VALUES (8, 'Closed', 'Seldom used; Item is removed from active use and cannot currently be filled') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
+INSERT INTO `ENUM_Item_Action` (`item_action`, `name`, `description`) VALUES (9, 'Abolished', 'Item is permanently removed from the staffing pattern') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
+INSERT INTO `ENUM_Item_Action` (`item_action`, `name`, `description`) VALUES (10, 'Pre-existed', 'Item existed prior to system implementation and was recorded during initial migration') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
+INSERT INTO `ENUM_Item_Action` (`item_action`, `name`, `description`) VALUES (11, 'Retitled', 'Original item is replaced by another item with a different title and the same SG') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
+INSERT INTO `ENUM_Item_Action` (`item_action`, `name`, `description`) VALUES (12, 'Reclassified', 'Original item is replaced by another item with higher SG on the same career line') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
+INSERT INTO `ENUM_Item_Action` (`item_action`, `name`, `description`) VALUES (13, 'Replaced', 'Seldom used; Original item is replaced by another item not otherwise covered by a more specific action') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
+INSERT INTO `ENUM_Item_Action` (`item_action`, `name`, `description`) VALUES (14, 'Upgraded', 'Seldom used; Original item is replaced by another item associated with a higher-level position') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
+INSERT INTO `ENUM_Item_Action` (`item_action`, `name`, `description`) VALUES (15, 'Downgraded', 'Seldom used; Original item is replaced by another item associated with a lower-level position') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
+INSERT INTO `ENUM_Item_Action` (`item_action`, `name`, `description`) VALUES (16, 'Converted', 'Original item is replaced with an entry-level position in the same career line, typically to improve fillability') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
+INSERT INTO `ENUM_Item_Action` (`item_action`, `name`, `description`) VALUES (17, 'Renumbered', 'Original item is replaced solely to change the item number while retaining organizational continuity') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
+INSERT INTO `ENUM_Item_Status` (`item_status`, `name`, `description`) VALUES (0, 'Active', 'Item is in use, whether active or vacant') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
+INSERT INTO `ENUM_Item_Status` (`item_status`, `name`, `description`) VALUES (1, 'Frozen', 'Item remains vacant until unfrozen') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
+INSERT INTO `ENUM_Item_Status` (`item_status`, `name`, `description`) VALUES (2, 'Closed', 'Seldom used; Item cannot be used indefinitely but may be reinstated anytime') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
+INSERT INTO `ENUM_Item_Status` (`item_status`, `name`, `description`) VALUES (3, 'Terminated', 'Permanent') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
+INSERT INTO `ENUM_LD_Delivery_Type` (`delivery_type`, `name`, `description`) VALUES (0, 'Other', NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
+INSERT INTO `ENUM_LD_Delivery_Type` (`delivery_type`, `name`, `description`) VALUES (1, 'Seminar/Workshop', NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
+INSERT INTO `ENUM_LD_Delivery_Type` (`delivery_type`, `name`, `description`) VALUES (2, 'In-Service Training (INSET)', NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
+INSERT INTO `ENUM_LD_Delivery_Type` (`delivery_type`, `name`, `description`) VALUES (3, 'Learning Action Cell (LAC) Session', NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
 INSERT INTO `ENUM_LD_Plan_Action` (`ld_plan_action`, `name`, `description`) VALUES (0, 'Not Specified', 'Default value used when no action has been recorded.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
 INSERT INTO `ENUM_LD_Plan_Action` (`ld_plan_action`, `name`, `description`) VALUES (1, 'Prepared', 'A new plan is created or an existing draft is updated.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
 INSERT INTO `ENUM_LD_Plan_Action` (`ld_plan_action`, `name`, `description`) VALUES (2, 'Submitted for Review', 'The plan is formally forwarded to the designated reviewer.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
@@ -4362,20 +4363,20 @@ INSERT INTO `ENUM_Phone_Type` (`phone_type`, `name`, `description`) VALUES (0, '
 INSERT INTO `ENUM_Phone_Type` (`phone_type`, `name`, `description`) VALUES (1, 'Landline', NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
 INSERT INTO `ENUM_Phone_Type` (`phone_type`, `name`, `description`) VALUES (2, 'Fax', NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
 INSERT INTO `ENUM_Phone_Type` (`phone_type`, `name`, `description`) VALUES (3, 'Other', NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
-INSERT INTO `ENUM_Position_Action` (`position_action`, `name`, `description`, `743e4e56-de45-11f1-a258-f4b5207d8e9c`, `reference_use`) VALUES (0, 'Vacated', 'Incumbent ceases to occupy the position', NULL, 0) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `743e4e56-de45-11f1-a258-f4b5207d8e9c`=VALUES(`743e4e56-de45-11f1-a258-f4b5207d8e9c`), `reference_use`=VALUES(`reference_use`);
-INSERT INTO `ENUM_Position_Action` (`position_action`, `name`, `description`, `743e4e56-de45-11f1-a258-f4b5207d8e9c`, `reference_use`) VALUES (1, 'Filled', 'Incumbent begins to occupy the position', NULL, 0) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `743e4e56-de45-11f1-a258-f4b5207d8e9c`=VALUES(`743e4e56-de45-11f1-a258-f4b5207d8e9c`), `reference_use`=VALUES(`reference_use`);
-INSERT INTO `ENUM_Position_Action` (`position_action`, `name`, `description`, `743e4e56-de45-11f1-a258-f4b5207d8e9c`, `reference_use`) VALUES (2, 'Created', 'Original creation of position', NULL, 1) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `743e4e56-de45-11f1-a258-f4b5207d8e9c`=VALUES(`743e4e56-de45-11f1-a258-f4b5207d8e9c`), `reference_use`=VALUES(`reference_use`);
-INSERT INTO `ENUM_Position_Action` (`position_action`, `name`, `description`, `743e4e56-de45-11f1-a258-f4b5207d8e9c`, `reference_use`) VALUES (3, 'Opened', 'Position is opened/reopened/unfrozen and is ready to be filled again', NULL, 1) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `743e4e56-de45-11f1-a258-f4b5207d8e9c`=VALUES(`743e4e56-de45-11f1-a258-f4b5207d8e9c`), `reference_use`=VALUES(`reference_use`);
-INSERT INTO `ENUM_Position_Action` (`position_action`, `name`, `description`, `743e4e56-de45-11f1-a258-f4b5207d8e9c`, `reference_use`) VALUES (4, 'Frozen', 'Position temporarily unavailable for filling', NULL, 1) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `743e4e56-de45-11f1-a258-f4b5207d8e9c`=VALUES(`743e4e56-de45-11f1-a258-f4b5207d8e9c`), `reference_use`=VALUES(`reference_use`);
-INSERT INTO `ENUM_Position_Action` (`position_action`, `name`, `description`, `743e4e56-de45-11f1-a258-f4b5207d8e9c`, `reference_use`) VALUES (5, 'Split', 'One position is retired while two or more replace it', NULL, 0) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `743e4e56-de45-11f1-a258-f4b5207d8e9c`=VALUES(`743e4e56-de45-11f1-a258-f4b5207d8e9c`), `reference_use`=VALUES(`reference_use`);
-INSERT INTO `ENUM_Position_Action` (`position_action`, `name`, `description`, `743e4e56-de45-11f1-a258-f4b5207d8e9c`, `reference_use`) VALUES (6, 'Merged', 'Two or more positions are retired, while only one is created in their place', NULL, 0) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `743e4e56-de45-11f1-a258-f4b5207d8e9c`=VALUES(`743e4e56-de45-11f1-a258-f4b5207d8e9c`), `reference_use`=VALUES(`reference_use`);
-INSERT INTO `ENUM_Position_Action` (`position_action`, `name`, `description`, `743e4e56-de45-11f1-a258-f4b5207d8e9c`, `reference_use`) VALUES (7, 'Transferred', 'Ownership or jurisdiction of the position is transferred to another organizational unit', NULL, 0) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `743e4e56-de45-11f1-a258-f4b5207d8e9c`=VALUES(`743e4e56-de45-11f1-a258-f4b5207d8e9c`), `reference_use`=VALUES(`reference_use`);
-INSERT INTO `ENUM_Position_Action` (`position_action`, `name`, `description`, `743e4e56-de45-11f1-a258-f4b5207d8e9c`, `reference_use`) VALUES (8, 'Closed', 'Position is removed from active use and cannot currently be filled', NULL, 1) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `743e4e56-de45-11f1-a258-f4b5207d8e9c`=VALUES(`743e4e56-de45-11f1-a258-f4b5207d8e9c`), `reference_use`=VALUES(`reference_use`);
-INSERT INTO `ENUM_Position_Action` (`position_action`, `name`, `description`, `743e4e56-de45-11f1-a258-f4b5207d8e9c`, `reference_use`) VALUES (9, 'Retired', 'Position is phased-out and is no longer in use', NULL, 1) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `743e4e56-de45-11f1-a258-f4b5207d8e9c`=VALUES(`743e4e56-de45-11f1-a258-f4b5207d8e9c`), `reference_use`=VALUES(`reference_use`);
-INSERT INTO `ENUM_Position_Action` (`position_action`, `name`, `description`, `743e4e56-de45-11f1-a258-f4b5207d8e9c`, `reference_use`) VALUES (10, 'Pre-existed', 'Position existed prior to system implementation and was recorded during initial migration', NULL, 1) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `743e4e56-de45-11f1-a258-f4b5207d8e9c`=VALUES(`743e4e56-de45-11f1-a258-f4b5207d8e9c`), `reference_use`=VALUES(`reference_use`);
-INSERT INTO `ENUM_Position_Action` (`position_action`, `name`, `description`, `743e4e56-de45-11f1-a258-f4b5207d8e9c`, `reference_use`) VALUES (11, 'Retitled', 'Original position is replaced by another with a different position title and the same SG on the same career line', NULL, 1) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `743e4e56-de45-11f1-a258-f4b5207d8e9c`=VALUES(`743e4e56-de45-11f1-a258-f4b5207d8e9c`), `reference_use`=VALUES(`reference_use`);
-INSERT INTO `ENUM_Position_Action` (`position_action`, `name`, `description`, `743e4e56-de45-11f1-a258-f4b5207d8e9c`, `reference_use`) VALUES (12, 'Reclassified', 'Original position is replaced by another position with higher SG on the same career line', NULL, 0) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `743e4e56-de45-11f1-a258-f4b5207d8e9c`=VALUES(`743e4e56-de45-11f1-a258-f4b5207d8e9c`), `reference_use`=VALUES(`reference_use`);
-INSERT INTO `ENUM_Position_Action` (`position_action`, `name`, `description`, `743e4e56-de45-11f1-a258-f4b5207d8e9c`, `reference_use`) VALUES (13, 'Superseded', 'Seldom used; Original position is replaced by another position not otherwise covered by a more specific action', NULL, 1) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `743e4e56-de45-11f1-a258-f4b5207d8e9c`=VALUES(`743e4e56-de45-11f1-a258-f4b5207d8e9c`), `reference_use`=VALUES(`reference_use`);
+INSERT INTO `ENUM_Position_Action` (`position_action`, `name`, `reference_use`, `description`) VALUES (0, 'Vacated', 0, 'Incumbent ceases to occupy the position') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `reference_use`=VALUES(`reference_use`), `description`=VALUES(`description`);
+INSERT INTO `ENUM_Position_Action` (`position_action`, `name`, `reference_use`, `description`) VALUES (1, 'Filled', 0, 'Incumbent begins to occupy the position') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `reference_use`=VALUES(`reference_use`), `description`=VALUES(`description`);
+INSERT INTO `ENUM_Position_Action` (`position_action`, `name`, `reference_use`, `description`) VALUES (2, 'Created', 1, 'Original creation of position') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `reference_use`=VALUES(`reference_use`), `description`=VALUES(`description`);
+INSERT INTO `ENUM_Position_Action` (`position_action`, `name`, `reference_use`, `description`) VALUES (3, 'Opened', 1, 'Position is opened/reopened/unfrozen and is ready to be filled again') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `reference_use`=VALUES(`reference_use`), `description`=VALUES(`description`);
+INSERT INTO `ENUM_Position_Action` (`position_action`, `name`, `reference_use`, `description`) VALUES (4, 'Frozen', 1, 'Position temporarily unavailable for filling') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `reference_use`=VALUES(`reference_use`), `description`=VALUES(`description`);
+INSERT INTO `ENUM_Position_Action` (`position_action`, `name`, `reference_use`, `description`) VALUES (5, 'Split', 0, 'One position is retired while two or more replace it') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `reference_use`=VALUES(`reference_use`), `description`=VALUES(`description`);
+INSERT INTO `ENUM_Position_Action` (`position_action`, `name`, `reference_use`, `description`) VALUES (6, 'Merged', 0, 'Two or more positions are retired, while only one is created in their place') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `reference_use`=VALUES(`reference_use`), `description`=VALUES(`description`);
+INSERT INTO `ENUM_Position_Action` (`position_action`, `name`, `reference_use`, `description`) VALUES (7, 'Transferred', 0, 'Ownership or jurisdiction of the position is transferred to another organizational unit') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `reference_use`=VALUES(`reference_use`), `description`=VALUES(`description`);
+INSERT INTO `ENUM_Position_Action` (`position_action`, `name`, `reference_use`, `description`) VALUES (8, 'Closed', 1, 'Position is removed from active use and cannot currently be filled') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `reference_use`=VALUES(`reference_use`), `description`=VALUES(`description`);
+INSERT INTO `ENUM_Position_Action` (`position_action`, `name`, `reference_use`, `description`) VALUES (9, 'Retired', 1, 'Position is phased-out and is no longer in use') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `reference_use`=VALUES(`reference_use`), `description`=VALUES(`description`);
+INSERT INTO `ENUM_Position_Action` (`position_action`, `name`, `reference_use`, `description`) VALUES (10, 'Pre-existed', 1, 'Position existed prior to system implementation and was recorded during initial migration') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `reference_use`=VALUES(`reference_use`), `description`=VALUES(`description`);
+INSERT INTO `ENUM_Position_Action` (`position_action`, `name`, `reference_use`, `description`) VALUES (11, 'Retitled', 1, 'Original position is replaced by another with a different position title and the same SG on the same career line') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `reference_use`=VALUES(`reference_use`), `description`=VALUES(`description`);
+INSERT INTO `ENUM_Position_Action` (`position_action`, `name`, `reference_use`, `description`) VALUES (12, 'Reclassified', 0, 'Original position is replaced by another position with higher SG on the same career line') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `reference_use`=VALUES(`reference_use`), `description`=VALUES(`description`);
+INSERT INTO `ENUM_Position_Action` (`position_action`, `name`, `reference_use`, `description`) VALUES (13, 'Superseded', 1, 'Seldom used; Original position is replaced by another position not otherwise covered by a more specific action') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `reference_use`=VALUES(`reference_use`), `description`=VALUES(`description`);
 INSERT INTO `ENUM_Position_Category` (`description`, `position_category`, `name`) VALUES (NULL, 0, 'Unknown') ON DUPLICATE KEY UPDATE `description`=VALUES(`description`), `name`=VALUES(`name`);
 INSERT INTO `ENUM_Position_Category` (`description`, `position_category`, `name`) VALUES (NULL, 1, 'Teaching') ON DUPLICATE KEY UPDATE `description`=VALUES(`description`), `name`=VALUES(`name`);
 INSERT INTO `ENUM_Position_Category` (`description`, `position_category`, `name`) VALUES (NULL, 2, 'School Administration') ON DUPLICATE KEY UPDATE `description`=VALUES(`description`), `name`=VALUES(`name`);
@@ -4476,9 +4477,9 @@ INSERT INTO `ENUM_Res_Doc_Type` (`doc_type`, `name`, `description`) VALUES (54, 
 INSERT INTO `ENUM_Res_Hosting_Type` (`hosting_type`, `name`, `description`) VALUES (0, 'Local/File Server', 'Uploaded files') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
 INSERT INTO `ENUM_Res_Hosting_Type` (`hosting_type`, `name`, `description`) VALUES (1, 'Generated', 'Files originally auto-generated by the system') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
 INSERT INTO `ENUM_Res_Hosting_Type` (`hosting_type`, `name`, `description`) VALUES (2, 'Web', 'Files/resources hosted in the web') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
-INSERT INTO `ENUM_Schedule_Request_Status` (`name`, `description`) VALUES ('Pending', NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
-INSERT INTO `ENUM_Schedule_Request_Status` (`name`, `description`) VALUES ('Approved', NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
-INSERT INTO `ENUM_Schedule_Request_Status` (`name`, `description`) VALUES ('Disapproved', NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
+INSERT INTO `ENUM_Schedule_Request_Status` (`status`, `name`, `description`) VALUES (0, 'Pending', NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
+INSERT INTO `ENUM_Schedule_Request_Status` (`status`, `name`, `description`) VALUES (1, 'Approved', NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
+INSERT INTO `ENUM_Schedule_Request_Status` (`status`, `name`, `description`) VALUES (2, 'Disapproved', NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
 INSERT INTO `ENUM_Schedule_Request_Type` (`request_type`, `name`, `description`) VALUES (0, 'Employee Request', NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
 INSERT INTO `ENUM_Schedule_Request_Type` (`request_type`, `name`, `description`) VALUES (1, 'Supervisor Request', NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
 INSERT INTO `ENUM_Schedule_Request_Type` (`request_type`, `name`, `description`) VALUES (2, 'HR Request', NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
@@ -4503,9 +4504,9 @@ INSERT INTO `ENUM_Security_Token_Purpose` (`purpose`, `name`, `description`, `co
 INSERT INTO `ENUM_Sex` (`description`, `name`, `sex`) VALUES (NULL, 'Not specified', 0) ON DUPLICATE KEY UPDATE `description`=VALUES(`description`), `name`=VALUES(`name`);
 INSERT INTO `ENUM_Sex` (`description`, `name`, `sex`) VALUES (NULL, 'Male', 1) ON DUPLICATE KEY UPDATE `description`=VALUES(`description`), `name`=VALUES(`name`);
 INSERT INTO `ENUM_Sex` (`description`, `name`, `sex`) VALUES (NULL, 'Female', 2) ON DUPLICATE KEY UPDATE `description`=VALUES(`description`), `name`=VALUES(`name`);
-INSERT INTO `ENUM_Step_Increment_Reason` (`step_increment_reason`, `name`, `description`, `0bb1d5ae-dbe5-11f1-8aec-9c67d6359a35`) VALUES (0, 'Length of Service', NULL, NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `0bb1d5ae-dbe5-11f1-8aec-9c67d6359a35`=VALUES(`0bb1d5ae-dbe5-11f1-8aec-9c67d6359a35`);
-INSERT INTO `ENUM_Step_Increment_Reason` (`step_increment_reason`, `name`, `description`, `0bb1d5ae-dbe5-11f1-8aec-9c67d6359a35`) VALUES (1, 'Meritorious Performance', NULL, NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `0bb1d5ae-dbe5-11f1-8aec-9c67d6359a35`=VALUES(`0bb1d5ae-dbe5-11f1-8aec-9c67d6359a35`);
-INSERT INTO `ENUM_Step_Increment_Reason` (`step_increment_reason`, `name`, `description`, `0bb1d5ae-dbe5-11f1-8aec-9c67d6359a35`) VALUES (2, 'Special Authority', NULL, NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `0bb1d5ae-dbe5-11f1-8aec-9c67d6359a35`=VALUES(`0bb1d5ae-dbe5-11f1-8aec-9c67d6359a35`);
+INSERT INTO `ENUM_Step_Increment_Reason` (`step_increment_reason`, `name`, `description`) VALUES (0, 'Length of Service', NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
+INSERT INTO `ENUM_Step_Increment_Reason` (`step_increment_reason`, `name`, `description`) VALUES (1, 'Meritorious Performance', NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
+INSERT INTO `ENUM_Step_Increment_Reason` (`step_increment_reason`, `name`, `description`) VALUES (2, 'Special Authority', NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
 INSERT INTO `ENUM_Teacher_Career_Stage` (`career_stage`, `description`, `name`) VALUES (0, NULL, 'Not specified') ON DUPLICATE KEY UPDATE `description`=VALUES(`description`), `name`=VALUES(`name`);
 INSERT INTO `ENUM_Teacher_Career_Stage` (`career_stage`, `description`, `name`) VALUES (1, NULL, 'Beginning') ON DUPLICATE KEY UPDATE `description`=VALUES(`description`), `name`=VALUES(`name`);
 INSERT INTO `ENUM_Teacher_Career_Stage` (`career_stage`, `description`, `name`) VALUES (2, NULL, 'Proficient') ON DUPLICATE KEY UPDATE `description`=VALUES(`description`), `name`=VALUES(`name`);
@@ -4675,12 +4676,12 @@ INSERT INTO `Leave_Type` (`leave_typeId`, `leave_code`, `leave_name`, `descripti
 INSERT INTO `Leave_Type` (`leave_typeId`, `leave_code`, `leave_name`, `description`, `is_paid`, `is_credit_bearing`, `is_convertible`, `max_days_per_year`, `requires_attachment`, `requires_medical_certificate`, `notice_days`, `allow_half_day`, `active`) VALUES (3, 'PL', 'Paternity Leave', 'Paternity leave for married male employees', 1, 1, 0, 7.00, 1, 0, 0, 0, 1) ON DUPLICATE KEY UPDATE `leave_code`=VALUES(`leave_code`), `leave_name`=VALUES(`leave_name`), `description`=VALUES(`description`), `is_paid`=VALUES(`is_paid`), `is_credit_bearing`=VALUES(`is_credit_bearing`), `is_convertible`=VALUES(`is_convertible`), `max_days_per_year`=VALUES(`max_days_per_year`), `requires_attachment`=VALUES(`requires_attachment`), `requires_medical_certificate`=VALUES(`requires_medical_certificate`), `notice_days`=VALUES(`notice_days`), `allow_half_day`=VALUES(`allow_half_day`), `active`=VALUES(`active`);
 INSERT INTO `Leave_Type` (`leave_typeId`, `leave_code`, `leave_name`, `description`, `is_paid`, `is_credit_bearing`, `is_convertible`, `max_days_per_year`, `requires_attachment`, `requires_medical_certificate`, `notice_days`, `allow_half_day`, `active`) VALUES (4, 'ML', 'Maternity Leave', 'Maternity leave for female employees', 1, 1, 0, 105.00, 1, 1, 0, 0, 1) ON DUPLICATE KEY UPDATE `leave_code`=VALUES(`leave_code`), `leave_name`=VALUES(`leave_name`), `description`=VALUES(`description`), `is_paid`=VALUES(`is_paid`), `is_credit_bearing`=VALUES(`is_credit_bearing`), `is_convertible`=VALUES(`is_convertible`), `max_days_per_year`=VALUES(`max_days_per_year`), `requires_attachment`=VALUES(`requires_attachment`), `requires_medical_certificate`=VALUES(`requires_medical_certificate`), `notice_days`=VALUES(`notice_days`), `allow_half_day`=VALUES(`allow_half_day`), `active`=VALUES(`active`);
 INSERT INTO `Leave_Type` (`leave_typeId`, `leave_code`, `leave_name`, `description`, `is_paid`, `is_credit_bearing`, `is_convertible`, `max_days_per_year`, `requires_attachment`, `requires_medical_certificate`, `notice_days`, `allow_half_day`, `active`) VALUES (5, 'SL', 'Study Leave', 'Study leave for educational purposes', 1, 1, 0, 5.00, 1, 0, 5, 0, 1) ON DUPLICATE KEY UPDATE `leave_code`=VALUES(`leave_code`), `leave_name`=VALUES(`leave_name`), `description`=VALUES(`description`), `is_paid`=VALUES(`is_paid`), `is_credit_bearing`=VALUES(`is_credit_bearing`), `is_convertible`=VALUES(`is_convertible`), `max_days_per_year`=VALUES(`max_days_per_year`), `requires_attachment`=VALUES(`requires_attachment`), `requires_medical_certificate`=VALUES(`requires_medical_certificate`), `notice_days`=VALUES(`notice_days`), `allow_half_day`=VALUES(`allow_half_day`), `active`=VALUES(`active`);
-INSERT INTO `Role` (`roleId`, `code`, `name`, `description`, `is_system`, `created_on`) VALUES (0, 'JOB_APPLICANT', 'Job Applicant', 'Default role for new external signups; least rights', NULL, NULL) ON DUPLICATE KEY UPDATE `code`=VALUES(`code`), `name`=VALUES(`name`), `description`=VALUES(`description`), `is_system`=VALUES(`is_system`), `created_on`=VALUES(`created_on`);
-INSERT INTO `Role` (`roleId`, `code`, `name`, `description`, `is_system`, `created_on`) VALUES (1, 'EXT_USER', 'External User', 'Auxiliary personnel and verified externals', NULL, NULL) ON DUPLICATE KEY UPDATE `code`=VALUES(`code`), `name`=VALUES(`name`), `description`=VALUES(`description`), `is_system`=VALUES(`is_system`), `created_on`=VALUES(`created_on`);
-INSERT INTO `Role` (`roleId`, `code`, `name`, `description`, `is_system`, `created_on`) VALUES (2, 'REG_EMP', 'Regular Employee', 'Employee with linked DepEd account', NULL, NULL) ON DUPLICATE KEY UPDATE `code`=VALUES(`code`), `name`=VALUES(`name`), `description`=VALUES(`description`), `is_system`=VALUES(`is_system`), `created_on`=VALUES(`created_on`);
-INSERT INTO `Role` (`roleId`, `code`, `name`, `description`, `is_system`, `created_on`) VALUES (3, 'HRMO', 'Human Resource Management Officer', 'Human Resource Management Officer; full HRM + role assignment', NULL, NULL) ON DUPLICATE KEY UPDATE `code`=VALUES(`code`), `name`=VALUES(`name`), `description`=VALUES(`description`), `is_system`=VALUES(`is_system`), `created_on`=VALUES(`created_on`);
-INSERT INTO `Role` (`roleId`, `code`, `name`, `description`, `is_system`, `created_on`) VALUES (4, 'SYS_ADMIN', 'System Administrator', 'ITO sysadmin; full rights including user linking', NULL, NULL) ON DUPLICATE KEY UPDATE `code`=VALUES(`code`), `name`=VALUES(`name`), `description`=VALUES(`description`), `is_system`=VALUES(`is_system`), `created_on`=VALUES(`created_on`);
-INSERT INTO `Role` (`roleId`, `code`, `name`, `description`, `is_system`, `created_on`) VALUES (5, 'TOP_MGMT', 'Top Management', 'Primary access to Dashboard and Analytics tools; Approver of requests, documents, reports, and actions', NULL, NULL) ON DUPLICATE KEY UPDATE `code`=VALUES(`code`), `name`=VALUES(`name`), `description`=VALUES(`description`), `is_system`=VALUES(`is_system`), `created_on`=VALUES(`created_on`);
+INSERT INTO `Role` (`roleId`, `code`, `name`, `description`, `is_system`, `created_on`) VALUES (0, 'JOB_APPLICANT', 'Job Applicant', 'Default role for new external signups; least rights', 1, CURRENT_TIMESTAMP) ON DUPLICATE KEY UPDATE `code`=VALUES(`code`), `name`=VALUES(`name`), `description`=VALUES(`description`), `is_system`=VALUES(`is_system`), `created_on`=VALUES(`created_on`);
+INSERT INTO `Role` (`roleId`, `code`, `name`, `description`, `is_system`, `created_on`) VALUES (1, 'EXT_USER', 'External User', 'Auxiliary personnel and verified externals', 1, CURRENT_TIMESTAMP) ON DUPLICATE KEY UPDATE `code`=VALUES(`code`), `name`=VALUES(`name`), `description`=VALUES(`description`), `is_system`=VALUES(`is_system`), `created_on`=VALUES(`created_on`);
+INSERT INTO `Role` (`roleId`, `code`, `name`, `description`, `is_system`, `created_on`) VALUES (2, 'REG_EMP', 'Regular Employee', 'Employee with linked DepEd account', 1, CURRENT_TIMESTAMP) ON DUPLICATE KEY UPDATE `code`=VALUES(`code`), `name`=VALUES(`name`), `description`=VALUES(`description`), `is_system`=VALUES(`is_system`), `created_on`=VALUES(`created_on`);
+INSERT INTO `Role` (`roleId`, `code`, `name`, `description`, `is_system`, `created_on`) VALUES (3, 'HRMO', 'Human Resource Management Officer', 'Human Resource Management Officer; full HRM + role assignment', 1, CURRENT_TIMESTAMP) ON DUPLICATE KEY UPDATE `code`=VALUES(`code`), `name`=VALUES(`name`), `description`=VALUES(`description`), `is_system`=VALUES(`is_system`), `created_on`=VALUES(`created_on`);
+INSERT INTO `Role` (`roleId`, `code`, `name`, `description`, `is_system`, `created_on`) VALUES (4, 'SYS_ADMIN', 'System Administrator', 'ITO sysadmin; full rights including user linking', 1, CURRENT_TIMESTAMP) ON DUPLICATE KEY UPDATE `code`=VALUES(`code`), `name`=VALUES(`name`), `description`=VALUES(`description`), `is_system`=VALUES(`is_system`), `created_on`=VALUES(`created_on`);
+INSERT INTO `Role` (`roleId`, `code`, `name`, `description`, `is_system`, `created_on`) VALUES (5, 'TOP_MGMT', 'Top Management', 'Primary access to Dashboard and Analytics tools; Approver of requests, documents, reports, and actions', 1, CURRENT_TIMESTAMP) ON DUPLICATE KEY UPDATE `code`=VALUES(`code`), `name`=VALUES(`name`), `description`=VALUES(`description`), `is_system`=VALUES(`is_system`), `created_on`=VALUES(`created_on`);
 INSERT INTO `ENUM_Award_Type` (`description`, `award_type`, `cycle`, `name`) VALUES (NULL, 0, NULL, 'Not specified') ON DUPLICATE KEY UPDATE `description`=VALUES(`description`), `cycle`=VALUES(`cycle`), `name`=VALUES(`name`);
 INSERT INTO `ENUM_Award_Type` (`description`, `award_type`, `cycle`, `name`) VALUES (NULL, 1, NULL, 'Academic') ON DUPLICATE KEY UPDATE `description`=VALUES(`description`), `cycle`=VALUES(`cycle`), `name`=VALUES(`name`);
 INSERT INTO `ENUM_Award_Type` (`description`, `award_type`, `cycle`, `name`) VALUES (NULL, 2, NULL, 'Non-academic') ON DUPLICATE KEY UPDATE `description`=VALUES(`description`), `cycle`=VALUES(`cycle`), `name`=VALUES(`name`);

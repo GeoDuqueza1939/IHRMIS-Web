@@ -40,6 +40,10 @@ export default class ihrmis_app {
         this.#app = express();
 
         this.#app.disable('x-powered-by');
+        // nginx (127.0.0.1:443) reverse-proxies to this app (8443) in
+        // production; trust X-Forwarded-For only from loopback so
+        // express-rate-limit and req.ip see the real client address.
+        this.#app.set('trust proxy', 'loopback');
         this.#app.set('view engine', 'ejs');
         this.#app.set('views', path.join(__dirname, 'views'));
         this.#app.use(express.urlencoded({ extended: true }));

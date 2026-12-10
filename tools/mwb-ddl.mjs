@@ -47,6 +47,7 @@ function qstr(s) {
 
 function sqlType(t) {
     if (t === 'DATETIME_F' || t === 'TIMESTAMP_F') return 'DATETIME'; // precision not tracked; flagged in db/README
+    if (t === 'TIME_F') return 'TIME'; // fractional-seconds variant emitted by Workbench
     let m = /^ENUM\(\((.*)\)\)$/s.exec(t);
     if (m) return `ENUM(${m[1]})`;
     m = /^SET\(\((.*)\)\)$/s.exec(t);
@@ -67,6 +68,10 @@ function sqlDefault(col) {
     if (/^(CURRENT_TIMESTAMP|TRUE|FALSE)/i.test(dv)) return `DEFAULT ${dv}`;
     if (/^-?\d+(\.\d+)?$/.test(dv)) return `DEFAULT ${dv}`;
     if (/^NULL$/i.test(dv)) return 'DEFAULT NULL';
+    // Workbench stores string/date defaults already single-quoted
+    // (e.g. '2023-06-13', ''); quoting again produced invalid literals
+    // like '''2023-06-13''' which MariaDB rejects (ERROR 1067).
+    if (dv.length >= 2 && dv.startsWith("'") && dv.endsWith("'")) return `DEFAULT ${dv}`;
     return `DEFAULT ${qstr(dv)}`;
 }
 
@@ -156,6 +161,11 @@ function main() {
     L.push(`CREATE DATABASE IF NOT EXISTS \`${dbName}\` CHARACTER SET utf8 COLLATE utf8_general_ci;`);
     L.push(`USE \`${dbName}\`;`);
     L.push('SET FOREIGN_KEY_CHECKS=0;');
+    // Seed ids are explicit and zero-based (0 = "Not specified" etc.).
+    // Without NO_AUTO_VALUE_ON_ZERO, an explicit 0 into an AUTO_INCREMENT
+    // column silently becomes the next sequence value and collides with
+    // id=1, losing the row via ON DUPLICATE KEY UPDATE.
+    L.push("SET SESSION sql_mode = CONCAT(@@SESSION.sql_mode, ',NO_AUTO_VALUE_ON_ZERO');");
     L.push('');
     for (const t of ordered) {
         L.push(createTable(t));
@@ -173,9 +183,11 @@ function main() {
             const pkSet = new Set(t.primaryKey || []);
             const autoSet = new Set(t.columns.filter((c) => c.autoIncrement).map((c) => c.name));
             for (const row of inserts[t.name].rows) {
-                // omit null/empty AI-PK cells (GUI leaves them blank -> auto-assign)
+                // omit null/empty AI-PK cells (GUI leaves them blank -> auto-assign);
+                // also omit seed columns that no longer exist in the model table
+                // (data.db can retain phantom columns from dropped model columns).
                 const keep = cols.filter((cn, i) =>
-                    !(autoSet.has(cn) && (row[i] === null || row[i] === undefined || row[i] === '')));
+                    tm.has(cn) && !(autoSet.has(cn) && (row[i] === null || row[i] === undefined || row[i] === '')));
                 const vals = keep.map((cn) => sqlLiteral(tm.get(cn) || 'TEXT',
                     row[cols.indexOf(cn)]));
                 const upd = keep.filter((cn) => !pkSet.has(cn))
