@@ -22,10 +22,11 @@
   "main": "ihrmis-server.mjs",
   "scripts": {
     "start": "node ihrmis-server.mjs",
-    "test": "echo \"Running tests\" && node ihrmis-server.mjs && exit 0"
+    "test": "node --test test/"
   },
   "dependencies": {
     "argon2": "^0.41.1",
+    "dotenv": "^17.2.2",
     "ejs": "^6.0.1",
     "express": "^5.2.1",
     "express-rate-limit": "^7.5.0",

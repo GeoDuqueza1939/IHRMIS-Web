@@ -1,3 +1,4 @@
+import 'dotenv/config'; // loads src/.env if present; real env vars take precedence
 import path from 'path';
 
 const config = {

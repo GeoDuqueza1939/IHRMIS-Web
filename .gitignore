@@ -5,3 +5,6 @@ src/node_modules/
 src/logs/
 
 db/verify-and-bootstrap.sql
+
+# Local environment file (secrets) — copy src/.env.example to src/.env
+src/.env

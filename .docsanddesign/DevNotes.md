@@ -30,6 +30,52 @@
 
 ---
 
+Date/Time: 2026-12-11 08:48 AM
+Developer: Kaori
+ATTN: Geo
+
+**Quick-wins bundle landed.** Provisioning boxes ticked in ToDo (DB loaded
+and verified live, least-privilege app user + env in place, connection
+check green with the health monitor). `dotenv` support added
+(`import 'dotenv/config'` in `config.mjs`; real env vars still win over
+`src/.env`), with `src/.env.example` documenting every `IHRMIS_*` variable
+and `src/.env` gitignored — run `npm install` on WEBHOST to pick up the new
+dependency. The placeholder `test` script is replaced by a real runner
+(`node --test test/`) with JANUS helper smoke tests (12 passing).
+Root `README.md` added with setup/run instructions. Next: ENUM description
+fill-in, table by table with Geo's review of proposed wording.
+
+---
+
+Date/Time: 2026-12-11 08:36 AM
+Developer: Kaori
+ATTN: Geo
+
+**Mount strategy settled: manual sshfs on demand.** After experiments with
+fstab system automount (root-owned FUSE mount → permission denied for the
+owner account; systemd user automount can't create kernel autofs mounts →
+`Operation not permitted`), both were rolled back: fstab entry removed,
+generated units stopped/reset, user units deleted, SSH alias removed then
+recreated. Current setup: mount WEBHOST's project tree on demand from
+FILEHOST and unmount when done —
+
+```sh
+sshfs geovaniduqueza1939@SDO-DevPC00:/home/geovaniduqueza1939/Code/GitHub/IHRMIS-Web \
+      ~/Code/GitHub/IHRMIS-Web-sdo -o reconnect,ServerAliveInterval=15
+fusermount3 -u ~/Code/GitHub/IHRMIS-Web-sdo   # unmount
+```
+
+Short-name resolution uses the `Host SDO-DevPC00` stanza in
+`~/.ssh/config` on FILEHOST (OpenSSH doesn't append the Tailscale search
+domain). **Cautionary tale:** `rm -rf` on a mountpoint traverses *into* the
+mounted tree and deletes remote contents before failing on the busy
+mountpoint — this wiped the WEBHOST clone on 2026-12-11 and had to be
+restored from GitHub (`0e93437`). Never `rm -rf` a mountpoint; unmount
+first. WEBHOST remains the master tree; the FILEHOST local clone is a
+frozen fallback.
+
+---
+
 Date/Time: 2026-12-10 04:26 PM
 Developer: Kaori
 ATTN: Geo

@@ -83,12 +83,15 @@ under **P0 — Feature suites**.
 ### Provision the live database and app user
 
 - [x] Regenerate `db/schema.sql` from the completed model (`fa2267e`)
-- [ ] Load it, and verify the table, FK and seed counts — final model figures
-      are **262 tables / 449 FKs / 861 seed rows** in `data.db` (783 named
-      rows emitted to DDL; 78 orphan GUID rows excluded — see RBAC cleanup)
-- [ ] Create the least-privilege app user and export `IHRMIS_MYSQL_*`
-- [ ] Wire the app's connection check green
-- Blocked on: `sudo` needs a password — a human must run the admin step
+- [x] Load it, and verify the table, FK and seed counts — **262 tables /
+      449 FKs / 783 seed rows** loaded and verified live on DBHOST (861 rows
+      in `data.db`; 78 orphan GUID rows excluded — see RBAC cleanup)
+- [x] Create the least-privilege app user and export `IHRMIS_MYSQL_*`
+      (done by owner during deployment; values live in the WEBHOST launch
+      script / `src/.env`, never in git)
+- [x] Wire the app's connection check green — `[DBHOST] Connection OK` at
+      boot plus the transition-logging health monitor (intermittent drops
+      are logged and recovered without restart)
 
 ---
 
