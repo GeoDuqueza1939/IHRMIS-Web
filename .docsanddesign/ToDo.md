@@ -54,10 +54,10 @@ under **P0 — Feature suites**.
 
 ### Fill in the ENUM descriptions
 
-- [ ] **404 of 743** description-bearing ENUM seed rows still have a NULL
-      `description`, across 60 tables. Worst: `ENUM_Res_Doc_Type` 55/55,
-      `ENUM_Competency_Indicator` 46/46, `ENUM_HR_Action` 28/28,
-      `ENUM_Payroll_Type` 15/15, `ENUM_Time_Unit` 12/12
+- [x] **All 743 ENUM seed descriptions filled** (404 NULLs at start of
+      2026-12-11; filled in reviewed batches across 60 ENUM tables, plus the
+      `ENUM_Leave_Status` duplicate-PK renumber). Sync to DBHOST via the
+      idempotent `db/apply-enum-descriptions.sql`
 - [ ] Cover any ENUM rows added by later model revisions
 
 ### Enter the RBAC seed rows

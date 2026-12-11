@@ -30,6 +30,22 @@
 
 ---
 
+Date/Time: 2026-12-11 10:41 AM
+Developer: Kaori
+ATTN: Geo
+
+**ENUM descriptions completed (743/743).** All NULL/empty ENUM seed
+descriptions were filled table-by-table with Geo's per-table review
+(60 tables), including short-label summaries for `ENUM_Competency_Indicator`
+whose names are full behavioral statements. Side fix queued and applied:
+`ENUM_Leave_Status` duplicate PK (Recommended was also id 2) renumbered to
+sequential 1–7. Model-first sync: edits landed via `mwb-inserts --set-rows`
+on WEBHOST, `db/schema.sql` regenerated, and `db/apply-enum-descriptions.sql`
+holds the idempotent INSERTs to sync DBHOST (run in SQL Editor; check
+`Leave_Request` count before applying due to the Leave_Status renumber).
+
+---
+
 Date/Time: 2026-12-11 08:48 AM
 Developer: Kaori
 ATTN: Geo
