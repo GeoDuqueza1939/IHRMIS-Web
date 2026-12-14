@@ -57,7 +57,11 @@
 //   "addForeignKeys": [{"table": "T", "name": "...", "columns": [...],
 //                       "refTable": "...", "refColumns": [...],
 //                       "onDelete": "NO ACTION", "onUpdate": "NO ACTION",
-//                       "diagrams": ["..."]}]
+//                       "diagrams": ["..."]}],
+//   "dropForeignKeys": [{"table": "T", "name": "fk_name"}]
+//     (also removes the backing index when it exactly matches the FK columns
+//      and is neither PRIMARY nor UNIQUE, and any diagram connection figures
+//      that reference the FK)
 // }
 // A "diagram" named in addTables that does not exist is created automatically.
 // Foreign-key connections are drawn on every listed diagram (default: every
@@ -1125,6 +1129,51 @@ function addForeignKeyOp(ctx, ownerTable, spec, log) {
     });
 }
 
+function dropForeignKeyOp(ctx, spec, log) {
+    const t = tableByName(ctx.schema, spec.table);
+    if (!t) fail(`dropForeignKeys: table ${spec.table} not found`);
+    const fksEl = child(t, 'foreignKeys');
+    const at = fksEl ? fksEl.kids.findIndex((fk) => childText(fk, 'name') === spec.name) : -1;
+    if (at < 0) fail(`dropForeignKeys: ${spec.name} not found on ${spec.table}`);
+    const fk = fksEl.kids[at];
+    const fkId = attr(fk, 'id');
+    const colIds = children(fk, 'columns').map((c) => c.text);
+    fksEl.kids.splice(at, 1);
+    // Backing index: only when it is exactly this FK's columns and is a
+    // plain (non-unique, non-primary) index named after the FK.
+    const indicesEl = child(t, 'indices');
+    if (indicesEl) {
+        const j = indicesEl.kids.findIndex((ix) => {
+            const nm = childText(ix, 'name') || '';
+            if (nm !== `${spec.name}_idx` && nm !== spec.name) return false;
+            if (childText(ix, 'isPrimary') === '1' || childText(ix, 'unique') === '1') return false;
+            const icols = children(ix, 'columns').map((ic) => childText(ic, 'referencedColumn'));
+            return icols.length === colIds.length && icols.every((c, k) => c === colIds[k]);
+        });
+        if (j >= 0) {
+            indicesEl.kids.splice(j, 1);
+            log.push(`dropped backing index of ${spec.name}`);
+        }
+    }
+    // Diagram connection figures that reference this FK would dangle.
+    let removed = 0;
+    for (const d of diagramsOf(ctx.physModel)) {
+        const connsEl = child(d, 'connections');
+        if (!connsEl) continue;
+        const before = connsEl.kids.length;
+        connsEl.kids = connsEl.kids.filter((c) => {
+            const fl = child(c, 'foreignKey');
+            return !(fl && fl.text === fkId);
+        });
+        if (connsEl.kids.length !== before) {
+            removed += before - connsEl.kids.length;
+            touch(d);
+        }
+    }
+    touch(t);
+    log.push(`dropped foreign key ${spec.name} on ${childText(t, 'name')}${removed ? ` (${removed} connection figure(s) removed)` : ''}`);
+}
+
 function drawPendingConnections(ctx, log) {
     for (const p of ctx.pending) {
         let diagrams;
@@ -1443,6 +1492,9 @@ function applySpec(ctx, spec, log) {
             for (const c of created) log.push(`created diagram ${c}`);
         }
         placeFigure(ctx, d, t, p, log);
+    }
+    for (const f of spec.dropForeignKeys || []) {
+        dropForeignKeyOp(ctx, f, log);
     }
     for (const f of spec.addForeignKeys || []) {
         const t = tableByName(ctx.schema, f.table);

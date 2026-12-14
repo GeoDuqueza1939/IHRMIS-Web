@@ -1,5 +1,5 @@
 -- Schema generated from .docsanddesign/DB-ERD.mwb
--- by tools/mwb-ddl.mjs on 2026-12-11T02:41:03.504Z
+-- by tools/mwb-ddl.mjs on 2026-12-14T06:03:39.361Z
 -- DO NOT hand-edit: the .mwb model is the source of truth; regenerate.
 
 CREATE DATABASE IF NOT EXISTS `IHRMIS` CHARACTER SET utf8 COLLATE utf8_general_ci;
@@ -861,6 +861,13 @@ CREATE TABLE `ENUM_Res_Doc_Type` (
   PRIMARY KEY (`doc_type`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci COMMENT='0: Not specified, 1: Miscellaneous/Multimedia/Non-Document, 2: Job Application Letter, 3: Personal Data Sheet (CS Form No. 212), 4: Curriculum Vitae, 5: Resume, 6: Bio-Data, 7: Birth Certificate, 8: Baptismal Certificate, 9: Marriage Certificate, 10: Barangay Residence Certificate, 11: Voter''s Certificate, 12: Identification, 13: NBI Clearance, 14: Police Clearance, 15: Barangay Clearance, 16: Certificate of Eligibility (CSC), 17: Report of Rating (CSC), 18: SF10, 19: Transcript of Records, 20: Diploma, 21: Certificate of Completion (graduate/post-graduate units/degrees), 22: Certificate of Authenticity and Veracity (CAV), 23: Certificate of Training, 24: Certificate of Employment, 25: Contract of Service, 26: Service Record, 27: CSC Appointment, 28: Barangay Business Clearance, 29: DTI Registration, 30: Business Permit, 31: Performance Rating, 32: Research, 33: Research Brief, 34: Research Proposal, 35: Project Proposal, 36: Learning Proposal, 37: Accomplishment Report, 38: Certification of Adoption of Project/Innovation, 39: Legal Affidavit, 40: Narrative Report, 41: UN Declaration/Regulations, 42: Republic Act, 43: Executive Order, 44: Presidential Decree, 45: Administrative Order, 46: Memorandum Circular, 47: National Budget Circular, 48: DepEd Order, 49: DepEd Memorandum, 50: Division Memorandum, 51: Office Memorandum, 52: Localized Policy, 53: City/Municipal Ordinance, 54: Barangay Ordinance';
 
+CREATE TABLE `ENUM_Res_History_Action` (
+  `resource_history_action` TINYINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `name` VARCHAR(100) NOT NULL,
+  `description` LONGTEXT NULL,
+  PRIMARY KEY (`resource_history_action`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci;
+
 CREATE TABLE `ENUM_Res_Hosting_Type` (
   `hosting_type` TINYINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `name` VARCHAR(50) NOT NULL,
@@ -920,6 +927,20 @@ CREATE TABLE `ENUM_Step_Increment_Reason` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci COMMENT='0: Length of Service
 1: Meritorious Performance
 2: Special Authority';
+
+CREATE TABLE `ENUM_Storage_Operation_Status` (
+  `status` TINYINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `name` VARCHAR(100) NOT NULL,
+  `description` LONGTEXT NULL,
+  PRIMARY KEY (`status`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci;
+
+CREATE TABLE `ENUM_Storage_Operation_Type` (
+  `operation_type` TINYINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `name` VARCHAR(100) NOT NULL,
+  `description` LONGTEXT NULL,
+  PRIMARY KEY (`operation_type`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci;
 
 CREATE TABLE `ENUM_Teacher_Career_Stage` (
   `career_stage` TINYINT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -2042,16 +2063,16 @@ CREATE TABLE `Document_Request_History` (
   `doc_req_histId` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `doc_requestId` BIGINT UNSIGNED NOT NULL,
   `document_request_action` TINYINT UNSIGNED NOT NULL,
-  `processed_by` VARCHAR(50) NOT NULL,
-  `processed_on` DATETIME NOT NULL,
+  `acted_by` BIGINT UNSIGNED NULL,
+  `acted_on` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `remarks` LONGTEXT NULL,
   PRIMARY KEY (`doc_req_histId`),
   KEY `fk_Document_Request_History_ENUM_Doc_Req_Action1_idx` (`document_request_action`),
   KEY `fk_Document_Request_History_Document_Request1_idx` (`doc_requestId`),
-  KEY `fk_Document_Request_History_Employee1_idx` (`processed_by`),
+  KEY `fk_Document_Request_History_User1_idx` (`acted_by`),
   CONSTRAINT `fk_Document_Request_History_ENUM_Doc_Req_Action1` FOREIGN KEY (`document_request_action`) REFERENCES `ENUM_Doc_Req_Action` (`document_request_action`) ON DELETE RESTRICT ON UPDATE CASCADE,
   CONSTRAINT `fk_Document_Request_History_Document_Request1` FOREIGN KEY (`doc_requestId`) REFERENCES `Document_Request` (`doc_requestId`) ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT `fk_Document_Request_History_Employee1` FOREIGN KEY (`processed_by`) REFERENCES `Employee` (`empno`) ON DELETE RESTRICT ON UPDATE CASCADE
+  CONSTRAINT `fk_Document_Request_History_User1` FOREIGN KEY (`acted_by`) REFERENCES `User` (`userId`) ON DELETE RESTRICT ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci;
 
 CREATE TABLE `HR_Action_Request` (
@@ -2305,15 +2326,25 @@ CREATE TABLE `Resource` (
   `file_formatId` BIGINT UNSIGNED NOT NULL DEFAULT 0,
   `uploaded_by` BIGINT UNSIGNED NULL,
   `uploaded_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT 'optional',
+  `checksum_sha256` CHAR(64) NULL COMMENT 'SHA-256 of stored bytes; integrity/backup verification',
+  `storage_backend` VARCHAR(50) NULL COMMENT 'Storage driver holding the current object: local, smb, sftp, ssh',
+  `deleted_on` DATETIME NULL COMMENT 'Logical deletion; bytes retained until authorized purge',
+  `deleted_by` BIGINT UNSIGNED NULL,
+  `updated_on` DATETIME NULL,
+  `updated_by` BIGINT UNSIGNED NULL,
   PRIMARY KEY (`resourceId`),
   KEY `fk_Resource_ENUM_Res_Doc_Type_idx` (`doc_type`),
   KEY `fk_Resource_ENUM_Res_Hosting_Type_idx` (`hosting_type`),
   KEY `fk_Resource_File_Format_idx` (`file_formatId`),
   KEY `fk_Resource_User1_idx` (`uploaded_by`),
+  KEY `fk_Resource_User2_idx` (`deleted_by`),
+  KEY `fk_Resource_User3_idx` (`updated_by`),
   CONSTRAINT `fk_Resource_ENUM_Res_Doc_Type` FOREIGN KEY (`doc_type`) REFERENCES `ENUM_Res_Doc_Type` (`doc_type`) ON DELETE RESTRICT ON UPDATE CASCADE,
   CONSTRAINT `fk_Resource_ENUM_Res_Hosting_Type` FOREIGN KEY (`hosting_type`) REFERENCES `ENUM_Res_Hosting_Type` (`hosting_type`) ON DELETE RESTRICT ON UPDATE CASCADE,
   CONSTRAINT `fk_Resource_File_Format` FOREIGN KEY (`file_formatId`) REFERENCES `File_Format` (`file_formatId`) ON DELETE RESTRICT ON UPDATE CASCADE,
-  CONSTRAINT `fk_Resource_User1` FOREIGN KEY (`uploaded_by`) REFERENCES `User` (`userId`) ON DELETE RESTRICT ON UPDATE CASCADE
+  CONSTRAINT `fk_Resource_User1` FOREIGN KEY (`uploaded_by`) REFERENCES `User` (`userId`) ON DELETE RESTRICT ON UPDATE CASCADE,
+  CONSTRAINT `fk_Resource_User2` FOREIGN KEY (`deleted_by`) REFERENCES `User` (`userId`) ON DELETE RESTRICT ON UPDATE CASCADE,
+  CONSTRAINT `fk_Resource_User3` FOREIGN KEY (`updated_by`) REFERENCES `User` (`userId`) ON DELETE RESTRICT ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci COMMENT='Stored resources: documents, images, audio, video, web pages. Web-only rows use web_url; file-backed rows use file_path (+ web_url if mirrored). Per-kind nullability is app-enforced.';
 
 CREATE TABLE `Schedule_Request` (
@@ -2950,6 +2981,65 @@ CREATE TABLE `Requested_Document` (
   CONSTRAINT `fk_Requested_Document_Document_Request1` FOREIGN KEY (`doc_requestId`) REFERENCES `Document_Request` (`doc_requestId`) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `fk_Requested_Document_Resource1` FOREIGN KEY (`resourceId`) REFERENCES `Resource` (`resourceId`) ON DELETE RESTRICT ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci;
+
+CREATE TABLE `Resource_History` (
+  `resource_historyId` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `resourceId` BIGINT UNSIGNED NOT NULL,
+  `revision_number` INT UNSIGNED NOT NULL,
+  `content_revision` INT UNSIGNED NOT NULL,
+  `resource_history_action` TINYINT UNSIGNED NOT NULL,
+  `title` VARCHAR(255) NOT NULL,
+  `description` LONGTEXT NULL,
+  `file_path` VARCHAR(1000) NULL,
+  `web_url` VARCHAR(1000) NULL,
+  `file_size` BIGINT UNSIGNED NULL,
+  `checksum_sha256` CHAR(64) NULL,
+  `storage_backend` VARCHAR(50) NULL,
+  `doc_type` TINYINT UNSIGNED NOT NULL,
+  `issuing_authority` VARCHAR(100) NULL,
+  `issuance_code` VARCHAR(100) NULL,
+  `date_issued` DATE NULL,
+  `hosting_type` TINYINT UNSIGNED NOT NULL,
+  `file_formatId` BIGINT UNSIGNED NOT NULL,
+  `fallback_path` VARCHAR(1000) NULL,
+  `fallback_retained_on` DATETIME NULL,
+  `fallback_discarded_on` DATETIME NULL,
+  `changed_by` BIGINT UNSIGNED NULL,
+  `changed_on` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `remarks` LONGTEXT NULL,
+  PRIMARY KEY (`resource_historyId`),
+  KEY `idx_Resource_History_resourceId` (`resourceId`),
+  KEY `fk_Resource_History_Resource1_idx` (`resourceId`),
+  KEY `fk_Resource_History_ENUM_Res_History_Action1_idx` (`resource_history_action`),
+  KEY `fk_Resource_History_User1_idx` (`changed_by`),
+  CONSTRAINT `fk_Resource_History_Resource1` FOREIGN KEY (`resourceId`) REFERENCES `Resource` (`resourceId`) ON DELETE RESTRICT ON UPDATE CASCADE,
+  CONSTRAINT `fk_Resource_History_ENUM_Res_History_Action1` FOREIGN KEY (`resource_history_action`) REFERENCES `ENUM_Res_History_Action` (`resource_history_action`) ON DELETE RESTRICT ON UPDATE CASCADE,
+  CONSTRAINT `fk_Resource_History_User1` FOREIGN KEY (`changed_by`) REFERENCES `User` (`userId`) ON DELETE RESTRICT ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci COMMENT='Immutable metadata snapshots of Resource changes; fallback_* fields are operational storage state maintained by the SESHAT storage worker.';
+
+CREATE TABLE `Resource_Storage_Operation` (
+  `operationId` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `resourceId` BIGINT UNSIGNED NOT NULL,
+  `storage_backend` VARCHAR(50) NULL,
+  `storage_key` VARCHAR(1000) NOT NULL,
+  `operation_type` TINYINT UNSIGNED NOT NULL,
+  `status` TINYINT UNSIGNED NOT NULL,
+  `attempts` SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+  `last_error` VARCHAR(500) NULL,
+  `created_on` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `next_attempt_on` DATETIME NULL,
+  `completed_on` DATETIME NULL,
+  `remarks` LONGTEXT NULL,
+  PRIMARY KEY (`operationId`),
+  KEY `idx_Resource_Storage_Operation_status` (`status`, `next_attempt_on`),
+  KEY `idx_Resource_Storage_Operation_resourceId` (`resourceId`),
+  KEY `fk_Resource_Storage_Operation_Resource1_idx` (`resourceId`),
+  KEY `fk_Resource_Storage_Operation_ENUM_Storage_Operation_Type1_idx` (`operation_type`),
+  KEY `fk_Resource_Storage_Operation_ENUM_Storage_Operation_Status1_idx` (`status`),
+  CONSTRAINT `fk_Resource_Storage_Operation_Resource1` FOREIGN KEY (`resourceId`) REFERENCES `Resource` (`resourceId`) ON DELETE RESTRICT ON UPDATE CASCADE,
+  CONSTRAINT `fk_Resource_Storage_Operation_ENUM_Storage_Operation_Type1` FOREIGN KEY (`operation_type`) REFERENCES `ENUM_Storage_Operation_Type` (`operation_type`) ON DELETE RESTRICT ON UPDATE CASCADE,
+  CONSTRAINT `fk_Resource_Storage_Operation_ENUM_Storage_Operation_Status1` FOREIGN KEY (`status`) REFERENCES `ENUM_Storage_Operation_Status` (`status`) ON DELETE RESTRICT ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci COMMENT='Persistent queue for deferred storage operations (fallback/orphan cleanup, verification, reconciliation) so remote-storage work survives crashes.';
 
 CREATE TABLE `Schedule_Assignment` (
   `assignmentId` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -4474,6 +4564,14 @@ INSERT INTO `ENUM_Res_Doc_Type` (`doc_type`, `name`, `description`) VALUES (51, 
 INSERT INTO `ENUM_Res_Doc_Type` (`doc_type`, `name`, `description`) VALUES (52, 'Localized Policy', 'Localized policy.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
 INSERT INTO `ENUM_Res_Doc_Type` (`doc_type`, `name`, `description`) VALUES (53, 'City/Municipal Ordinance', 'City/municipal ordinance.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
 INSERT INTO `ENUM_Res_Doc_Type` (`doc_type`, `name`, `description`) VALUES (54, 'Barangay Ordinance', 'Barangay ordinance.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
+INSERT INTO `ENUM_Res_History_Action` (`resource_history_action`, `name`, `description`) VALUES (0, 'Not specified', 'Not specified or unknown.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
+INSERT INTO `ENUM_Res_History_Action` (`resource_history_action`, `name`, `description`) VALUES (1, 'Created', 'Resource created.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
+INSERT INTO `ENUM_Res_History_Action` (`resource_history_action`, `name`, `description`) VALUES (2, 'Metadata Updated', 'Resource metadata updated.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
+INSERT INTO `ENUM_Res_History_Action` (`resource_history_action`, `name`, `description`) VALUES (3, 'Content Replaced', 'Stored content replaced; the previous copy is retained as fallback.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
+INSERT INTO `ENUM_Res_History_Action` (`resource_history_action`, `name`, `description`) VALUES (4, 'Archived', 'Resource archived (logically deleted).') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
+INSERT INTO `ENUM_Res_History_Action` (`resource_history_action`, `name`, `description`) VALUES (5, 'Restored', 'Archived resource restored.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
+INSERT INTO `ENUM_Res_History_Action` (`resource_history_action`, `name`, `description`) VALUES (6, 'Purged', 'Resource bytes and metadata permanently removed.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
+INSERT INTO `ENUM_Res_History_Action` (`resource_history_action`, `name`, `description`) VALUES (7, 'Content Reverted', 'Content reverted to the retained fallback copy.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
 INSERT INTO `ENUM_Res_Hosting_Type` (`hosting_type`, `name`, `description`) VALUES (0, 'Local/File Server', 'Uploaded files') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
 INSERT INTO `ENUM_Res_Hosting_Type` (`hosting_type`, `name`, `description`) VALUES (1, 'Generated', 'Files originally auto-generated by the system') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
 INSERT INTO `ENUM_Res_Hosting_Type` (`hosting_type`, `name`, `description`) VALUES (2, 'Web', 'Files/resources hosted in the web') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
@@ -4507,6 +4605,17 @@ INSERT INTO `ENUM_Sex` (`sex`, `name`, `description`) VALUES (2, 'Female', 'Fema
 INSERT INTO `ENUM_Step_Increment_Reason` (`step_increment_reason`, `name`, `description`) VALUES (0, 'Length of Service', 'Step increment due to length of service.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
 INSERT INTO `ENUM_Step_Increment_Reason` (`step_increment_reason`, `name`, `description`) VALUES (1, 'Meritorious Performance', 'Step increment for meritorious performance.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
 INSERT INTO `ENUM_Step_Increment_Reason` (`step_increment_reason`, `name`, `description`) VALUES (2, 'Special Authority', 'Step increment by special authority.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
+INSERT INTO `ENUM_Storage_Operation_Status` (`status`, `name`, `description`) VALUES (0, 'Not specified', 'Not specified or unknown.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
+INSERT INTO `ENUM_Storage_Operation_Status` (`status`, `name`, `description`) VALUES (1, 'Pending', 'Awaiting processing.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
+INSERT INTO `ENUM_Storage_Operation_Status` (`status`, `name`, `description`) VALUES (2, 'In Progress', 'Currently being processed.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
+INSERT INTO `ENUM_Storage_Operation_Status` (`status`, `name`, `description`) VALUES (3, 'Completed', 'Completed successfully.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
+INSERT INTO `ENUM_Storage_Operation_Status` (`status`, `name`, `description`) VALUES (4, 'Failed', 'Failed; may be retried.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
+INSERT INTO `ENUM_Storage_Operation_Status` (`status`, `name`, `description`) VALUES (5, 'Abandoned', 'Abandoned after retries or manual intervention.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
+INSERT INTO `ENUM_Storage_Operation_Type` (`operation_type`, `name`, `description`) VALUES (0, 'Not specified', 'Not specified or unknown.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
+INSERT INTO `ENUM_Storage_Operation_Type` (`operation_type`, `name`, `description`) VALUES (1, 'Delete Fallback', 'Delete a superseded fallback object.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
+INSERT INTO `ENUM_Storage_Operation_Type` (`operation_type`, `name`, `description`) VALUES (2, 'Delete Orphan', 'Delete an unreferenced stored object.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
+INSERT INTO `ENUM_Storage_Operation_Type` (`operation_type`, `name`, `description`) VALUES (3, 'Verify', 'Verify a stored object against its checksum.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
+INSERT INTO `ENUM_Storage_Operation_Type` (`operation_type`, `name`, `description`) VALUES (4, 'Reconcile', 'Reconcile storage contents against database references.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
 INSERT INTO `ENUM_Teacher_Career_Stage` (`career_stage`, `name`, `description`) VALUES (0, 'Not specified', 'Not specified or unknown.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
 INSERT INTO `ENUM_Teacher_Career_Stage` (`career_stage`, `name`, `description`) VALUES (1, 'Beginning', 'Beginning teacher stage.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
 INSERT INTO `ENUM_Teacher_Career_Stage` (`career_stage`, `name`, `description`) VALUES (2, 'Proficient', 'Proficient teacher stage.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);

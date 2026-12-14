@@ -106,6 +106,7 @@ The following list of proposed modules for the IHRMIS is a running list which ma
 * **MIDAS** - Management of Income, Deductions, Allowances, and Compensation Services; Optional payroll management system module; should have a separate UI
 * **ARGUS** - Audit, Recording, and Governance for Usage of the System; logging system; dependency for all modules
 * **NABU** - Networked Archive and Back-end Utility module; database and records management module; dependency for all modules
+* **SESHAT** - Secure Electronic Storage, Handling, and Access Technology; digital resource and file management module; depends on NABU for storing file or resource metadata; dependency for modules that require or use digital resources
 * **IHRMIS_UI** - Main interface for use by the HRMO and other HR level and Management level personnel
 * **AURORA_UI** - Agency Unified Resources, Operations, and Related Applications; Interface for general use
 

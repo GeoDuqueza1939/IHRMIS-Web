@@ -30,6 +30,41 @@
 
 ---
 
+Date/Time: 2026-12-14 02:07 PM
+Developer: Kaori
+ATTN: Geo
+
+**SESHAT model changes applied (267 tables / 457 FKs).** Per the approved
+spec, on the WEBHOST master tree:
+
+- `Resource` gained `checksum_sha256`, `storage_backend`, `deleted_on`,
+  `deleted_by` (FK User), `updated_on`, `updated_by` (FK User).
+- New `Resource_History`: immutable metadata snapshots (revision_number,
+  content_revision, action, full metadata copy, `changed_by`/`changed_on`)
+  plus operational fallback fields (`fallback_path`,
+  `fallback_retained_on`, `fallback_discarded_on`) maintained by the storage
+  worker. Fallback policy: exactly one previous file copy, last-resort undo
+  only, NO retention exceptions (owner decision).
+- New `Resource_Storage_Operation` cleanup queue (+ `ENUM_Storage_
+  Operation_Type` 5 rows, `ENUM_Storage_Operation_Status` 6 rows).
+- New `ENUM_Res_History_Action` (8 rows, incl. Content Reverted; fallback
+  cleanup is logged as a storage operation, not a resource-history action).
+- `Document_Request_History`: `processed_by` -> `acted_by` (BIGINT UNSIGNED
+  NULL, FK User), `processed_on` -> `acted_on` (DEFAULT CURRENT_TIMESTAMP).
+- Storage drivers planned mountless: SMB (smb2 client) -> SFTP -> SCP-over-
+  SSH, credentials via env; mounted shares explicitly rejected so a
+  compromised DBHOST cannot traverse FILEHOST through a root-level mount.
+- `tools/mwb-edit.mjs` gained a `dropForeignKeys` op (needed for the
+  Employee->User actor swap; also drops the backing index and connection
+  figures).
+- `db/migrate-seshat-2026-12-14.sql` generated for the deployed DB and
+  validated on a simulated pre-change database (data-preserving empno->
+  userId mapping for history rows; final 267/457 counts match).
+- Access control for now: SESHAT endpoints and `/res/:id` restricted to
+  SYS_ADMIN and HRMO; application assets remain public static files.
+
+---
+
 Date/Time: 2026-12-11 10:41 AM
 Developer: Kaori
 ATTN: Geo

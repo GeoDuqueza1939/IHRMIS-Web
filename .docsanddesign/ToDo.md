@@ -32,6 +32,10 @@ them afterwards means migrating a live system. Design them now, so that one
 deployment carries the complete schema. The build of each suite is tracked
 under **P0 — Feature suites**.
 
+- [x] **SESHAT** (resources/documents) — `Resource` lifecycle fields,
+      `Resource_History` (metadata snapshots + one-file fallback),
+      `Resource_Storage_Operation` cleanup queue, history/operation ENUMs;
+      access interim: SYS_ADMIN + HRMO only
 - [x] **Time and Attendance** — shifts, schedules, holiday calendar,
       attendance logs/day, leaves + ledger
 - [x] **Workload Management** - workload, workload transactions
@@ -176,7 +180,14 @@ the builds. Implementation specs: `.docsanddesign/Business Rules/`
 (01 Business Rules, 02 Validation Rules, 03 Workflow Rules, 04 State
 Transitions, 05 Permission Matrix, 06 Event Catalog).
 
-- [ ] **Time and Attendance** — module and views
+- [ ] **SESHAT** (priority) — mountless storage drivers (SMB → SFTP →
+      SCP-over-SSH), upload/download/update/delete API, streaming `/res/:id`,
+      cleanup worker over `Resource_Storage_Operation`, temporary test panel
+      on the main view; document-request workflows last
+- [ ] **Employee Records (EmRE)** (priority) — real employee data loader,
+      search page, layouts bound to live DB rows
+- [ ] **Time and Attendance** — module and views (lowered priority
+      2026-12-14: Business Rules specs incomplete for HRM processes)
 - [ ] **Workload Management** — module and views
 - [ ] **Payroll** — module and views (compensation, billing, remittance,
       step increments)
