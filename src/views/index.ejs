@@ -28,5 +28,117 @@
       <p><a class="btn" href="<%= baseDir %>/janus/login">Login</a></p>
     <% } %>
   </main>
+
+  <% if (typeof isSignedIn !== 'undefined' && isSignedIn) { %>
+  <section id="seshat-panel" class="auth-status" style="text-align:left">
+    <h2>SESHAT test panel (temporary)</h2>
+    <p>Upload, download, replace, and logically delete resources via the real SESHAT API. Access is limited to SYS_ADMIN/HRMO accounts.</p>
+    <form id="seshat-upload" enctype="multipart/form-data">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+      <div><label>Title <input type="text" id="st-title" name="title" required style="width:100%" /></label></div>
+      <div>
+        <label>Document type <select id="st-doc-type" name="doc_type"></select></label>
+        <label>Hosting
+          <select id="st-hosting" name="hosting_type">
+            <option value="0">Local/File Server</option>
+            <option value="1">Generated</option>
+            <option value="2">Web</option>
+          </select>
+        </label>
+      </div>
+      <div><label>Web URL (Web hosting only) <input type="url" id="st-weburl" name="web_url" placeholder="https://example.com/doc.pdf" style="width:100%" /></label></div>
+      <div><input type="file" id="st-file" name="file" /></div>
+      <button class="btn" type="submit" style="border:0;cursor:pointer">Upload</button>
+    </form>
+    <p id="seshat-status" role="status"></p>
+    <h3>Recent resources</h3>
+    <ul id="seshat-list"></ul>
+  </section>
+
+  <script>
+  (function () {
+    var base = '<%= baseDir %>';
+    var csrf = '<%= csrfToken %>';
+    var status = document.getElementById('seshat-status');
+    function say(msg) { status.textContent = msg; }
+    function reqOpts(method, body, extraHeaders) {
+      var opts = { method: method, credentials: 'same-origin', headers: Object.assign({ 'x-csrf-token': csrf }, extraHeaders || {}) };
+      if (body !== undefined) opts.body = body;
+      return opts;
+    }
+    function renderList(resources) {
+      var ul = document.getElementById('seshat-list');
+      ul.innerHTML = '';
+      (resources || []).forEach(function (r) {
+        var li = document.createElement('li');
+        var a = document.createElement('a');
+        a.href = base + '/res/' + r.resourceId;
+        a.textContent = r.title;
+        li.appendChild(a);
+        li.appendChild(document.createTextNode(' (' + r.doc_type_name + ', ' + r.hosting_type_name + ') '));
+        var del = document.createElement('button');
+        del.type = 'button';
+        del.textContent = 'Delete';
+        del.addEventListener('click', function () {
+          fetch(base + '/api/v1/seshat/resources/' + r.resourceId, reqOpts('DELETE'))
+            .then(function (resp) { say(resp.ok ? 'Deleted (logical).' : 'Delete failed: HTTP ' + resp.status); loadList(); });
+        });
+        li.appendChild(del);
+        var file = document.createElement('input');
+        file.type = 'file';
+        file.style.marginLeft = '.5rem';
+        var rep = document.createElement('button');
+        rep.type = 'button';
+        rep.textContent = 'Replace';
+        rep.addEventListener('click', function () {
+          if (!file.files.length) { say('Choose a replacement file first.'); return; }
+          var fd = new FormData();
+          fd.append('_csrf', csrf);
+          fd.append('file', file.files[0]);
+          fetch(base + '/api/v1/seshat/resources/' + r.resourceId + '/content', reqOpts('PUT', fd))
+            .then(function (resp) { say(resp.ok ? 'Replacement stored as new content revision.' : 'Replace failed: HTTP ' + resp.status); loadList(); });
+        });
+        li.appendChild(file);
+        li.appendChild(rep);
+        ul.appendChild(li);
+      });
+    }
+    function loadList() {
+      return fetch(base + '/api/v1/seshat/resources?limit=20', { credentials: 'same-origin' })
+        .then(function (resp) { return resp.json(); })
+        .then(function (data) { renderList(data.resources || []); })
+        .catch(function () { say('Could not load resources.'); });
+    }
+    function loadMeta() {
+      return fetch(base + '/api/v1/seshat/meta', { credentials: 'same-origin' })
+        .then(function (resp) { return resp.json(); })
+        .then(function (data) {
+          var sel = document.getElementById('st-doc-type');
+          (data.docTypes || []).forEach(function (d) {
+            var o = document.createElement('option');
+            o.value = d.doc_type;
+            o.textContent = d.name;
+            sel.appendChild(o);
+          });
+        })
+        .catch(function () { /* options stay empty; upload will surface the API error */ });
+    }
+    document.getElementById('seshat-upload').addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var fd = new FormData(ev.target);
+      fetch(base + '/api/v1/seshat/resources', reqOpts('POST', fd))
+        .then(function (resp) {
+          return resp.json().catch(function () { return {}; }).then(function (data) {
+            say(resp.ok ? 'Uploaded #' + data.resource.resourceId + ': ' + data.resource.title : 'Upload failed: HTTP ' + resp.status + ' ' + (data.error || ''));
+            if (resp.ok) loadList();
+          });
+        })
+        .catch(function () { say('Upload failed (network).'); });
+    });
+    loadMeta();
+    loadList();
+  })();
+  </script>
+  <% } %>
 </body>
 </html>

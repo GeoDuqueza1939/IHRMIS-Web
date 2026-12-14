@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import express from 'express';
 import config from './config.mjs';
 
@@ -22,10 +23,14 @@ export default class controller {
         // define routes
         this.#router.get(config.baseDir, (req, res) => {
             this.#logger.info(`${req.method} ${req.url}`);
+            if (req.session && !req.session.csrfToken) {
+                req.session.csrfToken = crypto.randomBytes(32).toString('hex');
+            }
             res.render('index', {
                 baseDir: config.baseDir, name: '',
                 isSignedIn: !!req.session?.userId,
                 email: req.session?.email || '',
+                csrfToken: req.session?.csrfToken || '',
             });
         });
 

@@ -30,6 +30,36 @@
 
 ---
 
+Date/Time: 2026-12-14 03:17 PM
+Developer: Kaori
+ATTN: Geo
+
+**SESHAT-A implemented (storage drivers + API + test panel).** New
+`seshat.mjs` module and `seshat-storage.mjs` driver layer implement the
+approved design: mountless drivers (local now; SMB via `@marsaud/smb2`,
+SFTP via `ssh2-sftp-client`, SCP-style SSH via `ssh2`), inspection-validated
+uploads (`multer` disk staging → extension/client-MIME/magic-byte checks →
+`File_Format` allowlist, UNKNOWN format rejected), SHA-256 checksums,
+versioned replacement with exactly one retained fallback (metadata-only
+for Web hosting), logical deletion, protected streaming at
+`/ihrmis/res/:id` (attachment disposition, range on capable drivers),
+and the persistent `Resource_Storage_Operation` cleanup worker
+(backend from each operation row; fallback-discard updates the history
+row's operational fields only). History snapshots are post-change
+(Resource_History with revision/content-revision tracking). Interim
+access: SYS_ADMIN/HRMO role check on every route; application assets
+stay public via `express.static`. Temporary test panel added to the
+signed-in root view. Verified: storage unit tests 5/5, boot smoke
+(401 JSON unauthenticated, `/res` redirect to login, panel hidden when
+signed out). Live test pending `npm install` of the new deps on WEBHOST
+(multer, file-type, ssh2, ssh2-sftp-client, @marsaud/smb2) and a
+SYS_ADMIN/HRMO sign-in. Note: the fstab sshfs mount carries `noexec`,
+which breaks native modules (argon2 dlopen) when running through the
+mount — use a plain manual sshfs mount without `noexec` for dev runs,
+or add `exec` to the fstab options.
+
+---
+
 Date/Time: 2026-12-14 02:07 PM
 Developer: Kaori
 ATTN: Geo

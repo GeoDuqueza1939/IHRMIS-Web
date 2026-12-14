@@ -13,6 +13,7 @@ import controller from './controller.mjs';
 import nabu from './nabu.mjs';
 import janus from './janus.mjs';
 import emre from './emre.mjs';
+import seshat from './seshat.mjs';
 
 const __dirname = config.rootDir;
 
@@ -30,6 +31,7 @@ export default class ihrmis_app {
     #nabu = null;
     #janus = null;
     #emre = null;
+    #seshat = null;
     #ready = false;
 
     // Constructor
@@ -117,6 +119,9 @@ export default class ihrmis_app {
         // EmRE owns /emre/* employee record routes (emre1.ejs is the default
         // view; emre2.ejs is the dossier layout and emre3.ejs the card deck).
         this.#emre = new emre(this);
+
+        // SESHAT (API-first) owns /api/v1/seshat/* and /res/:resourceId.
+        this.#seshat = new seshat(this);
 
         this.#ready = true;
 

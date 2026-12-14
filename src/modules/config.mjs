@@ -56,6 +56,36 @@ const config = {
         lockoutMinutes: Number(process.env.IHRMIS_LOCKOUT_MINUTES) || 15,
     },
 
+    storage: {
+        driver: process.env.IHRMIS_STORAGE_DRIVER || 'local', // local|smb|sftp|ssh (new uploads)
+        resourceDir: process.env.IHRMIS_RESOURCE_DIR || path.join(path.dirname(import.meta.dirname), 'storage', 'resources'),
+        maxUploadBytes: Number(process.env.IHRMIS_MAX_UPLOAD_BYTES) || (25 * 1024 * 1024),
+        webAllowedHosts: String(process.env.IHRMIS_WEB_RESOURCE_ALLOWED_HOSTS || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean),
+        smb: {
+            host: process.env.IHRMIS_SMB_HOST || '',
+            share: process.env.IHRMIS_SMB_SHARE || '',
+            username: process.env.IHRMIS_SMB_USERNAME || '',
+            password: process.env.IHRMIS_SMB_PASSWORD || '',
+            domain: process.env.IHRMIS_SMB_DOMAIN || '',
+        },
+        sftp: {
+            host: process.env.IHRMIS_SFTP_HOST || '',
+            port: Number(process.env.IHRMIS_SFTP_PORT) || 22,
+            username: process.env.IHRMIS_SFTP_USERNAME || '',
+            password: process.env.IHRMIS_SFTP_PASSWORD || '',
+            keyPath: process.env.IHRMIS_SFTP_KEY_PATH || '',
+            root: process.env.IHRMIS_SFTP_ROOT || '/srv/ihrmis-resources',
+        },
+        ssh: {
+            host: process.env.IHRMIS_SSH_HOST || '',
+            port: Number(process.env.IHRMIS_SSH_PORT) || 22,
+            username: process.env.IHRMIS_SSH_USERNAME || '',
+            password: process.env.IHRMIS_SSH_PASSWORD || '',
+            keyPath: process.env.IHRMIS_SSH_KEY_PATH || '',
+            root: process.env.IHRMIS_SSH_ROOT || '/srv/ihrmis-resources',
+        },
+    },
+
     oidc: {
         google: {
             clientId: process.env.IHRMIS_GOOGLE_CLIENT_ID || '',
