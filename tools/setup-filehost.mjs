@@ -8,8 +8,9 @@
  * (Windows):   sudo node setup-filehost.mjs        (Linux)
  *               node setup-filehost.mjs             (Windows, elevated)
  *
- * It prompts for hostname, username, password, parent directory and share
- * name; opens SSH/SFTP (TCP 22) and SMB (TCP 445) firewall ports; creates
+ * It prompts for username, password, parent directory and share name, plus
+ * an optional reachable hostname (default: this machine's hostname); opens
+ * SSH/SFTP (TCP 22) and SMB (TCP 445) firewall ports; creates
  * the service user and share directory; creates an SMB share (Windows) and
  * prints the smb.conf block to add (Linux); generates an Ed25519 key pair
  * in the current directory and installs only the public key for the new
@@ -317,10 +318,12 @@ function trimTrailingSeparators(value) {
     return result;
 }
 
-/** Asks a validated question, retrying up to 5 times. */
-async function askValidated(prompter, label, validator) {
+/** Asks a validated question, retrying up to 5 times (Enter accepts defaultValue when given). */
+async function askValidated(prompter, label, validator, { defaultValue = null } = {}) {
+    const suffix = defaultValue ? ` [${defaultValue}]` : '';
     for (let attempt = 0; attempt < 5; attempt += 1) {
-        const answer = await prompter.ask(`${label}: `);
+        const answer = await prompter.ask(`${label}${suffix}: `);
+        if (!answer && defaultValue != null) return defaultValue;
         const verdict = validator(answer);
         if (verdict === true) return answer;
         warn(verdict);
@@ -364,8 +367,9 @@ function printUsage() {
         'Usage: node setup-filehost.mjs [--dry-run]',
         '',
         'Run ON the FILEHOST as root (Linux) or elevated Administrator (Windows).',
-        'Prompts for hostname, username, password, parent directory and share name,',
-        'then sets up the THOTH FILEHOST user, folders, firewall ports and SSH key.',
+        'Prompts for username, password, parent directory and share name, plus an optional',
+        'hostname (defaults to the local hostname), then sets up the THOTH FILEHOST user,',
+        'folders, firewall ports and SSH key.',
         'The SSH key pair is generated in the current directory (id_thoth / id_thoth.pub).',
         'smb.conf and sshd_config are NOT edited; required settings are printed at the end.',
         '--dry-run  Print the planned actions without changing the system (password not asked).',
@@ -374,7 +378,8 @@ function printUsage() {
 
 /** Collects the five setup inputs from the admin. */
 async function collectInputs(prompter) {
-    const hostname = await askValidated(prompter, 'FILEHOST hostname (as WEBHOST will reach it)', validateHostname);
+    const defaultHostname = os.hostname() || null;
+    const hostname = await askValidated(prompter, 'FILEHOST hostname (as WEBHOST will reach it; Enter accepts the local hostname)', validateHostname, { defaultValue: defaultHostname });
     const username = await askValidated(prompter, 'Service username to create', validateUsername);
     const parentRaw = await askValidated(prompter, 'Parent directory of the shared directory', validateParentDirectory);
     const shareName = await askValidated(prompter, 'Shared directory name (also the SMB share name)', validateShareName);
