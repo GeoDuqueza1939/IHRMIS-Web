@@ -30,6 +30,55 @@
 
 ---
 
+Date/Time: 2026-12-15 11:22 AM
+Developer: Kaori
+ATTN: Geo
+
+**THOTH revision implemented (storage layer refactor).** Following
+Phyllis's design review and Geo's decisions:
+
+- `seshat-storage.mjs` renamed to `thoth.mjs`; drivers are
+  `Thoth_LocalDriver`, `Thoth_SmbDriver`, `Thoth_SftpDriver`,
+  `Thoth_SshDriver`. Short doc comments now precede every
+  method/function in both `thoth.mjs` and `seshat.mjs` (audit-verified).
+- Unified storage config (replaces per-driver env blocks):
+  `IHRMIS_STORAGE_MODE` (`local|remote`, mutually exclusive — local is
+  never an automatic production fallback), `..._DRIVER_ORDER`,
+  shared `HOST/USERNAME/PASSWORD/KEY_PATH`, `PARENT/SHARE` layout,
+  per-protocol ports, SMB domain, repository id, SSH host fingerprint.
+- `storage_backend` renamed to **`transport_used`** (TINYINT UNSIGNED)
+  on Resource/Resource_History/Resource_Storage_Operation, backed by
+  new `ENUM_File_Transport_Type` (Local/SMB-CIFS/SFTP/SSH-SCP;
+  NULL = Web/unknown) — model now **268 tables / 460 FKs**;
+  `db/migrate-thoth-transport-2026-12-15.sql` is data-preserving
+  (legacy names map to ids, unknown values to NULL) and validated on a
+  simulated pre-change database. `Resource_Storage_Operation.resourceId`
+  is nullable for orphan/staging cleanup.
+- Drivers gained `probe()` (port, separate key/password auth attempts
+  for SFTP/SSH, root/marker checks, optional full exercise),
+  predetermined staging/final keys, `renameKey`, and SMB parent-dir
+  creation. Failure classification (`safe`/`uncertain`/`fatal` by phase)
+  drives fallback: pre-commit transport failures fall through,
+  uncertain writes reconcile by key+checksum through remaining
+  transports, host-key/checksum/disk failures never fall through blindly.
+- SESHAT startup runs lightweight THOTH checks (no writes) and logs
+  `[THOTH] <driver>: READY|DEGRADED|UNAVAILABLE|MISCONFIGURED` lines;
+  repository marker `.thoth/repository.json` + cross-transport identity
+  and mode-mismatch detection (existing resources under the other mode
+  latch writes off with a migration warning). REPL gained
+  `filehost-check` (light) and `filehost-check-full` (isolated
+  `.thoth/health/<instance>/<run-id>/` write/read/copy/edit/rename/
+  delete cycle, safe cleanup).
+- Verified: 17/17 unit tests pass; boot smoke in local mode shows
+  `[THOTH] LOCAL: READY` at startup, `filehost-check` OK, and
+  `filehost-check-full` completes all operations and initializes the
+  repository marker. Live SMB/SFTP/SSH tests pending FILEHOST account/
+  share setup (`ihrmis-filehost` service user). Dev note: running the
+  server *through* the fstab sshfs mount fails on argon2 dlopen
+  (`noexec`); use the manual mount (no `noexec`) for dev runs.
+
+---
+
 Date/Time: 2026-12-14 03:17 PM
 Developer: Kaori
 ATTN: Geo

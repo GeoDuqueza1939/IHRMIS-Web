@@ -57,33 +57,29 @@ const config = {
     },
 
     storage: {
-        driver: process.env.IHRMIS_STORAGE_DRIVER || 'local', // local|smb|sftp|ssh (new uploads)
-        resourceDir: process.env.IHRMIS_RESOURCE_DIR || path.join(path.dirname(import.meta.dirname), 'storage', 'resources'),
+        // Unified THOTH configuration. Local and remote storage are mutually
+        // exclusive deployment modes; remote drivers share one FILEHOST
+        // identity (host/user/password/key) and one parent/share layout.
+        mode: process.env.IHRMIS_STORAGE_MODE || 'local', // local|remote (explicit; local is the dev default)
+        driverOrder: String(process.env.IHRMIS_STORAGE_DRIVER_ORDER || 'smb,sftp,ssh')
+            .split(',').map((s) => s.trim().toLowerCase()).filter(Boolean),
+        repositoryId: process.env.IHRMIS_STORAGE_REPOSITORY_ID || 'FILEHOST_PRIMARY',
+        host: process.env.IHRMIS_STORAGE_HOST || '',
+        username: process.env.IHRMIS_STORAGE_USERNAME || 'ihrmis-filehost',
+        password: process.env.IHRMIS_STORAGE_PASSWORD || '',
+        keyPath: process.env.IHRMIS_STORAGE_KEY_PATH || '',
+        sshHostFingerprint: process.env.IHRMIS_STORAGE_SSH_HOST_FINGERPRINT || '',
+        parent: process.env.IHRMIS_STORAGE_PARENT || path.join(path.dirname(import.meta.dirname), 'storage'),
+        share: process.env.IHRMIS_STORAGE_SHARE || 'resources',
+        localRoot: process.env.IHRMIS_STORAGE_LOCAL_ROOT || '', // explicit local override; empty => parent/share
+        smbPort: Number(process.env.IHRMIS_STORAGE_SMB_PORT) || 445,
+        sftpPort: Number(process.env.IHRMIS_STORAGE_SFTP_PORT) || 22,
+        sshPort: Number(process.env.IHRMIS_STORAGE_SSH_PORT) || 22,
+        domain: process.env.IHRMIS_STORAGE_DOMAIN || '',
+        sftpRoot: process.env.IHRMIS_STORAGE_SFTP_ROOT || '', // optional per-driver override
+        sshRoot: process.env.IHRMIS_STORAGE_SSH_ROOT || '',
         maxUploadBytes: Number(process.env.IHRMIS_MAX_UPLOAD_BYTES) || (25 * 1024 * 1024),
         webAllowedHosts: String(process.env.IHRMIS_WEB_RESOURCE_ALLOWED_HOSTS || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean),
-        smb: {
-            host: process.env.IHRMIS_SMB_HOST || '',
-            share: process.env.IHRMIS_SMB_SHARE || '',
-            username: process.env.IHRMIS_SMB_USERNAME || '',
-            password: process.env.IHRMIS_SMB_PASSWORD || '',
-            domain: process.env.IHRMIS_SMB_DOMAIN || '',
-        },
-        sftp: {
-            host: process.env.IHRMIS_SFTP_HOST || '',
-            port: Number(process.env.IHRMIS_SFTP_PORT) || 22,
-            username: process.env.IHRMIS_SFTP_USERNAME || '',
-            password: process.env.IHRMIS_SFTP_PASSWORD || '',
-            keyPath: process.env.IHRMIS_SFTP_KEY_PATH || '',
-            root: process.env.IHRMIS_SFTP_ROOT || '/srv/ihrmis-resources',
-        },
-        ssh: {
-            host: process.env.IHRMIS_SSH_HOST || '',
-            port: Number(process.env.IHRMIS_SSH_PORT) || 22,
-            username: process.env.IHRMIS_SSH_USERNAME || '',
-            password: process.env.IHRMIS_SSH_PASSWORD || '',
-            keyPath: process.env.IHRMIS_SSH_KEY_PATH || '',
-            root: process.env.IHRMIS_SSH_ROOT || '/srv/ihrmis-resources',
-        },
     },
 
     oidc: {

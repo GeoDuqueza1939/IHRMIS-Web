@@ -5,14 +5,16 @@ export default class lifecycle {
     #logger = null;
     #closeAll = null;
     #dbCheck = null;
+    #filehostCheck = null;
     #consoleInterface = null;
     #isShuttingDown = false;
 
     // Constructor
-    constructor({ logger, closeAll, dbCheck = null }) {
+    constructor({ logger, closeAll, dbCheck = null, filehostCheck = null }) {
         this.#logger = logger;
         this.#closeAll = closeAll;
         this.#dbCheck = dbCheck;
+        this.#filehostCheck = filehostCheck;
         this.#registerShutdownHandlers();
     }
 
@@ -36,11 +38,31 @@ export default class lifecycle {
                     this.#logger.info("Showing help...");
 
                     console.log('\nAvailable commands:\n'
-                        + '  status  - Show the latest server status.\n'
-                        + '  dbcheck - Ping DBHOST and show its health status.\n'
-                        + '  help    - Show this help message.\n'
-                        + '  exit    - Exit the application.\n');
+                        + '  status            - Show the latest server status.\n'
+                        + '  dbcheck           - Ping DBHOST and show its health status.\n'
+                        + '  filehost-check    - Lightweight THOTH/FILEHOST storage check (no writes).\n'
+                        + '  filehost-check-full - Full THOTH diagnostic (isolated write/read/copy/edit/rename/delete tests).\n'
+                        + '  help              - Show this help message.\n'
+                        + '  exit              - Exit the application.\n');
                     break;
+                case 'filehost-check':
+                case 'filehost-check-full': {
+                    if (this.#isShuttingDown) {
+                        console.log('\n[THOTH] skipped — server is shutting down\n');
+                        break;
+                    }
+                    const full = input.trim().toLowerCase() === 'filehost-check-full';
+                    void (async () => {
+                        try {
+                            const lines = await this.#filehostCheck?.(full);
+                            for (const line of lines || []) console.log(line);
+                            if (!lines?.length) console.log('\n[THOTH] no storage check configured\n');
+                        } catch (err) {
+                            console.log(`\n[THOTH] check failed: ${err.message}\n`);
+                        }
+                    })();
+                    break;
+                }
                 case 'dbcheck': {
                     if (this.#isShuttingDown) {
                         console.log('\n[DBHOST] skipped — server is shutting down\n');

@@ -1,5 +1,5 @@
 -- Schema generated from .docsanddesign/DB-ERD.mwb
--- by tools/mwb-ddl.mjs on 2026-12-14T06:03:39.361Z
+-- by tools/mwb-ddl.mjs on 2026-12-15T03:02:56.417Z
 -- DO NOT hand-edit: the .mwb model is the source of truth; regenerate.
 
 CREATE DATABASE IF NOT EXISTS `IHRMIS` CHARACTER SET utf8 COLLATE utf8_general_ci;
@@ -351,6 +351,13 @@ CREATE TABLE `ENUM_Engagement_Term` (
 5: Government Internship Program (GIP)
 6: College Internship/On-the-Job Training (OJT)
 7: Workplace/Industry Immersion (SHS)';
+
+CREATE TABLE `ENUM_File_Transport_Type` (
+  `file_transport_type` TINYINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `name` VARCHAR(100) NOT NULL,
+  `description` LONGTEXT NULL,
+  PRIMARY KEY (`file_transport_type`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci;
 
 CREATE TABLE `ENUM_Fund_Source` (
   `position_classification` TINYINT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -2327,7 +2334,7 @@ CREATE TABLE `Resource` (
   `uploaded_by` BIGINT UNSIGNED NULL,
   `uploaded_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT 'optional',
   `checksum_sha256` CHAR(64) NULL COMMENT 'SHA-256 of stored bytes; integrity/backup verification',
-  `storage_backend` VARCHAR(50) NULL COMMENT 'Storage driver holding the current object: local, smb, sftp, ssh',
+  `transport_used` TINYINT UNSIGNED NULL COMMENT 'Transport of the most recent successful content write/promotion; NULL for Web-hosted resources',
   `deleted_on` DATETIME NULL COMMENT 'Logical deletion; bytes retained until authorized purge',
   `deleted_by` BIGINT UNSIGNED NULL,
   `updated_on` DATETIME NULL,
@@ -2339,12 +2346,14 @@ CREATE TABLE `Resource` (
   KEY `fk_Resource_User1_idx` (`uploaded_by`),
   KEY `fk_Resource_User2_idx` (`deleted_by`),
   KEY `fk_Resource_User3_idx` (`updated_by`),
+  KEY `fk_Resource_ENUM_File_Transport_Type1_idx` (`transport_used`),
   CONSTRAINT `fk_Resource_ENUM_Res_Doc_Type` FOREIGN KEY (`doc_type`) REFERENCES `ENUM_Res_Doc_Type` (`doc_type`) ON DELETE RESTRICT ON UPDATE CASCADE,
   CONSTRAINT `fk_Resource_ENUM_Res_Hosting_Type` FOREIGN KEY (`hosting_type`) REFERENCES `ENUM_Res_Hosting_Type` (`hosting_type`) ON DELETE RESTRICT ON UPDATE CASCADE,
   CONSTRAINT `fk_Resource_File_Format` FOREIGN KEY (`file_formatId`) REFERENCES `File_Format` (`file_formatId`) ON DELETE RESTRICT ON UPDATE CASCADE,
   CONSTRAINT `fk_Resource_User1` FOREIGN KEY (`uploaded_by`) REFERENCES `User` (`userId`) ON DELETE RESTRICT ON UPDATE CASCADE,
   CONSTRAINT `fk_Resource_User2` FOREIGN KEY (`deleted_by`) REFERENCES `User` (`userId`) ON DELETE RESTRICT ON UPDATE CASCADE,
-  CONSTRAINT `fk_Resource_User3` FOREIGN KEY (`updated_by`) REFERENCES `User` (`userId`) ON DELETE RESTRICT ON UPDATE CASCADE
+  CONSTRAINT `fk_Resource_User3` FOREIGN KEY (`updated_by`) REFERENCES `User` (`userId`) ON DELETE RESTRICT ON UPDATE CASCADE,
+  CONSTRAINT `fk_Resource_ENUM_File_Transport_Type1` FOREIGN KEY (`transport_used`) REFERENCES `ENUM_File_Transport_Type` (`file_transport_type`) ON DELETE RESTRICT ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci COMMENT='Stored resources: documents, images, audio, video, web pages. Web-only rows use web_url; file-backed rows use file_path (+ web_url if mirrored). Per-kind nullability is app-enforced.';
 
 CREATE TABLE `Schedule_Request` (
@@ -2994,7 +3003,7 @@ CREATE TABLE `Resource_History` (
   `web_url` VARCHAR(1000) NULL,
   `file_size` BIGINT UNSIGNED NULL,
   `checksum_sha256` CHAR(64) NULL,
-  `storage_backend` VARCHAR(50) NULL,
+  `transport_used` TINYINT UNSIGNED NULL COMMENT 'Transport associated with this recorded revision',
   `doc_type` TINYINT UNSIGNED NOT NULL,
   `issuing_authority` VARCHAR(100) NULL,
   `issuance_code` VARCHAR(100) NULL,
@@ -3012,15 +3021,17 @@ CREATE TABLE `Resource_History` (
   KEY `fk_Resource_History_Resource1_idx` (`resourceId`),
   KEY `fk_Resource_History_ENUM_Res_History_Action1_idx` (`resource_history_action`),
   KEY `fk_Resource_History_User1_idx` (`changed_by`),
+  KEY `fk_Resource_History_ENUM_File_Transport_Type1_idx` (`transport_used`),
   CONSTRAINT `fk_Resource_History_Resource1` FOREIGN KEY (`resourceId`) REFERENCES `Resource` (`resourceId`) ON DELETE RESTRICT ON UPDATE CASCADE,
   CONSTRAINT `fk_Resource_History_ENUM_Res_History_Action1` FOREIGN KEY (`resource_history_action`) REFERENCES `ENUM_Res_History_Action` (`resource_history_action`) ON DELETE RESTRICT ON UPDATE CASCADE,
-  CONSTRAINT `fk_Resource_History_User1` FOREIGN KEY (`changed_by`) REFERENCES `User` (`userId`) ON DELETE RESTRICT ON UPDATE CASCADE
+  CONSTRAINT `fk_Resource_History_User1` FOREIGN KEY (`changed_by`) REFERENCES `User` (`userId`) ON DELETE RESTRICT ON UPDATE CASCADE,
+  CONSTRAINT `fk_Resource_History_ENUM_File_Transport_Type1` FOREIGN KEY (`transport_used`) REFERENCES `ENUM_File_Transport_Type` (`file_transport_type`) ON DELETE RESTRICT ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci COMMENT='Immutable metadata snapshots of Resource changes; fallback_* fields are operational storage state maintained by the SESHAT storage worker.';
 
 CREATE TABLE `Resource_Storage_Operation` (
   `operationId` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  `resourceId` BIGINT UNSIGNED NOT NULL,
-  `storage_backend` VARCHAR(50) NULL,
+  `resourceId` BIGINT UNSIGNED NULL,
+  `transport_used` TINYINT UNSIGNED NULL COMMENT 'Transport actually used for this operation',
   `storage_key` VARCHAR(1000) NOT NULL,
   `operation_type` TINYINT UNSIGNED NOT NULL,
   `status` TINYINT UNSIGNED NOT NULL,
@@ -3036,9 +3047,11 @@ CREATE TABLE `Resource_Storage_Operation` (
   KEY `fk_Resource_Storage_Operation_Resource1_idx` (`resourceId`),
   KEY `fk_Resource_Storage_Operation_ENUM_Storage_Operation_Type1_idx` (`operation_type`),
   KEY `fk_Resource_Storage_Operation_ENUM_Storage_Operation_Status1_idx` (`status`),
+  KEY `fk_Resource_Storage_Operation_ENUM_File_Transport_Type1_idx` (`transport_used`),
   CONSTRAINT `fk_Resource_Storage_Operation_Resource1` FOREIGN KEY (`resourceId`) REFERENCES `Resource` (`resourceId`) ON DELETE RESTRICT ON UPDATE CASCADE,
   CONSTRAINT `fk_Resource_Storage_Operation_ENUM_Storage_Operation_Type1` FOREIGN KEY (`operation_type`) REFERENCES `ENUM_Storage_Operation_Type` (`operation_type`) ON DELETE RESTRICT ON UPDATE CASCADE,
-  CONSTRAINT `fk_Resource_Storage_Operation_ENUM_Storage_Operation_Status1` FOREIGN KEY (`status`) REFERENCES `ENUM_Storage_Operation_Status` (`status`) ON DELETE RESTRICT ON UPDATE CASCADE
+  CONSTRAINT `fk_Resource_Storage_Operation_ENUM_Storage_Operation_Status1` FOREIGN KEY (`status`) REFERENCES `ENUM_Storage_Operation_Status` (`status`) ON DELETE RESTRICT ON UPDATE CASCADE,
+  CONSTRAINT `fk_Resource_Storage_Operation_ENUM_File_Transport_Type1` FOREIGN KEY (`transport_used`) REFERENCES `ENUM_File_Transport_Type` (`file_transport_type`) ON DELETE RESTRICT ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci COMMENT='Persistent queue for deferred storage operations (fallback/orphan cleanup, verification, reconciliation) so remote-storage work survives crashes.';
 
 CREATE TABLE `Schedule_Assignment` (
@@ -4235,6 +4248,11 @@ INSERT INTO `ENUM_Engagement_Term` (`engagement_term`, `name`, `description`) VA
 INSERT INTO `ENUM_Engagement_Term` (`engagement_term`, `name`, `description`) VALUES (5, 'Government Internship Program (GIP)', 'Government internship program engagement.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
 INSERT INTO `ENUM_Engagement_Term` (`engagement_term`, `name`, `description`) VALUES (6, 'College Internship/On-the-Job Training (OJT)', 'College internship/OJT engagement.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
 INSERT INTO `ENUM_Engagement_Term` (`engagement_term`, `name`, `description`) VALUES (7, 'Workplace/Industry Immersion (SHS)', 'SHS workplace immersion engagement.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
+INSERT INTO `ENUM_File_Transport_Type` (`file_transport_type`, `name`, `description`) VALUES (0, 'Not specified', 'Transport unknown, not applicable, or unavailable in migrated records.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
+INSERT INTO `ENUM_File_Transport_Type` (`file_transport_type`, `name`, `description`) VALUES (1, 'Local', 'Direct filesystem access on the application host.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
+INSERT INTO `ENUM_File_Transport_Type` (`file_transport_type`, `name`, `description`) VALUES (2, 'SMB/CIFS', 'Transfer through an SMB network file-sharing connection.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
+INSERT INTO `ENUM_File_Transport_Type` (`file_transport_type`, `name`, `description`) VALUES (3, 'SFTP', 'Transfer through the SSH File Transfer Protocol.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
+INSERT INTO `ENUM_File_Transport_Type` (`file_transport_type`, `name`, `description`) VALUES (4, 'SSH/SCP', 'Transfer through the approved SSH-based file-handling mechanism.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
 INSERT INTO `ENUM_Fund_Source` (`position_classification`, `name`, `description`) VALUES (0, 'None', 'No fund source.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
 INSERT INTO `ENUM_Fund_Source` (`position_classification`, `name`, `description`) VALUES (1, 'MOOE', 'MOOE-funded.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
 INSERT INTO `ENUM_Fund_Source` (`position_classification`, `name`, `description`) VALUES (2, 'Sub-ARO', 'Sub-ARO-funded.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);

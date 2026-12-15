@@ -3,7 +3,7 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import { describe, it, before, after } from 'node:test';
-import { createStorageDriver, generateStorageKey, sanitizeDownloadFilename } from '../modules/seshat-storage.mjs';
+import { createThothDriver, generateStorageKey, sanitizeDownloadFilename } from '../modules/thoth.mjs';
 
 describe('storage key helpers', () => {
     it('generates sharded random keys', () => {
@@ -29,7 +29,7 @@ describe('local storage driver', () => {
 
     before(async () => {
         root = fs.mkdtempSync(path.join(os.tmpdir(), 'seshat-test-'));
-        driver = await createStorageDriver('local', { resourceDir: root });
+        driver = await createThothDriver('local', { rootDir: root });
         localFile = path.join(root, 'source.txt');
         fs.writeFileSync(localFile, 'hello seshat\n');
     });
