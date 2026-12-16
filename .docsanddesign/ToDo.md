@@ -236,6 +236,7 @@ the main-view design pick)
       861 seed rows** (783 emitted to DDL)
 - [ ] Sitemap for the `emre3` card deck: the card body scrolls internally, which is awkward for printing
 - [ ] `emre3` spine labels are abbreviated ("Job", "Eligibility") to keep the vertical strips short
+- [ ] Add warnings about using SSH as a fallback storage driver
 
 ---
 

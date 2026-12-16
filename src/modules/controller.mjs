@@ -21,12 +21,14 @@ export default class controller {
         this.#router = express.Router();
 
         // define routes
+        // HRMO main console (Design 2). Mock HRM data is defined in-view
+        // for now; real data binding arrives with the EmRE loader.
         this.#router.get(config.baseDir, (req, res) => {
             this.#logger.info(`${req.method} ${req.url}`);
             if (req.session && !req.session.csrfToken) {
                 req.session.csrfToken = crypto.randomBytes(32).toString('hex');
             }
-            res.render('index', {
+            res.render('main2', {
                 baseDir: config.baseDir, name: '',
                 isSignedIn: !!req.session?.userId,
                 email: req.session?.email || '',
@@ -34,10 +36,8 @@ export default class controller {
             });
         });
 
-        // this.#setupJanusRoutes();
-        // this.#setupSSPRoutes();
-        // this.#setupMainRoutes();
-        // this.#setupEmreRoutes(); // employee record views for iframes
+        this.#setupSSPRoutes();
+        this.#setupEmreRoutes(); // employee record views for iframes
 
         // TEMP ROUTES
         this.#setupTestRoutes();
@@ -77,11 +77,27 @@ export default class controller {
     //     this.#router.post(urls.login, renderLogin);
     // }
 
-    // #setupSSPRoutes() {
-    //     const urls = {
-    //         ssp: `${config.baseDir}/aurora`,
-    //     };
-    // }
+    #setupSSPRoutes() {
+        const url = `${config.baseDir}/aurora`;
+        const render = (req, res) => {
+            this.#logger.info(`${req.method} ${req.url}`);
+            res.render('ssp3', { baseDir: config.baseDir });
+        };
+        this.#router.get(url, render);
+        this.#router.post(url, render);
+    }
+
+    #setupEmreRoutes() {
+        const url = `${config.baseDir}/emre/view`;
+        const render = (req, res) => {
+            this.#logger.info(`${req.method} ${req.url}`);
+            // employee binding (loader) comes with EmRE; the view tolerates
+            // an undefined employee and shows placeholder data meanwhile.
+            res.render('emre1', { baseDir: config.baseDir, empno: req.params.empno, employee: undefined });
+        };
+        this.#router.get(`${url}/:empno`, render);
+        this.#router.post(`${url}/:empno`, render);
+    }
 
     // TEMPORARY TEST ROUTES : BEGIN
     #setupTestRoutes() {

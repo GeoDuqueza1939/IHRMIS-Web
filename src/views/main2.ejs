@@ -203,8 +203,34 @@ a{color:var(--blue);text-decoration:none}button{font-family:inherit;cursor:point
 <section class="section" id="sec-awards"><div class="card"><div class="card-head"><h3>Awards and Incentives (PRAISE)</h3><button class="btn btn-gold">+ New award cycle</button></div><div class="card-body"><table class="table"><tr><th>Award</th><th>Cycle</th><th>Nominees</th></tr><% for(const a of HRM.awards){ %><tr><td><%= a.award %></td><td><%= a.cycle %></td><td><%= a.nominees %></td></tr><% } %></table></div></div></section>
 <section class="section" id="sec-nominees"><div class="card"><div class="card-head"><h3>Nominees and Awardees</h3><button class="btn btn-ghost">Record deliberation</button></div><div class="card-body"><table class="table"><tr><th>Nominee</th><th>Award</th><th>Status</th></tr><tr><td>Ana B. Reyes</td><td>Most Outstanding Teacher</td><td><span class="chip warn">Shortlisted</span></td></tr><tr><td>Mark D. Villanueva</td><td>Loyalty - 10 Years</td><td><span class="chip ok">Awardee</span></td></tr></table></div></div></section>
 <section class="section" id="sec-queries"><div class="card"><div class="card-head"><h3>Queries / Feedback (ARTA-monitored)</h3><button class="btn btn-gold">Reply</button></div><div class="card-body"><table class="table"><tr><th>Subject</th><th>From</th><th>Office</th><th>Status</th></tr><% for(const q of HRM.queries){ %><tr><td><%= q.s %></td><td><%= q.from %></td><td><%= q.off %></td><td><span class="chip"><%= q.st %></span></td></tr><% } %></table></div></div></section>
-<section class="section" id="sec-settings"><div class="card"><div class="card-head"><h3>Settings &mdash; Roles, Committees, Signing</h3></div><div class="card-body"><table class="table"><tr><th>Setting</th><th>Value</th><th></th></tr><tr><td>HRMPSB Chair</td><td>ASDS</td><td><a href="#">Manage</a></td></tr><tr><td>PMT Focal</td><td>Planning Officer</td><td><a href="#">Manage</a></td></tr><tr><td>L&amp;D Focal</td><td>SEPS-HRD</td><td><a href="#">Manage</a></td></tr><tr><td>R&amp;R Focal</td><td>EPS II-HRD</td><td><a href="#">Manage</a></td></tr><tr><td>Document signing</td><td>Password + PNPKI</td><td><a href="#">Configure</a></td></tr></table></div></div></section>
+<section class="section" id="sec-settings"><div class="card"><div class="card-head"><h3>Settings &mdash; Roles, Committees, Signing</h3></div><div class="card-body"><table class="table"><tr><th>Setting</th><th>Value</th><th></th></tr><tr><td>HRMPSB Chair</td><td>ASDS</td><td><a href="#">Manage</a></td></tr><tr><td>PMT Focal</td><td>Planning Officer</td><td><a href="#">Manage</a></td></tr><tr><td>L&amp;D Focal</td><td>SEPS-HRD</td><td><a href="#">Manage</a></td></tr><tr><td>R&amp;R Focal</td><td>EPS II-HRD</td><td><a href="#">Manage</a></td></tr><tr><td>Document signing</td><td>Password + PNPKI</td><td><a href="#">Configure</a></td></tr><tr><td>SESHAT resources (test)</td><td>Upload / download / replace / delete</td><td><a href="#seshat-panel">Open panel</a></td></tr></table></div></div></section>
 </main>
+<% if (typeof isSignedIn !== 'undefined' && isSignedIn) { %>
+  <section id="seshat-panel" class="auth-status" style="text-align:left">
+    <h2>SESHAT test panel (temporary)</h2>
+    <p>Upload, download, replace, and logically delete resources via the real SESHAT API. Access is limited to SYS_ADMIN/HRMO accounts.</p>
+    <form id="seshat-upload" enctype="multipart/form-data">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+      <div><label>Title <input type="text" id="st-title" name="title" required style="width:100%" /></label></div>
+      <div>
+        <label>Document type <select id="st-doc-type" name="doc_type"></select></label>
+        <label>Hosting
+          <select id="st-hosting" name="hosting_type">
+            <option value="0">Local/File Server</option>
+            <option value="1">Generated</option>
+            <option value="2">Web</option>
+          </select>
+        </label>
+      </div>
+      <div><label>Web URL (Web hosting only) <input type="url" id="st-weburl" name="web_url" placeholder="https://example.com/doc.pdf" style="width:100%" /></label></div>
+      <div><input type="file" id="st-file" name="file" /></div>
+      <button class="btn" type="submit" style="border:0;cursor:pointer">Upload</button>
+    </form>
+    <p id="seshat-status" role="status"></p>
+    <h3>Recent resources</h3>
+    <ul id="seshat-list"></ul>
+  </section>
+<% } %>
 <div class="design-note">Design 2 of 3 &middot; Based on SSP2 (sidebar + topbar) &middot; <a href="/main/1">Design 1</a> &middot; <a href="/main/3">Design 3</a> &middot; <a href="/ssp/2">SSP</a></div>
 <footer class="foot">IHRMIS &middot; Schools Division of Sto. Tomas &middot; HRMO Console prototype with mock data &middot; No business logic yet</footer>
 </div>
@@ -215,5 +241,91 @@ function go(top,sub){const map={dashboard:'sec-dashboard',personnel:'sec-'+(sub|
 document.querySelectorAll('#sideNav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#sideNav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');showSec(b.dataset.sec)});
 function filterTable(id,q){q=q.toLowerCase();document.querySelectorAll('#'+id+' tr').forEach((tr,i)=>{if(i===0)return;tr.style.display=tr.textContent.toLowerCase().includes(q)?'':'none'})}
 </script>
+<% if (typeof isSignedIn !== 'undefined' && isSignedIn) { %>
+<script>
+  (function () {
+    var base = '<%= baseDir %>';
+    var csrf = '<%= csrfToken %>';
+    var status = document.getElementById('seshat-status');
+    function say(msg) { status.textContent = msg; }
+    function reqOpts(method, body, extraHeaders) {
+      var opts = { method: method, credentials: 'same-origin', headers: Object.assign({ 'x-csrf-token': csrf }, extraHeaders || {}) };
+      if (body !== undefined) opts.body = body;
+      return opts;
+    }
+    function renderList(resources) {
+      var ul = document.getElementById('seshat-list');
+      ul.innerHTML = '';
+      (resources || []).forEach(function (r) {
+        var li = document.createElement('li');
+        var a = document.createElement('a');
+        a.href = base + '/res/' + r.resourceId;
+        a.textContent = r.title;
+        li.appendChild(a);
+        li.appendChild(document.createTextNode(' (' + r.doc_type_name + ', ' + r.hosting_type_name + ') '));
+        var del = document.createElement('button');
+        del.type = 'button';
+        del.textContent = 'Delete';
+        del.addEventListener('click', function () {
+          fetch(base + '/api/v1/seshat/resources/' + r.resourceId, reqOpts('DELETE'))
+            .then(function (resp) { say(resp.ok ? 'Deleted (logical).' : 'Delete failed: HTTP ' + resp.status); loadList(); });
+        });
+        li.appendChild(del);
+        var file = document.createElement('input');
+        file.type = 'file';
+        file.style.marginLeft = '.5rem';
+        var rep = document.createElement('button');
+        rep.type = 'button';
+        rep.textContent = 'Replace';
+        rep.addEventListener('click', function () {
+          if (!file.files.length) { say('Choose a replacement file first.'); return; }
+          var fd = new FormData();
+          fd.append('_csrf', csrf);
+          fd.append('file', file.files[0]);
+          fetch(base + '/api/v1/seshat/resources/' + r.resourceId + '/content', reqOpts('PUT', fd))
+            .then(function (resp) { say(resp.ok ? 'Replacement stored as new content revision.' : 'Replace failed: HTTP ' + resp.status); loadList(); });
+        });
+        li.appendChild(file);
+        li.appendChild(rep);
+        ul.appendChild(li);
+      });
+    }
+    function loadList() {
+      return fetch(base + '/api/v1/seshat/resources?limit=20', { credentials: 'same-origin' })
+        .then(function (resp) { return resp.json(); })
+        .then(function (data) { renderList(data.resources || []); })
+        .catch(function () { say('Could not load resources.'); });
+    }
+    function loadMeta() {
+      return fetch(base + '/api/v1/seshat/meta', { credentials: 'same-origin' })
+        .then(function (resp) { return resp.json(); })
+        .then(function (data) {
+          var sel = document.getElementById('st-doc-type');
+          (data.docTypes || []).forEach(function (d) {
+            var o = document.createElement('option');
+            o.value = d.doc_type;
+            o.textContent = d.name;
+            sel.appendChild(o);
+          });
+        })
+        .catch(function () { /* options stay empty; upload will surface the API error */ });
+    }
+    document.getElementById('seshat-upload').addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var fd = new FormData(ev.target);
+      fetch(base + '/api/v1/seshat/resources', reqOpts('POST', fd))
+        .then(function (resp) {
+          return resp.json().catch(function () { return {}; }).then(function (data) {
+            say(resp.ok ? 'Uploaded #' + data.resource.resourceId + ': ' + data.resource.title : 'Upload failed: HTTP ' + resp.status + ' ' + (data.error || ''));
+            if (resp.ok) loadList();
+          });
+        })
+        .catch(function () { say('Upload failed (network).'); });
+    });
+    loadMeta();
+    loadList();
+  })();
+  </script>
+<% } %>
 </body>
 </html>

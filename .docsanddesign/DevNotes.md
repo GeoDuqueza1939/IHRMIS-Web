@@ -30,6 +30,16 @@
 
 ---
 
+Date/Time: 2026-12-16 03:14 PM
+Developer: Geo
+
+I have added a low priority item in ToDo.md to remind about adding a warning
+regarding the use of SSH as an IHRMIS_STORAGE_DRIVER. Although slow, SFTP is more
+than appropriate for the purpose of file transfer and management operations.
+Always treat SSH as a last resort to avoid exposing additional security issues.
+
+---
+
 Date/Time: 2026-12-16 01:10 PM
 Developer: Kaori
 ATTN: Geo

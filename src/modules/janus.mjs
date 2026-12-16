@@ -189,6 +189,9 @@ export default class janus {
         try {
             this.#controller.addCustomRoute('get', `${b}/login`, renderLogin);
             this.#controller.addCustomRoute('post', `${b}/login`, (req, res) => loginLimiter(req, res, () => this.#handleEmailLogin(req, res)));
+            // Short alias (same login31 page + handlers as /janus/login)
+            this.#controller.addCustomRoute('get', `${config.baseDir}/login`, renderLogin);
+            this.#controller.addCustomRoute('post', `${config.baseDir}/login`, (req, res) => loginLimiter(req, res, () => this.#handleEmailLogin(req, res)));
             this.#controller.addCustomRoute('get', `${b}/logout`, this.#handleLogout.bind(this));
             this.#controller.addCustomRoute('get', `${b}/signup`, (req, res) => res.render('login31', {
                 baseDir: config.baseDir, username: '', password: '', error: '', warning: 'Signup uses email verification (pending SMTP config).',
