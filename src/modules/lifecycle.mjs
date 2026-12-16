@@ -6,15 +6,17 @@ export default class lifecycle {
     #closeAll = null;
     #dbCheck = null;
     #filehostCheck = null;
+    #storagePrune = null;
     #consoleInterface = null;
     #isShuttingDown = false;
 
     // Constructor
-    constructor({ logger, closeAll, dbCheck = null, filehostCheck = null }) {
+    constructor({ logger, closeAll, dbCheck = null, filehostCheck = null, storagePrune = null }) {
         this.#logger = logger;
         this.#closeAll = closeAll;
         this.#dbCheck = dbCheck;
         this.#filehostCheck = filehostCheck;
+        this.#storagePrune = storagePrune;
         this.#registerShutdownHandlers();
     }
 
@@ -42,6 +44,8 @@ export default class lifecycle {
                         + '  dbcheck           - Ping DBHOST and show its health status.\n'
                         + '  filehost-check    - Lightweight THOTH/FILEHOST storage check (no writes).\n'
                         + '  filehost-check-full - Full THOTH diagnostic (isolated write/read/copy/edit/rename/delete tests).\n'
+                        + '  filehost-prune      - Delete empty THOTH shard directories (SYS_ADMIN maintenance).\n'
+                        + '  filehost-prune-dry  - Report empty THOTH shard directories without deleting.\n'
                         + '  help              - Show this help message.\n'
                         + '  exit              - Exit the application.\n');
                     break;
@@ -66,6 +70,31 @@ export default class lifecycle {
                             }
                         } catch (err) {
                             console.log(`\n[THOTH] check failed: ${err.message}\n`);
+                        }
+                    })();
+                    break;
+                }
+                case 'filehost-prune':
+                case 'filehost-prune-dry': {
+                    if (this.#isShuttingDown) {
+                        console.log('\n[THOTH] skipped — server is shutting down\n');
+                        break;
+                    }
+                    const dryRun = input.trim().toLowerCase() === 'filehost-prune-dry';
+                    void (async () => {
+                        try {
+                            console.log(`\n[THOTH] running prune${dryRun ? ' (dry-run)' : ''}…`);
+                            let streamed = false;
+                            const lines = await this.#storagePrune?.(dryRun, (line) => {
+                                streamed = true;
+                                console.log(line);
+                            });
+                            if (!streamed) {
+                                for (const line of lines || []) console.log(line);
+                                if (!lines?.length) console.log('\n[THOTH] no storage prune configured\n');
+                            }
+                        } catch (err) {
+                            console.log(`\n[THOTH] prune failed: ${err.message}\n`);
                         }
                     })();
                     break;

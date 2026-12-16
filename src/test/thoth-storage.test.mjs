@@ -90,3 +90,42 @@ describe('smb driver construction', () => {
         // connections can crash a naturally-exiting test process).
     });
 });
+
+describe('empty directory pruning (local driver)', () => {
+    it('prunes empty shard parents on delete and sweeps empty shard dirs', async () => {
+        const root = fs.mkdtempSync(path.join(os.tmpdir(), 'seshat-prune-test-'));
+        try {
+            const drv = await createThothDriver('local', { rootDir: root });
+            const source = path.join(root, 'source.txt');
+            fs.writeFileSync(source, 'prune me\n');
+
+            // Opportunistic: deleting the only file prunes its shard parents.
+            await drv.putStaged(source, 'ab/cd/object.bin');
+            assert.equal(fs.existsSync(path.join(root, 'ab', 'cd')), true);
+            await drv.delete('ab/cd/object.bin');
+            assert.equal(fs.existsSync(path.join(root, 'ab')), false);
+            assert.equal(fs.existsSync(root), true);
+
+            // Manual sweep setup: empty shards, a non-empty shard, non-shard dir.
+            fs.mkdirSync(path.join(root, '56', '78'), { recursive: true });
+            fs.mkdirSync(path.join(root, '12', '34'), { recursive: true });
+            fs.mkdirSync(path.join(root, 'ij', 'kl'), { recursive: true });
+            fs.writeFileSync(path.join(root, 'ij', 'kl', 'keep.txt'), 'keep\n');
+            fs.mkdirSync(path.join(root, 'staging'), { recursive: true });
+
+            const dry = await drv.pruneEmptyDirs({ dryRun: true });
+            assert.deepEqual([...dry.removed].sort(), ['12', '12/34', '56', '56/78']);
+            assert.equal(fs.existsSync(path.join(root, '56', '78')), true);
+
+            const real = await drv.pruneEmptyDirs({ dryRun: false });
+            assert.deepEqual([...real.removed].sort(), ['12', '12/34', '56', '56/78']);
+            assert.equal(fs.existsSync(path.join(root, '56')), false);
+            assert.equal(fs.existsSync(path.join(root, '12')), false);
+            assert.equal(fs.existsSync(path.join(root, 'ij', 'kl', 'keep.txt')), true);
+            assert.equal(fs.existsSync(path.join(root, 'staging')), true);
+            assert.equal(fs.existsSync(root), true);
+        } finally {
+            fs.rmSync(root, { recursive: true, force: true });
+        }
+    });
+});

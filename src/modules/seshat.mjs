@@ -12,6 +12,7 @@ import crypto from 'crypto';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
+import { pipeline } from 'stream/promises';
 import multer from 'multer';
 import { fileTypeFromFile } from 'file-type';
 import config from './config.mjs';
@@ -71,6 +72,7 @@ export default class seshat {
     #thothHealth = new Map();
     #storageBlocked = false;
     #checksRunning = false;
+    #pruneRunning = false;
 
     /** Wires routes, the upload staging area, and background workers. */
     constructor(ihrmis_app) {
@@ -470,6 +472,81 @@ export default class seshat {
         return lines;
     }
 
+    /**
+     * Manually sweeps empty shard directories via the first healthy
+     * transport whose repository marker matches the configured
+     * repository. SYS_ADMIN-only by design: the REPL is the current
+     * caller, and a future admin API/UI can call this same method.
+     * Returns display lines (streamed via onLine when given).
+     */
+    async runStoragePrune({ dryRun = false, quiet = false, onLine = null } = {}) {
+        if (this.#pruneRunning) return ['[THOTH] storage prune already running…'];
+        this.#pruneRunning = true;
+        const lines = [];
+        const say = (line, level = 'info') => {
+            lines.push(line);
+            if (onLine) {
+                try { onLine(line); } catch { /* display only */ }
+                return;
+            }
+            if (quiet) return;
+            if (level === 'error') this.#logger?.error(line);
+            else if (level === 'warn') this.#logger?.warn(line);
+            else this.#logger?.info(line);
+        };
+        try {
+            say(`[THOTH] prune mode=${config.storage.mode} repository=${config.storage.repositoryId} dryRun=${dryRun}`);
+            if (this.#storageBlocked) {
+                say('[THOTH] prune refused: storage blocked by a mode/identity mismatch', 'error');
+                return lines;
+            }
+            const markerKey = '.thoth/repository.json';
+            for (const backend of this.#driverOrder()) {
+                const label = backend.toUpperCase();
+                if (!this.#isConfigured(backend)) {
+                    say(`[THOTH] ${label}: prune skipped (misconfigured)`, 'warn');
+                    continue;
+                }
+                let driver;
+                try {
+                    driver = await this.#driverFor(backend);
+                } catch (err) {
+                    say(`[THOTH] ${label}: prune skipped (${err.message})`, 'warn');
+                    continue;
+                }
+                let markerId = null;
+                try {
+                    markerId = JSON.parse(await readTextObject(driver, markerKey, 4096))?.repository_id ?? null;
+                } catch {
+                    markerId = null;
+                }
+                if (!markerId) {
+                    say(`[THOTH] ${label}: prune refused (no readable repository marker; run filehost-check-full first)`, 'warn');
+                    continue;
+                }
+                if (String(markerId) !== String(config.storage.repositoryId)) {
+                    say(`[THOTH] ${label}: prune refused (repository marker mismatch: ${markerId})`, 'error');
+                    continue;
+                }
+                try {
+                    const result = await driver.pruneEmptyDirs({ dryRun });
+                    const removed = result?.removed || [];
+                    const preview = removed.length
+                        ? ` (${removed.slice(0, 20).join(', ')}${removed.length > 20 ? ', …' : ''})`
+                        : '';
+                    say(`[THOTH] ${label}: prune ${dryRun ? 'dry-run ' : ''}complete (${this.#driverTarget(backend)}) scanned=${result?.scannedDirs ?? 0} removed=${removed.length}${preview}`);
+                    return lines;
+                } catch (err) {
+                    say(`[THOTH] ${label}: prune failed (${err.message})`, 'error');
+                }
+            }
+            say('[THOTH] prune: no healthy transport with a matching repository marker', 'error');
+            return lines;
+        } finally {
+            this.#pruneRunning = false;
+        }
+    }
+
     // --- validation helpers ---
 
     /** Checks a row exists in a lookup table for the given key value. */
@@ -585,7 +662,7 @@ export default class seshat {
             + '`resource_history_action`, `title`, `description`, `file_path`, `web_url`, `file_size`, '
             + '`checksum_sha256`, `transport_used`, `doc_type`, `issuing_authority`, `issuance_code`, '
             + '`date_issued`, `hosting_type`, `file_formatId`, `fallback_path`, `fallback_retained_on`, '
-            + '`changed_by`, `remarks`) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+            + '`changed_by`, `remarks`) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
             [
                 resource.resourceId, revision, contentRevision, action,
                 resource.title, resource.description ?? null, resource.file_path ?? null,
@@ -975,12 +1052,16 @@ export default class seshat {
             } else {
                 stream = await driver.openReadStream(row.file_path);
             }
-            stream.on('error', (err) => {
+            // pipeline destroys the storage stream when the response
+            // finishes or closes early (bare pipe() would leak SMB handles).
+            try {
+                await pipeline(stream, res);
+            } catch (err) {
                 this.#logger?.error(`SESHAT download stream failed (resource=${resourceId}): ${err.message}`);
                 if (!res.headersSent) res.status(502).end();
                 else res.destroy();
-            });
-            return stream.pipe(res);
+            }
+            return undefined;
         } catch (err) {
             if (res.headersSent) return;
             return this.#sendError(res, err);

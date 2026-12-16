@@ -30,6 +30,43 @@
 
 ---
 
+Date/Time: 2026-12-16 01:10 PM
+Developer: Kaori
+ATTN: Geo
+
+**Storage empty-directory pruning (opportunistic + manual).**
+Two complementary mechanisms, both best-effort and cosmetic
+only (failures never fail the underlying operation):
+
+- Opportunistic: every driver's `delete()` now attempts to
+  `rmdir` the deleted key's parent chain up to (never including)
+  the storage root, stopping at the first non-empty directory.
+  Covers worker fallback deletes, rollback cleanups, and health
+  exercise files on all transports (local/SMB/SFTP/SSH).
+- Manual: `pruneEmptyDirs({ dryRun })` on each driver sweeps
+  empty **shard** directories only (`^[0-9a-f]{2}(/[0-9a-f]{2})?$`
+  relative paths — this catches shard dirs created by upload
+  attempts that failed before any file landed in them).
+  `seshat.runStoragePrune()` is the API-ready entry point
+  (first healthy transport whose repository marker matches;
+  refuses while storage is mismatch-blocked); the REPL commands
+  `filehost-prune` / `filehost-prune-dry` are its current
+  SYS_ADMIN caller, and a future admin API/UI can call the same
+  method. Local-driver unit tests cover both paths; live
+  verification via the REPL on WEBHOST is pending.
+
+Deferred gap — orphan *files*: a crash between promote and DB
+commit can leave a stored object no `Resource`/`Resource_History`
+row references. Neither pruning mechanism removes it (its
+directory is non-empty). A future reconciliation sweep should
+list stored objects, protect in-flight staging/final keys with
+a grace period, compare against DB-known keys (`file_path`,
+retained `fallback_path`), and enqueue `deleteOrphan` /
+`reconcile` operations (model types and nullable
+`Resource_Storage_Operation.resourceId` already exist for this).
+
+---
+
 Date/Time: 2026-12-16 09:49 AM
 Developer: Kaori
 ATTN: Geo

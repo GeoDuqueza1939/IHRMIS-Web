@@ -31,6 +31,11 @@ export function generateStagingKey() {
     return `staging/${crypto.randomBytes(24).toString('hex')}.tmp`;
 }
 
+/** Returns whether a relative path matches the two-level shard layout (aa[/bb]). */
+function isShardRel(rel) {
+    return /^[0-9a-f]{2}(\/[0-9a-f]{2})?$/.test(String(rel || ''));
+}
+
 /** Computes the SHA-256 hex digest of a local file by streaming it. */
 export async function sha256File(localPath) {
     const hash = crypto.createHash('sha256');
@@ -275,6 +280,58 @@ export class Thoth_LocalDriver {
     /** Deletes an object if present; missing keys are not an error. */
     async delete(key) {
         await fs.promises.rm(this.#resolve(key), { force: true });
+        await this.#pruneParents(key);
+    }
+
+    /** Best-effort removal of empty parent directories after a delete. */
+    async #pruneParents(key) {
+        let dir = path.posix.dirname(String(key).replace(/\\/g, '/'));
+        while (dir && dir !== '.') {
+            try {
+                await fs.promises.rmdir(this.#resolve(dir));
+            } catch {
+                break;
+            }
+            dir = path.posix.dirname(dir);
+        }
+    }
+
+    /** Sweeps empty two-level shard directories under the root (manual pruning). */
+    async pruneEmptyDirs({ dryRun = false } = {}) {
+        const removed = [];
+        let scannedDirs = 0;
+        const visit = async (rel) => {
+            const abs = rel ? this.#resolve(rel) : this.root;
+            let entries;
+            try {
+                entries = await fs.promises.readdir(abs, { withFileTypes: true });
+            } catch {
+                return false;
+            }
+            let effectivelyEmpty = true;
+            for (const entry of entries) {
+                if (!entry.isDirectory()) {
+                    effectivelyEmpty = false;
+                    continue;
+                }
+                const childRel = rel ? `${rel}/${entry.name}` : entry.name;
+                if (!isShardRel(childRel) || !await visit(childRel)) effectivelyEmpty = false;
+            }
+            if (rel && isShardRel(rel)) {
+                scannedDirs += 1;
+                if (effectivelyEmpty) {
+                    if (!dryRun) {
+                        try { await fs.promises.rmdir(abs); } catch { return false; }
+                    }
+                    removed.push(rel);
+                    return true;
+                }
+                return false;
+            }
+            return effectivelyEmpty;
+        };
+        await visit('');
+        return { scannedDirs, removed, dryRun };
     }
 
     /** Reports whether an object exists. */
@@ -420,6 +477,60 @@ export class Thoth_SftpDriver {
     async delete(key) {
         const client = await this.#connect();
         if (await client.exists(this.#remote(key))) await client.delete(this.#remote(key));
+        await this.#pruneParents(key);
+    }
+
+    /** Best-effort removal of empty parent directories after a delete. */
+    async #pruneParents(key) {
+        const client = await this.#connect().catch(() => null);
+        if (!client) return;
+        const parts = String(key).replace(/^\/+/, '').split('/').slice(0, -1);
+        while (parts.length) {
+            try {
+                await client.rmdir(this.#remote(parts.join('/')));
+            } catch {
+                break;
+            }
+            parts.pop();
+        }
+    }
+
+    /** Sweeps empty two-level shard directories under the root (manual pruning). */
+    async pruneEmptyDirs({ dryRun = false } = {}) {
+        const removed = [];
+        let scannedDirs = 0;
+        const client = await this.#connect();
+        const visit = async (rel) => {
+            let entries;
+            try {
+                entries = await client.list(rel ? this.#remote(rel) : String(this.cfg.root || '/'));
+            } catch {
+                return false;
+            }
+            let effectivelyEmpty = true;
+            for (const entry of entries || []) {
+                if (entry.type !== 'd') {
+                    effectivelyEmpty = false;
+                    continue;
+                }
+                const childRel = rel ? `${rel}/${entry.name}` : entry.name;
+                if (!isShardRel(childRel) || !await visit(childRel)) effectivelyEmpty = false;
+            }
+            if (rel && isShardRel(rel)) {
+                scannedDirs += 1;
+                if (effectivelyEmpty) {
+                    if (!dryRun) {
+                        try { await client.rmdir(this.#remote(rel)); } catch { return false; }
+                    }
+                    removed.push(rel);
+                    return true;
+                }
+                return false;
+            }
+            return effectivelyEmpty;
+        };
+        await visit('');
+        return { scannedDirs, removed, dryRun };
     }
 
     /** Reports whether an object exists. */
@@ -602,6 +713,64 @@ export class Thoth_SmbDriver {
     async delete(key) {
         const client = await this.#connect();
         if (await this.exists(key)) await this.#call(() => client.unlink(this.#remote(key)));
+        await this.#pruneParents(key);
+    }
+
+    /** Best-effort removal of empty parent directories after a delete. */
+    async #pruneParents(key) {
+        const parts = String(key).replace(/^\/+/, '').split('/').slice(0, -1);
+        while (parts.length) {
+            const client = await this.#connect().catch(() => null);
+            if (!client) return;
+            try {
+                await this.#call(() => client.rmdir(parts.join('/')));
+            } catch {
+                break;
+            }
+            parts.pop();
+        }
+    }
+
+    /** Sweeps empty two-level shard directories under the root (manual pruning). */
+    async pruneEmptyDirs({ dryRun = false } = {}) {
+        const removed = [];
+        let scannedDirs = 0;
+        const client = await this.#connect();
+        const visit = async (rel) => {
+            let entries;
+            try {
+                entries = await this.#call(() => client.readdir(rel, { stat: false }));
+            } catch {
+                return false;
+            }
+            let effectivelyEmpty = true;
+            for (const entry of entries || []) {
+                if (entry.type !== 'dir') {
+                    effectivelyEmpty = false;
+                    continue;
+                }
+                const childRel = rel ? `${rel}/${entry.name}` : entry.name;
+                if (!isShardRel(childRel) || !await visit(childRel)) effectivelyEmpty = false;
+            }
+            if (rel && isShardRel(rel)) {
+                scannedDirs += 1;
+                if (effectivelyEmpty) {
+                    if (!dryRun) {
+                        try {
+                            await this.#call(() => client.rmdir(rel));
+                        } catch {
+                            return false;
+                        }
+                    }
+                    removed.push(rel);
+                    return true;
+                }
+                return false;
+            }
+            return effectivelyEmpty;
+        };
+        await visit('');
+        return { scannedDirs, removed, dryRun };
     }
 
     /** Reports whether an object exists. */
@@ -791,6 +960,39 @@ export class Thoth_SshDriver {
     async delete(key) {
         await this.#withClient(async (conn) => {
             await this.#exec(conn, `rm -f -- ${shellQuote(this.#remote(key))}`);
+        });
+        await this.#pruneParents(key);
+    }
+
+    /** Best-effort removal of empty parent directories after a delete. */
+    async #pruneParents(key) {
+        const parts = String(key).replace(/^\/+/, '').split('/').slice(0, -1);
+        try {
+            await this.#withClient(async (conn) => {
+                for (let len = parts.length; len >= 1; len -= 1) {
+                    try {
+                        await this.#exec(conn, `rmdir -- ${shellQuote(this.#remote(parts.slice(0, len).join('/')))}`);
+                    } catch {
+                        break;
+                    }
+                }
+            });
+        } catch { /* best effort */ }
+    }
+
+    /** Sweeps empty two-level shard directories under the root (manual pruning). */
+    async pruneEmptyDirs({ dryRun = false } = {}) {
+        const root = String(this.cfg.root || '').replace(/\/$/, '');
+        const toRel = (p) => (p.startsWith(`${root}/`) ? p.slice(root.length + 1) : p);
+        return this.#withClient(async (conn) => {
+            const all = await this.#exec(conn, `find ${shellQuote(root)} -mindepth 1 -maxdepth 2 -type d -print`);
+            const scannedDirs = all.split(/\r?\n/).filter(Boolean).map(toRel).filter(isShardRel).length;
+            const emptyOut = await this.#exec(conn, `find ${shellQuote(root)} -mindepth 1 -maxdepth 2 -type d -empty -print`);
+            const removed = emptyOut.split(/\r?\n/).filter(Boolean).map(toRel).filter(isShardRel);
+            if (!dryRun && removed.length) {
+                await this.#exec(conn, `find ${shellQuote(root)} -mindepth 1 -maxdepth 2 -type d -empty -delete`);
+            }
+            return { scannedDirs, removed, dryRun };
         });
     }
 

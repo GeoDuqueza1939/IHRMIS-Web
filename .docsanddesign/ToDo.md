@@ -181,12 +181,14 @@ the builds. Implementation specs: `.docsanddesign/Business Rules/`
 Transitions, 05 Permission Matrix, 06 Event Catalog).
 
 - [ ] **SESHAT** (priority) — THOTH transport layer implemented (local
-      driver live-tested; SSH `filehost-check-full` ops passed
-      2026-12-16; SMB driver swapped to `@openinc/smb-client` /
-      libsmbclient for NTLMv2 — live SMB verification pending WEBHOST
-      `libsmbclient` install; SFTP full-exercise "No response from
-      server" is a separate follow-up), upload/download/update/delete
-      API, streaming `/res/:id`, cleanup worker over
+      driver live-tested; SMB + SSH `filehost-check-full` ops passed
+      2026-12-16 on `@openinc/smb-client` / libsmbclient; empty-shard
+      pruning done — opportunistic on delete + manual `filehost-prune
+      [-dry]` REPL, live verification pending; orphan-*file*
+      reconciliation sweep deferred — see DevNotes 2026-12-16; SFTP
+      full-exercise "No response from server" is a separate
+      follow-up), upload/download/update/delete API (E2E smoke passed
+      2026-12-16), streaming `/res/:id`, cleanup worker over
       `Resource_Storage_Operation`, temporary test panel on the main
       view; document-request workflows last
 - [ ] **Employee Records (EmRE)** (priority) — real employee data loader,
