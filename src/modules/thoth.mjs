@@ -119,25 +119,29 @@ function shellQuote(s) {
     return `'${String(s).replace(/'/g, `'\\''`)}'`;
 }
 
-/** Promisifies a callback-style SMB2 client method (tolerates promise APIs, times out). */
-function smbCall(fn, timeoutMs = 15000) {
+/** Rejects if a promise does not settle within timeoutMs. */
+function withTimeout(promise, timeoutMs = 15000) {
     return new Promise((resolve, reject) => {
         let settled = false;
-        const timer = setTimeout(() => done(new Error(`SMB operation timed out after ${timeoutMs}ms`)), timeoutMs);
-        const done = (err, val) => {
+        const timer = setTimeout(() => {
             if (settled) return;
             settled = true;
-            clearTimeout(timer);
-            if (err) reject(err);
-            else resolve(val);
-        };
-        try {
-            const ret = fn(done);
-            if (ret && typeof ret.then === 'function') ret.then((v) => done(null, v), done);
-            else if (ret && typeof ret.on === 'function') done(null, ret);
-        } catch (err) {
-            done(err);
-        }
+            reject(new Error(`SMB operation timed out after ${timeoutMs}ms`));
+        }, timeoutMs);
+        Promise.resolve(promise).then(
+            (value) => {
+                if (settled) return;
+                settled = true;
+                clearTimeout(timer);
+                resolve(value);
+            },
+            (err) => {
+                if (settled) return;
+                settled = true;
+                clearTimeout(timer);
+                reject(err);
+            },
+        );
     });
 }
 
@@ -504,13 +508,13 @@ export class Thoth_SftpDriver {
 }
 
 // ---------------------------------------------------------------------------
-// SMB driver (@marsaud/smb2, callback/promise dual API tolerated)
+// SMB driver (@openinc/smb-client over libsmbclient)
 // ---------------------------------------------------------------------------
 
-/** Stores objects over SMB/CIFS via a direct SMB2 client (no OS mount). */
+/** Stores objects over SMB via libsmbclient (no OS mount, SMB2/3 + NTLMv2). */
 export class Thoth_SmbDriver {
     backend = 'smb';
-    capabilities = { atomicPromotion: false, remoteChecksum: false, rangeReads: true, reliableLocking: false, streamingUpload: true, streamingDownload: true, serverSideCopy: false };
+    capabilities = { atomicPromotion: false, remoteChecksum: false, rangeReads: false, reliableLocking: false, streamingUpload: true, streamingDownload: true, serverSideCopy: true };
 
     /** Binds the driver to an SMB host/share with unified credentials. */
     constructor(cfg) {
@@ -518,20 +522,19 @@ export class Thoth_SmbDriver {
         this.client = null;
     }
 
-    /** Connects (cached) the SMB2 client. */
+    /** Connects (cached) the libsmbclient-backed SMB client. */
     async #connect() {
         if (this.client) return this.client;
-        const { default: SMB2 } = await import('@marsaud/smb2');
-        // @marsaud/smb2 parses the host out of a UNC share string
-        // (\\host\share) and ignores a separate host option.
+        const mod = await import('@openinc/smb-client');
+        const SMB = mod.SMB || mod.default;
         const shareName = String(this.cfg.share || '').replace(/^\\+/, '').replace(/\/+$/, '');
-        this.client = new SMB2({
+        this.client = new SMB({
+            host: this.cfg.host,
             port: Number(this.cfg.port) || 445,
-            share: `\\\\${this.cfg.host}\\${shareName}`,
+            share: shareName,
             username: this.cfg.username,
             password: this.cfg.password,
-            domain: this.cfg.domain || undefined,
-            autoCloseTimeout: 0,
+            domain: this.cfg.domain || '',
         });
         return this.client;
     }
@@ -546,9 +549,9 @@ export class Thoth_SmbDriver {
     }
 
     /** Runs an SMB operation, invalidating the cached client on any failure. */
-    async #call(operation) {
+    async #call(makeOperation) {
         try {
-            return await smbCall(operation);
+            return await withTimeout(makeOperation());
         } catch (err) {
             this.#invalidateClient();
             throw err;
@@ -565,66 +568,47 @@ export class Thoth_SmbDriver {
         const dir = String(remoteKey).split('/').slice(0, -1).join('/');
         if (!dir) return;
         try {
-            if (typeof client.mkdir === 'function') {
-                const r = client.mkdir(dir, { recursive: true });
-                if (r && typeof r.catch === 'function') await r.catch(() => {});
-            }
-        } catch { /* mkdir may be unsupported; write will surface real errors */ }
+            await client.mkdir(dir);
+        } catch { /* already exists; the operation itself will surface real errors */ }
     }
 
-    /** Uploads a local temp file to staging inside the share. */
+    /** Streams a local temp file to staging inside the share. */
     async putStaged(localPath, stagingKey = generateStagingKey()) {
         const client = await this.#connect();
         const remote = this.#remote(stagingKey);
         await this.#ensureDir(client, remote);
-        const data = await fs.promises.readFile(localPath);
-        if (typeof client.writeFile === 'function') {
-            await this.#call((cb) => client.writeFile(remote, data, cb));
-        } else {
-            throw new Error('smb client has no writeFile');
-        }
+        await this.#call(() => pipeline(fs.createReadStream(localPath), client.createWriteStream(remote)));
         const st = await this.stat(stagingKey);
         return { stagingKey, size: st.size };
     }
 
-    /** Renames (or copies+deletes) a staged object to its permanent key. */
+    /** Renames a staged object to its permanent key (server-side, same share). */
     async promote(stagingKey, finalKey = generateStorageKey()) {
         const client = await this.#connect();
         const from = this.#remote(stagingKey);
         const to = this.#remote(finalKey);
         await this.#ensureDir(client, to);
-        if (typeof client.rename === 'function') {
-            await this.#call((cb) => client.rename(from, to, cb));
-        } else {
-            const data = await this.#call((cb) => client.readFile(from, cb));
-            await this.#call((cb) => client.writeFile(to, data, cb));
-            await this.#call((cb) => client.unlink(from, cb));
-        }
+        await this.#call(() => client.rename(from, to));
         return finalKey;
     }
 
-    /** Opens a read stream for an object, optionally ranged. */
-    async openReadStream(key, { start, end } = {}) {
+    /** Opens a read stream for an object (range reads unsupported; full stream). */
+    async openReadStream(key) {
         const client = await this.#connect();
-        if (typeof client.createReadStream === 'function') {
-            return client.createReadStream(this.#remote(key), { start, end });
-        }
-        const data = await this.#call((cb) => client.readFile(this.#remote(key), cb));
-        const buf = Buffer.isBuffer(data) ? data : Buffer.from(String(data));
-        return Readable.from([buf.subarray(start || 0, end != null ? end + 1 : undefined)]);
+        return client.createReadStream(this.#remote(key));
     }
 
     /** Deletes an object if present; missing keys are not an error. */
     async delete(key) {
         const client = await this.#connect();
-        if (await this.exists(key)) await this.#call((cb) => client.unlink(this.#remote(key), cb));
+        if (await this.exists(key)) await this.#call(() => client.unlink(this.#remote(key)));
     }
 
     /** Reports whether an object exists. */
     async exists(key) {
         try {
             const client = await this.#connect();
-            return !!(await this.#call((cb) => client.exists(this.#remote(key), cb)));
+            return !!(await this.#call(() => client.exists(this.#remote(key))));
         } catch {
             return false;
         }
@@ -633,23 +617,17 @@ export class Thoth_SmbDriver {
     /** Returns object metadata (size). */
     async stat(key) {
         const client = await this.#connect();
-        const result = await this.#call((cb) => client.stat(this.#remote(key), cb));
+        const result = await this.#call(() => client.stat(this.#remote(key)));
         return { size: Number(result?.size ?? result ?? 0) };
     }
 
-    /** Renames/moves an object to a new key. */
+    /** Renames/moves an object to a new key (server-side, same share). */
     async renameKey(oldKey, newKey) {
         const client = await this.#connect();
         const from = this.#remote(oldKey);
         const to = this.#remote(newKey);
         await this.#ensureDir(client, to);
-        if (typeof client.rename === 'function') {
-            await this.#call((cb) => client.rename(from, to, cb));
-        } else {
-            const data = await this.#call((cb) => client.readFile(from, cb));
-            await this.#call((cb) => client.writeFile(to, data, cb));
-            await this.#call((cb) => client.unlink(from, cb));
-        }
+        await this.#call(() => client.rename(from, to));
         return newKey;
     }
 
@@ -663,7 +641,7 @@ export class Thoth_SmbDriver {
     /** Checks share reachability by listing the share root. */
     async healthCheck() {
         const client = await this.#connect();
-        await this.#call((cb) => client.readdir('.', cb));
+        await this.#call(() => client.readdir());
     }
 
     /** Capability probe: port, authenticated share access, optional full exercise. */
@@ -675,7 +653,7 @@ export class Thoth_SmbDriver {
         };
         try {
             const client = await this.#connect();
-            await this.#call((cb) => client.readdir('.', cb));
+            await this.#call(() => client.readdir());
             result.auth.password = { attempted: true, ok: true, error: null };
             result.rootOk = true;
         } catch (err) {

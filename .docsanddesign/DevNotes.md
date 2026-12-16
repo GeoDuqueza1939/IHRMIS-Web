@@ -30,6 +30,55 @@
 
 ---
 
+Date/Time: 2026-12-16 09:49 AM
+Developer: Kaori
+ATTN: Geo
+
+**SMB driver replaced: @openinc/smb-client over libsmbclient.**
+Root-cause chain on FILEHOST live tests: `@marsaud/smb2` first
+needed a UNC share string (fixed), then its transitive `ntlm`
+package needed OpenSSL legacy MD4/DES (launch flag added), then
+authentication still failed with `STATUS_LOGON_FAILURE` even
+though system `smbclient` authenticated both with and without a
+domain prefix, files listed fine, and the passdb account exists.
+FILEHOST Samba 4.25 runs `ntlm auth = ntlmv2-only`; the
+`@marsaud/smb2` + `ntlm` stack speaks NTLMv1 only, so the server
+rejects it regardless of domain/credentials.
+
+- SMB driver rewritten on `@openinc/smb-client` (libsmbclient via
+  koffi FFI): separate host/share config (UNC hack and callback
+  adapter gone), promise APIs, streamed `putStaged` via
+  `createWriteStream` pipeline, server-side rename for
+  promote/renameKey, `rangeReads: false` (its read stream has no
+  range option; ranged downloads fall back to full streaming for
+  SMB only). The 15s operation timeout + client invalidation from
+  the previous fix are retained (generalized `withTimeout`).
+  Share-root listing uses `readdir()` with an empty path
+  (`readdir('.')` builds a `.../share/.` URL that libsmbclient
+  rejects with EINVAL after successful authentication).
+- `src/package.json`: `@marsaud/smb2` -> `@openinc/smb-client`;
+  `--openssl-legacy-provider` removed from `start` (no MD4/DES
+  needed anymore). Config/env names unchanged; the
+  target-display lines (UNC + user, SFTP/SSH URIs) are unchanged.
+- Deployment on WEBHOST (user-run): ensure `libsmbclient` is
+  present (Arch: via the `samba` package, already installed with
+  `smbclient`; Debian: `apt install libsmbclient`), then
+  `npm install` (koffi native prebuild; approve its install
+  script if npm policy prompts), restart, and verify with
+  `filehost-check` / `filehost-check-full`. SSH full operations
+  already passed live on 2026-12-16; SFTP's full-exercise "No
+  response from server" remains a separate follow-up. Note:
+  libsmbclient/koffi teardown segfaults the process during
+  natural event-loop drain after SMB use (observed in sandbox
+  testing and on WEBHOST/Arch; construct-only and explicit
+  `process.exit(0)` micro-tests exit cleanly there). The app's
+  lifecycle therefore keeps its shutdown flush timer referenced
+  so explicit `process.exit` preempts the drain. The shipped SMB
+  test is construction-only for this reason; live SMB operations
+  themselves pass (`filehost-check-full` all-ok).
+
+---
+
 Date/Time: 2026-12-15 11:22 AM
 Developer: Kaori
 ATTN: Geo

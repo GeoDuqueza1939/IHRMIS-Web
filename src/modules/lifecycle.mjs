@@ -127,7 +127,10 @@ export default class lifecycle {
             // command appeared to do nothing). Give pending log writes a
             // brief tick to flush, then exit explicitly.
             process.exitCode = exitCode;
-            setTimeout(() => process.exit(exitCode), 50).unref?.();
+            // Keep the timer referenced: after libsmbclient use, natural
+            // event-loop drain can segfault in koffi teardown; the explicit
+            // process.exit above preempts it (verified on WEBHOST).
+            setTimeout(() => process.exit(exitCode), 50);
         }
     }
 

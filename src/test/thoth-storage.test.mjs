@@ -75,17 +75,18 @@ describe('local storage driver', () => {
 });
 
 describe('smb driver construction', () => {
-    it('builds a UNC share string (no "share is not valid" constructor error)', async () => {
+    it('constructs from separate host/share with full-stream reads', async () => {
         const smb = await createThothDriver('smb', {
             host: '127.0.0.1',
-            port: 59998,
+            port: 445,
             share: 'ihrmis-resources',
             username: 'ihrmis-filehost',
             password: 'test-password',
         });
-        const result = await smb.probe({ full: false });
-        assert.equal(result.portOk, false);
-        assert.equal(result.rootOk, false);
-        assert.doesNotMatch(String(result.error?.message || ''), /share is not valid/);
+        assert.equal(smb.backend, 'smb');
+        assert.equal(smb.capabilities.rangeReads, false);
+        // No network probe here: live SMB is verified via filehost-check
+        // against FILEHOST (libsmbclient teardown after refused
+        // connections can crash a naturally-exiting test process).
     });
 });
