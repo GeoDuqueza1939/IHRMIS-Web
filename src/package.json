@@ -21,7 +21,7 @@
   "type": "module",
   "main": "ihrmis-server.mjs",
   "scripts": {
-    "start": "node ihrmis-server.mjs",
+    "start": "node --openssl-legacy-provider ihrmis-server.mjs",
     "test": "node --test test/"
   },
   "dependencies": {
