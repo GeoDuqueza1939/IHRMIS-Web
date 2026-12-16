@@ -80,7 +80,8 @@ a{color:var(--blue);text-decoration:none}button{font-family:inherit;cursor:point
 .s-nav button:hover{background:rgba(255,255,255,.1);color:#fff}.s-nav button.active{background:linear-gradient(180deg,var(--gold-light),var(--gold));color:var(--navy-dark)}
 .s-nav button.sub{padding-left:1.6rem;font-weight:400;font-size:.78rem;color:#b9cde6}.s-nav button.sub.active{color:var(--navy-dark)}
 .topbar{position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.7rem 1.4rem;background:#fff;border-bottom:1px solid var(--line)}
-.user-btn{display:flex;align-items:center;gap:.55rem;background:none;border:none;padding:.3rem;border-radius:999px}.avatar{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem;color:#fff;background:linear-gradient(135deg,var(--navy),var(--blue))}
+.user-btn{display:flex;align-items:center;gap:.55rem;background:none;border:none;padding:.3rem;border-radius:999px;cursor:pointer}.avatar{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem;color:#fff;background:linear-gradient(135deg,var(--navy),var(--blue))}
+.user-menu-wrap{position:relative}.user-menu{position:absolute;right:0;top:calc(100% + .5rem);min-width:190px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 28px rgba(14,58,109,.16);padding:.4rem;display:none;z-index:60}.user-menu.open{display:block}.user-menu a{display:block;padding:.55rem .7rem;border-radius:7px;color:var(--navy);text-decoration:none;font-size:.85rem}.user-menu a:hover{background:#eef3fa}
 .main{flex:1;min-width:0;display:flex;flex-direction:column}
 .wrap{width:100%;max-width:1120px;margin:0 auto;padding:1.4rem clamp(1rem,3vw,2rem) 3rem}
 .hamb{display:none;border:1px solid var(--line);background:#fff;border-radius:9px;padding:.45rem .7rem;font-weight:700;color:var(--navy)}
@@ -152,7 +153,14 @@ a{color:var(--blue);text-decoration:none}button{font-family:inherit;cursor:point
 <div class="main">
 <header class="topbar">
 <div style="display:flex;align-items:center;gap:.7rem"><button class="hamb" onclick="document.getElementById('shell').classList.toggle('open')">☰</button><b style="color:var(--navy)">HRMO Console</b><span style="font-size:.78rem;color:var(--muted)">SDO Sto. Tomas</span></div>
-<div><button class="user-btn"><span class="avatar"><%= HRM.user.initial %></span><span style="text-align:left;line-height:1.2"><b style="display:block;font-size:.83rem"><%= HRM.user.name %></b><span style="font-size:.72rem;color:var(--muted)"><%= HRM.user.position %></span></span></button></div>
+<% if (typeof isSignedIn !== 'undefined' && isSignedIn) { %>
+<div class="user-menu-wrap"><button class="user-btn" id="user-menu-btn" aria-haspopup="menu" aria-expanded="false"><span class="avatar"><%= (email || HRM.user.name).trim().charAt(0).toUpperCase() || HRM.user.initial %></span><span style="text-align:left;line-height:1.2"><b style="display:block;font-size:.83rem"><%= email || HRM.user.name %></b><span style="font-size:.72rem;color:var(--muted)"><%= HRM.user.position %></span></span></button><div class="user-menu" id="user-menu" role="menu"><a href="<%= baseDir %>/aurora/myaccount" role="menuitem">My Account</a><a href="<%= baseDir %>/janus/logout" role="menuitem">Sign out</a></div></div>
+<script>
+(function(){var b=document.getElementById('user-menu-btn');var m=document.getElementById('user-menu');if(!b||!m)return;b.addEventListener('click',function(e){e.stopPropagation();var open=m.classList.toggle('open');b.setAttribute('aria-expanded',open?'true':'false')});document.addEventListener('click',function(){m.classList.remove('open');b.setAttribute('aria-expanded','false')});document.addEventListener('keydown',function(e){if(e.key==='Escape'){m.classList.remove('open');b.setAttribute('aria-expanded','false')}})})();
+</script>
+<% } else { %>
+<div><a class="user-btn" href="<%= baseDir %>/login?returnTo=<%= encodeURIComponent(baseDir + '/') %>" style="text-decoration:none"><span class="avatar"><%= HRM.user.initial %></span><span style="text-align:left;line-height:1.2"><b style="display:block;font-size:.83rem">Sign in</b><span style="font-size:.72rem;color:var(--muted)">HRMO Console</span></span></a></div>
+<% } %>
 </header>
 <main class="wrap">
 <section class="section active" id="sec-dashboard">

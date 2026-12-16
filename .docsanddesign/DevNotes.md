@@ -40,6 +40,21 @@ Always treat SSH as a last resort to avoid exposing additional security issues.
 
 ---
 
+Date/Time: 2026-12-16 03:44 PM
+Developer: Kaori
+ATTN: Geo
+
+**UI wording convention: “Sign in / Sign out”.** All
+user-facing UI text uses the verb pair **Sign in / Sign out**
+(buttons, menu items, links, titles — e.g. “Sign in - IHRMIS”,
+“Sign in to apply”). Retained technical usage (not UI prose):
+route URLs (`/login`, `/janus/login`, `/janus/logout`), code
+identifiers and handlers, log/audit event names, CSS classes,
+and database fields. When adding new views, follow the verb
+pair in anything a user reads.
+
+---
+
 Date/Time: 2026-12-16 01:10 PM
 Developer: Kaori
 ATTN: Geo

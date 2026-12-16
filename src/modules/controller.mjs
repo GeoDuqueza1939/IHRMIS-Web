@@ -25,10 +25,14 @@ export default class controller {
         // for now; real data binding arrives with the EmRE loader.
         this.#router.get(config.baseDir, (req, res) => {
             this.#logger.info(`${req.method} ${req.url}`);
+            if (!req.session?.userId) {
+                const back = encodeURIComponent(req.originalUrl || `${config.baseDir}/`);
+                return res.redirect(`${config.baseDir}/login?returnTo=${back}`);
+            }
             if (req.session && !req.session.csrfToken) {
                 req.session.csrfToken = crypto.randomBytes(32).toString('hex');
             }
-            res.render('main2', {
+            res.render('main', {
                 baseDir: config.baseDir, name: '',
                 isSignedIn: !!req.session?.userId,
                 email: req.session?.email || '',
@@ -81,10 +85,22 @@ export default class controller {
         const url = `${config.baseDir}/aurora`;
         const render = (req, res) => {
             this.#logger.info(`${req.method} ${req.url}`);
-            res.render('ssp3', { baseDir: config.baseDir });
+            res.render('ssp', { baseDir: config.baseDir });
         };
         this.#router.get(url, render);
         this.#router.post(url, render);
+
+        const accountUrl = `${url}/myaccount`;
+        const renderAccount = (req, res) => {
+            this.#logger.info(`${req.method} ${req.url}`);
+            if (!req.session?.userId) {
+                const back = encodeURIComponent(req.originalUrl || accountUrl);
+                return res.redirect(`${config.baseDir}/login?returnTo=${back}`);
+            }
+            return res.redirect(`${config.baseDir}/janus/account`);
+        };
+        this.#router.get(accountUrl, renderAccount);
+        this.#router.post(accountUrl, renderAccount);
     }
 
     #setupEmreRoutes() {
@@ -93,7 +109,7 @@ export default class controller {
             this.#logger.info(`${req.method} ${req.url}`);
             // employee binding (loader) comes with EmRE; the view tolerates
             // an undefined employee and shows placeholder data meanwhile.
-            res.render('emre1', { baseDir: config.baseDir, empno: req.params.empno, employee: undefined });
+            res.render('emre', { baseDir: config.baseDir, empno: req.params.empno, employee: undefined });
         };
         this.#router.get(`${url}/:empno`, render);
         this.#router.post(`${url}/:empno`, render);

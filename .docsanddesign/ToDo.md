@@ -193,6 +193,21 @@ Transitions, 05 Permission Matrix, 06 Event Catalog).
       view; document-request workflows last
 - [ ] **Employee Records (EmRE)** (priority) — real employee data loader,
       search page, layouts bound to live DB rows
+- [ ] **EmRE view guard** (HIGH priority) — `/ihrmis/emre/view/:empno`
+      currently renders signed-out; add HRMO/session guard before real
+      employee data is bound to `emre1`
+- [ ] **Test data — fictional personal/employee records** (HIGH priority)
+      — create fictional person/employee dataset (with Copilot-Phyllis
+      assistance); no real PII in the repo
+- [ ] **Test data — organizational dataset** (HIGH priority) — compile
+      actual test organizational data (org units, plantilla items,
+      positions, stations, etc.) matching the fictional personal data
+- [ ] **Import test dataset into the database** (HIGH priority) — load
+      both datasets into DBHOST via the model/insert tooling so EmRE
+      loader/search can bind to live rows
+- [ ] **EmRE data standards** (HIGH priority) — define/standardize EmRE
+      data entry conventions (formats, code lists, required fields)
+      before real records are encoded
 - [ ] **Time and Attendance** — module and views (lowered priority
       2026-12-14: Business Rules specs incomplete for HRM processes)
 - [ ] **Workload Management** — module and views

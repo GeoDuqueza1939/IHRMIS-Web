@@ -20,12 +20,12 @@
     <% if (typeof isSignedIn !== 'undefined' && isSignedIn) { %>
       <p>Signed in as <strong><%= email %></strong></p>
       <p>
-        <a class="btn" href="<%= baseDir %>/janus/logout">Logout</a>
+        <a class="btn" href="<%= baseDir %>/janus/logout">Sign out</a>
         <a class="btn secondary" href="<%= baseDir %>/janus/account">My account</a>
       </p>
     <% } else { %>
       <p>You are not signed in.</p>
-      <p><a class="btn" href="<%= baseDir %>/janus/login">Login</a></p>
+      <p><a class="btn" href="<%= baseDir %>/janus/login">Sign in</a></p>
     <% } %>
   </main>
 

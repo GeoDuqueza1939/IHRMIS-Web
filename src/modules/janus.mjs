@@ -154,18 +154,41 @@ export default class janus {
         }
     }
 
+    /** Validates an in-app return path (local path only, no open redirect). */
+    #safeReturnTo(value) {
+        const base = config.baseDir || '/ihrmis';
+        const raw = String(value || '').trim();
+        if (!raw || raw.startsWith('//') || raw.includes('://') || raw.includes('\\')) return `${base}/`;
+        let candidate = raw.startsWith('/') ? raw : `/${raw}`;
+        try { candidate = decodeURIComponent(candidate); } catch { return `${base}/`; }
+        if (candidate.startsWith('//') || candidate.includes('://') || candidate.includes('\\')) return `${base}/`;
+        if (candidate.startsWith(`${base}/janus/`)) return `${base}/`;
+        const [pathname] = candidate.split(/[?#]/);
+        if (!pathname.startsWith(`${base}/`) && pathname !== base) return `${base}/`;
+        return candidate;
+    }
+
+    /** Returns the post-login redirect target (explicit returnTo or session). */
+    #postLoginTarget(req, explicit = null) {
+        return this.#safeReturnTo(explicit || req?.session?.returnTo || `${config.baseDir}/`);
+    }
+
     #setupRoutes() {
         if (!this.#controller) return;
         const b = this.#janus_url;
         const renderLogin = (req, res) => {
             this.#logger?.info(`JANUS login page: ${req.method} ${req.url}`);
-            res.render('login31', {
+            if (req.query?.returnTo && req.session) {
+                req.session.returnTo = this.#safeReturnTo(req.query.returnTo);
+            }
+            res.render('login', {
                 baseDir: config.baseDir,
                 username: req.body?.username || '',
                 password: '',
                 error: '',
                 warning: '',
                 csrfToken: this.#ensureCsrf(req),
+                returnTo: this.#safeReturnTo(req.query?.returnTo || req.session?.returnTo || ''),
             });
         };
         const passport = (provider) => this.#handleOAuthStart.bind(this, provider);
@@ -176,7 +199,7 @@ export default class janus {
             legacyHeaders: false,
             handler: (req, res) => {
                 this.#logger?.warn(`JANUS login rate-limited: ${req.ip || 'unknown ip'}`);
-                res.status(429).render('login31', {
+                res.status(429).render('login', {
                     baseDir: config.baseDir,
                     username: normalizeEmail(req.body?.username),
                     password: '',
@@ -193,7 +216,7 @@ export default class janus {
             this.#controller.addCustomRoute('get', `${config.baseDir}/login`, renderLogin);
             this.#controller.addCustomRoute('post', `${config.baseDir}/login`, (req, res) => loginLimiter(req, res, () => this.#handleEmailLogin(req, res)));
             this.#controller.addCustomRoute('get', `${b}/logout`, this.#handleLogout.bind(this));
-            this.#controller.addCustomRoute('get', `${b}/signup`, (req, res) => res.render('login31', {
+            this.#controller.addCustomRoute('get', `${b}/signup`, (req, res) => res.render('login', {
                 baseDir: config.baseDir, username: '', password: '', error: '', warning: 'Signup uses email verification (pending SMTP config).',
                 csrfToken: this.#ensureCsrf(req),
             }));
@@ -202,7 +225,7 @@ export default class janus {
             this.#controller.addCustomRoute('get', `${b}/auth/ms365`, passport('ms365'));
             this.#controller.addCustomRoute('get', `${b}/auth/google/callback`, this.#handleOAuthCallback.bind(this, 'google'));
             this.#controller.addCustomRoute('get', `${b}/auth/ms365/callback`, this.#handleOAuthCallback.bind(this, 'ms365'));
-            this.#controller.addCustomRoute('get', `${b}/forgot`, (req, res) => res.render('login31', {
+            this.#controller.addCustomRoute('get', `${b}/forgot`, (req, res) => res.render('login', {
                 baseDir: config.baseDir, username: '', password: '', error: '', warning: 'Password reset via email link (pending SMTP config).',
                 csrfToken: this.#ensureCsrf(req),
             }));
@@ -235,10 +258,11 @@ export default class janus {
     }
 
     #renderLogin(req, res, status, { username = '', error = '', warning = '' } = {}) {
-        return res.status(status).render('login31', {
+        return res.status(status).render('login', {
             baseDir: config.baseDir,
             username, password: '', error, warning,
             csrfToken: this.#ensureCsrf(req),
+            returnTo: this.#safeReturnTo(req?.session?.returnTo || ''),
         });
     }
 
@@ -404,6 +428,7 @@ export default class janus {
             this.#logger?.warn(`JANUS lockout reset failed: ${err.message}`);
         }
         const persistent = req.body?.remember === 'on';
+        const target = this.#postLoginTarget(req, req.body?.returnTo);
         await new Promise((resolve) => req.session.regenerate(() => resolve()));
         req.session.userId = Number(user.userId);
         req.session.provider = OAUTH_PROVIDER.local;
@@ -415,7 +440,7 @@ export default class janus {
         if (persistent) req.session.cookie.maxAge = config.janus.persistentSessionMaxAgeMs;
         await this.#logEvent(user.userId, USER_EVENT_TYPE.loginSuccess, 'Email sign-in successful.', req);
         this.#logger?.info(`JANUS email-login success: ${username} (userId=${user.userId})`);
-        return res.redirect(`${config.baseDir}/`);
+        return res.redirect(target);
     }
 
     async #handleLogout(req, res) {
@@ -511,6 +536,7 @@ export default class janus {
                 return this.#renderLogin(req, res, 403, { error: 'Please sign in with your DepEd Microsoft 365 account.' });
             }
             const resolved = await this.verifyOAuthUser(email, { ...claims, sub: subject }, provider, req);
+            const target = this.#postLoginTarget(req);
             await new Promise((resolve) => req.session.regenerate(() => resolve()));
             req.session.userId = Number(resolved.userId);
             req.session.provider = resolved.providerId;
@@ -521,7 +547,7 @@ export default class janus {
             delete req.session.csrfToken;
             await this.#logEvent(resolved.userId, USER_EVENT_TYPE.loginSuccess, `OAuth sign-in successful (${provider}).`, req);
             this.#logger?.info(`JANUS OAuth login success: ${email} via ${provider} (userId=${resolved.userId})`);
-            return res.redirect(`${config.baseDir}/`);
+            return res.redirect(target);
         } catch (err) {
             if (err instanceof oidc.AuthorizationResponseError) {
                 this.#logger.warn(`JANUS SSO callback error (${provider}): ${err.error} ${err.error_description || ''}`);
