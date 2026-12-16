@@ -82,6 +82,18 @@ const config = {
         webAllowedHosts: String(process.env.IHRMIS_WEB_RESOURCE_ALLOWED_HOSTS || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean),
     },
 
+    framing: {
+        // Which responses may be embedded in same-origin IFRAMEs. Helmet
+        // defaults everything to frame-ancestors 'none'; matching requests
+        // are relaxed to 'self' (see ihrmis.mjs).
+        //   mode: 'allowlist' (default; only frameAllow prefixes) |
+        //         'all' (development: every view frameable for previews)
+        mode: process.env.IHRMIS_FRAME_MODE || 'allowlist',
+        // Comma-separated URL path prefixes, e.g. "/ihrmis/test/,/ihrmis/emre/"
+        allow: String(process.env.IHRMIS_FRAME_ALLOW || `${process.env.IHRMIS_BASE_DIR || '/ihrmis'}/test/`)
+            .split(',').map((s) => s.trim()).filter(Boolean),
+    },
+
     oidc: {
         google: {
             clientId: process.env.IHRMIS_GOOGLE_CLIENT_ID || '',

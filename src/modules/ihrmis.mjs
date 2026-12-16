@@ -90,6 +90,24 @@ export default class ihrmis_app {
             },
             crossOriginEmbedderPolicy: false,
         }));
+        // Framing relaxations (config.framing): helmet set frame-ancestors
+        // 'none' above; for frameable requests rewrite it to 'self' so
+        // same-origin IFRAME previews/embeds work while everything else
+        // stays clickjacking-protected. Dev mode ('all') relaxes every
+        // view; allowlist mode relaxes only the configured path prefixes.
+        this.#app.use((_req, res, next) => {
+            const framing = config.framing || {};
+            const frameable = framing.mode === 'all'
+                || (framing.allow || []).some((prefix) => _req.path.startsWith(prefix));
+            if (frameable) {
+                const csp = res.getHeader('Content-Security-Policy');
+                if (typeof csp === 'string') {
+                    res.setHeader('Content-Security-Policy', csp.replace(/frame-ancestors\s+'none'/, "frame-ancestors 'self'"));
+                }
+                res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+            }
+            next();
+        });
         if (!config.janus.sessionSecret) {
             this.#logger.warn('IHRMIS_SESSION_SECRET is not set — using an insecure dev fallback secret. Set it before any real deployment.');
         }
