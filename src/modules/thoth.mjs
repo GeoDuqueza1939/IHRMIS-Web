@@ -119,13 +119,15 @@ function shellQuote(s) {
     return `'${String(s).replace(/'/g, `'\\''`)}'`;
 }
 
-/** Promisifies a callback-style SMB2 client method (tolerates promise APIs). */
-function smbCall(fn) {
+/** Promisifies a callback-style SMB2 client method (tolerates promise APIs, times out). */
+function smbCall(fn, timeoutMs = 15000) {
     return new Promise((resolve, reject) => {
         let settled = false;
+        const timer = setTimeout(() => done(new Error(`SMB operation timed out after ${timeoutMs}ms`)), timeoutMs);
         const done = (err, val) => {
             if (settled) return;
             settled = true;
+            clearTimeout(timer);
             if (err) reject(err);
             else resolve(val);
         };
@@ -534,6 +536,25 @@ export class Thoth_SmbDriver {
         return this.client;
     }
 
+    /** Drops the cached client so the next operation reconnects from scratch. */
+    #invalidateClient() {
+        try {
+            const result = this.client?.disconnect?.();
+            if (result && typeof result.catch === 'function') result.catch(() => {});
+        } catch { /* ignore */ }
+        this.client = null;
+    }
+
+    /** Runs an SMB operation, invalidating the cached client on any failure. */
+    async #call(operation) {
+        try {
+            return await smbCall(operation);
+        } catch (err) {
+            this.#invalidateClient();
+            throw err;
+        }
+    }
+
     /** Normalizes a storage key to a share-relative SMB path. */
     #remote(key) {
         return String(key).replace(/^\/+/, '');
@@ -558,7 +579,7 @@ export class Thoth_SmbDriver {
         await this.#ensureDir(client, remote);
         const data = await fs.promises.readFile(localPath);
         if (typeof client.writeFile === 'function') {
-            await smbCall((cb) => client.writeFile(remote, data, cb));
+            await this.#call((cb) => client.writeFile(remote, data, cb));
         } else {
             throw new Error('smb client has no writeFile');
         }
@@ -573,11 +594,11 @@ export class Thoth_SmbDriver {
         const to = this.#remote(finalKey);
         await this.#ensureDir(client, to);
         if (typeof client.rename === 'function') {
-            await smbCall((cb) => client.rename(from, to, cb));
+            await this.#call((cb) => client.rename(from, to, cb));
         } else {
-            const data = await smbCall((cb) => client.readFile(from, cb));
-            await smbCall((cb) => client.writeFile(to, data, cb));
-            await smbCall((cb) => client.unlink(from, cb));
+            const data = await this.#call((cb) => client.readFile(from, cb));
+            await this.#call((cb) => client.writeFile(to, data, cb));
+            await this.#call((cb) => client.unlink(from, cb));
         }
         return finalKey;
     }
@@ -588,7 +609,7 @@ export class Thoth_SmbDriver {
         if (typeof client.createReadStream === 'function') {
             return client.createReadStream(this.#remote(key), { start, end });
         }
-        const data = await smbCall((cb) => client.readFile(this.#remote(key), cb));
+        const data = await this.#call((cb) => client.readFile(this.#remote(key), cb));
         const buf = Buffer.isBuffer(data) ? data : Buffer.from(String(data));
         return Readable.from([buf.subarray(start || 0, end != null ? end + 1 : undefined)]);
     }
@@ -596,14 +617,14 @@ export class Thoth_SmbDriver {
     /** Deletes an object if present; missing keys are not an error. */
     async delete(key) {
         const client = await this.#connect();
-        if (await this.exists(key)) await smbCall((cb) => client.unlink(this.#remote(key), cb));
+        if (await this.exists(key)) await this.#call((cb) => client.unlink(this.#remote(key), cb));
     }
 
     /** Reports whether an object exists. */
     async exists(key) {
         try {
             const client = await this.#connect();
-            return !!(await smbCall((cb) => client.exists(this.#remote(key), cb)));
+            return !!(await this.#call((cb) => client.exists(this.#remote(key), cb)));
         } catch {
             return false;
         }
@@ -612,7 +633,7 @@ export class Thoth_SmbDriver {
     /** Returns object metadata (size). */
     async stat(key) {
         const client = await this.#connect();
-        const result = await smbCall((cb) => client.stat(this.#remote(key), cb));
+        const result = await this.#call((cb) => client.stat(this.#remote(key), cb));
         return { size: Number(result?.size ?? result ?? 0) };
     }
 
@@ -623,11 +644,11 @@ export class Thoth_SmbDriver {
         const to = this.#remote(newKey);
         await this.#ensureDir(client, to);
         if (typeof client.rename === 'function') {
-            await smbCall((cb) => client.rename(from, to, cb));
+            await this.#call((cb) => client.rename(from, to, cb));
         } else {
-            const data = await smbCall((cb) => client.readFile(from, cb));
-            await smbCall((cb) => client.writeFile(to, data, cb));
-            await smbCall((cb) => client.unlink(from, cb));
+            const data = await this.#call((cb) => client.readFile(from, cb));
+            await this.#call((cb) => client.writeFile(to, data, cb));
+            await this.#call((cb) => client.unlink(from, cb));
         }
         return newKey;
     }
@@ -642,7 +663,7 @@ export class Thoth_SmbDriver {
     /** Checks share reachability by listing the share root. */
     async healthCheck() {
         const client = await this.#connect();
-        await smbCall((cb) => client.readdir('.', cb));
+        await this.#call((cb) => client.readdir('.', cb));
     }
 
     /** Capability probe: port, authenticated share access, optional full exercise. */
@@ -654,7 +675,7 @@ export class Thoth_SmbDriver {
         };
         try {
             const client = await this.#connect();
-            await smbCall((cb) => client.readdir('.', cb));
+            await this.#call((cb) => client.readdir('.', cb));
             result.auth.password = { attempted: true, ok: true, error: null };
             result.rootOk = true;
         } catch (err) {

@@ -55,9 +55,15 @@ export default class lifecycle {
                     void (async () => {
                         try {
                             console.log(`\n[THOTH] running ${full ? 'full ' : ''}check…`);
-                            const lines = await this.#filehostCheck?.(full);
-                            for (const line of lines || []) console.log(line);
-                            if (!lines?.length) console.log('\n[THOTH] no storage check configured\n');
+                            let streamed = false;
+                            const lines = await this.#filehostCheck?.(full, (line) => {
+                                streamed = true;
+                                console.log(line);
+                            });
+                            if (!streamed) {
+                                for (const line of lines || []) console.log(line);
+                                if (!lines?.length) console.log('\n[THOTH] no storage check configured\n');
+                            }
                         } catch (err) {
                             console.log(`\n[THOTH] check failed: ${err.message}\n`);
                         }

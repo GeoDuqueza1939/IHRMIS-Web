@@ -336,15 +336,20 @@ export default class seshat {
      * Probes every configured driver (port, auth matrix, repository marker)
      * and, when full=true, exercises write/read/copy/edit/rename/delete in an
      * isolated `.thoth/health/<instance>/<run-id>/` namespace. Logs [THOTH]
-     * lines (unless quiet=true, for REPL display), updates cached health,
-     * and returns the lines for CLI display. Never throws for driver failures.
+     * lines (unless quiet=true, for REPL display; onLine, when given,
+     * receives each line as it happens), updates cached health, and
+     * returns the lines for CLI display. Never throws for driver failures.
      */
-    async runThothCapabilityChecks({ full = false, quiet = false } = {}) {
+    async runThothCapabilityChecks({ full = false, quiet = false, onLine = null } = {}) {
         if (this.#checksRunning) return ['[THOTH] capability checks already running…'];
         this.#checksRunning = true;
         const lines = [];
         const say = (line, level = 'info') => {
             lines.push(line);
+            if (onLine) {
+                try { onLine(line); } catch { /* display only */ }
+                return;
+            }
             if (quiet) return;
             if (level === 'error') this.#logger?.error(line);
             else if (level === 'warn') this.#logger?.warn(line);
