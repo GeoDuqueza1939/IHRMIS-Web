@@ -184,10 +184,10 @@ Transitions, 05 Permission Matrix, 06 Event Catalog).
       driver live-tested; SMB + SSH `filehost-check-full` ops passed
       2026-12-16 on `@openinc/smb-client` / libsmbclient; empty-shard
       pruning done — opportunistic on delete + manual `filehost-prune
-      [-dry]` REPL, live verification pending; orphan-*file*
-      reconciliation sweep deferred — see DevNotes 2026-12-16; SFTP
-      full-exercise "No response from server" is a separate
-      follow-up), upload/download/update/delete API (E2E smoke passed
+      [-dry]` REPL, live-verified; orphan-*file* reconciliation sweep
+      deferred — see DevNotes 2026-12-16; SFTP full-exercise fixed
+      2026-12-16 (shared-client disconnect on stream close)), 
+      upload/download/update/delete API (E2E smoke passed
       2026-12-16), streaming `/res/:id`, cleanup worker over
       `Resource_Storage_Operation`, temporary test panel on the main
       view; document-request workflows last
@@ -203,6 +203,25 @@ Transitions, 05 Permission Matrix, 06 Event Catalog).
 - [ ] **Teams / Tags** — module and views (as needed by the suites above)
 - [ ] Extend the Business Rules bundle to cover the HRM processes it does not
       yet cover (noted in `b21103e`)
+
+### Module naming + portability (low priority — unless a stumbling block to
+the main-view design pick)
+
+- [ ] **Rename modules to the naming theme** — `server`, `lifecycle`,
+      `user-session-store`, `config`, and `controller` modules → thematic
+      names consistent with ARGUS/NABU/JANUS/SESHAT/THOTH
+- [ ] **Make modules portable** (transferable to other projects without
+      modification; may entail moving configuration/control variables into
+      `config.mjs` and some code into `ihrmis`/`controller`):
+  - [ ] **ARGUS** — logging
+  - [ ] **SESHAT/THOTH** — digital resource manager (independent of NABU
+        and other modules)
+  - [ ] **NABU** — database manager (with SESHAT/THOTH as dependencies)
+  - [ ] **JANUS** — shall eventually become a minimalistic OAuth provider
+- [ ] **Linux/Windows web-host portability audit** — audit the codebase
+      (paths, native deps, shell assumptions) so modules run on either OS
+- [ ] **`tools/setup-dbhost.mjs`** — assist the system admin in setting up
+      the database host machine (DBHOST counterpart to `setup-filehost.mjs`)
 
 ---
 

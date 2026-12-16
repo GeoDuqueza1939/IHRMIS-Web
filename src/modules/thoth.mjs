@@ -466,11 +466,11 @@ export class Thoth_SftpDriver {
     /** Opens a read stream for an object, optionally ranged. */
     async openReadStream(key, { start, end } = {}) {
         const client = await this.#connect();
-        const stream = client.createReadStream(this.#remote(key), { start, end });
-        const cleanup = () => { this.#disconnectQuiet(); };
-        stream.on('close', cleanup);
-        stream.on('error', cleanup);
-        return stream;
+        // Do not disconnect the shared client on stream close/error: the
+        // session is cached for reuse, and ending it makes the next
+        // operation fail with "No response from server" (exerciseDriver
+        // reads mid-sequence). Callers must consume/destroy streams.
+        return client.createReadStream(this.#remote(key), { start, end });
     }
 
     /** Deletes an object if present; missing keys are not an error. */

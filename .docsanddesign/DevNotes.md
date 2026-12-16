@@ -65,6 +65,18 @@ retained `fallback_path`), and enqueue `deleteOrphan` /
 `reconcile` operations (model types and nullable
 `Resource_Storage_Operation.resourceId` already exist for this).
 
+**SFTP full-exercise failure fixed (2026-12-16).** Light checks
+passed but `filehost-check-full` died with "No response from
+server" after the read step: `Thoth_SftpDriver.openReadStream`
+ended the **shared cached client** on stream close/error, so
+the next operation reused a dead session. The disconnect
+handler is removed (streams don't own the connection; callers
+consume them via `pipeline`/iteration). Verified live against
+FILEHOST through the driver: create/move/read/copy/edit/
+rename/delete all pass. Network health at the time was clean
+(0% loss, ~6ms both directions over Tailscale), ruling out the
+intermittent-link problem.
+
 ---
 
 Date/Time: 2026-12-16 09:49 AM
