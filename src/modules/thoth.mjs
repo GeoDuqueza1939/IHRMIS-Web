@@ -520,10 +520,12 @@ export class Thoth_SmbDriver {
     async #connect() {
         if (this.client) return this.client;
         const { default: SMB2 } = await import('@marsaud/smb2');
+        // @marsaud/smb2 parses the host out of a UNC share string
+        // (\\host\share) and ignores a separate host option.
+        const shareName = String(this.cfg.share || '').replace(/^\\+/, '').replace(/\/+$/, '');
         this.client = new SMB2({
-            host: this.cfg.host,
             port: Number(this.cfg.port) || 445,
-            share: String(this.cfg.share || '').replace(/^\//, ''),
+            share: `\\\\${this.cfg.host}\\${shareName}`,
             username: this.cfg.username,
             password: this.cfg.password,
             domain: this.cfg.domain || undefined,

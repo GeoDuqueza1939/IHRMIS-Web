@@ -233,6 +233,27 @@ export default class seshat {
         return Boolean(s.keyPath || s.password);
     }
 
+    /** Returns the display target (username plus UNC/URI path) for a backend. */
+    #driverTarget(backend) {
+        const cfg = this.#driverConfig(backend);
+        switch (backend) {
+            case 'local':
+                return `target:${cfg.rootDir}`;
+            case 'smb': {
+                const shareName = String(cfg.share || '').replace(/^\\+/, '').replace(/\/+$/, '');
+                const user = cfg.domain ? `${cfg.domain}\\${cfg.username}` : cfg.username;
+                return `target:\\\\${cfg.host}\\${shareName} user:${user}`;
+            }
+            case 'sftp':
+            case 'ssh': {
+                const root = String(cfg.root || '').replace(/^\/+/, '');
+                return `target:${backend}://${cfg.username}@${cfg.host}:${cfg.port}/${root}`;
+            }
+            default:
+                return `target:${backend}`;
+        }
+    }
+
     /** Returns a cached THOTH driver instance for a backend. */
     async #driverFor(backend) {
         const key = String(backend || 'local').toLowerCase();
@@ -315,15 +336,16 @@ export default class seshat {
      * Probes every configured driver (port, auth matrix, repository marker)
      * and, when full=true, exercises write/read/copy/edit/rename/delete in an
      * isolated `.thoth/health/<instance>/<run-id>/` namespace. Logs [THOTH]
-     * lines, updates cached health, and returns the lines for CLI display.
-     * Never throws for individual driver failures.
+     * lines (unless quiet=true, for REPL display), updates cached health,
+     * and returns the lines for CLI display. Never throws for driver failures.
      */
-    async runThothCapabilityChecks({ full = false } = {}) {
+    async runThothCapabilityChecks({ full = false, quiet = false } = {}) {
         if (this.#checksRunning) return ['[THOTH] capability checks already running…'];
         this.#checksRunning = true;
         const lines = [];
         const say = (line, level = 'info') => {
             lines.push(line);
+            if (quiet) return;
             if (level === 'error') this.#logger?.error(line);
             else if (level === 'warn') this.#logger?.warn(line);
             else this.#logger?.info(line);
@@ -404,6 +426,7 @@ export default class seshat {
                         : `auth[key:${probe.auth?.key?.ok ? 'ok' : 'fail'} password:${probe.auth?.password?.ok ? 'ok' : 'fail'}]`,
                     `root:${probe.rootOk ? 'ok' : 'FAIL'}`,
                     `marker:${markerState}`,
+                    this.#driverTarget(backend),
                 ];
                 say(`[THOTH] ${label}: ${state} (${bits.join(' ')}${detail ? ` ${detail}` : ''}${opsText})`,
                     state === 'UNAVAILABLE' ? 'error' : warnings.length ? 'warn' : 'info');

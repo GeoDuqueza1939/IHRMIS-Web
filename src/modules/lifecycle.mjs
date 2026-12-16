@@ -54,6 +54,7 @@ export default class lifecycle {
                     const full = input.trim().toLowerCase() === 'filehost-check-full';
                     void (async () => {
                         try {
+                            console.log(`\n[THOTH] running ${full ? 'full ' : ''}check…`);
                             const lines = await this.#filehostCheck?.(full);
                             for (const line of lines || []) console.log(line);
                             if (!lines?.length) console.log('\n[THOTH] no storage check configured\n');

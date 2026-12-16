@@ -56,7 +56,7 @@ export default class ihrmis_app {
             logger: this.#logger,
             closeAll: () => this.#closeResources(),
             dbCheck: () => this.#nabu?.checkDbHealth(),
-            filehostCheck: (full) => this.#seshat?.runThothCapabilityChecks({ full })
+            filehostCheck: (full) => this.#seshat?.runThothCapabilityChecks({ full, quiet: true })
         });
 
         this.#nabu = new nabu({ logger: this.#logger });

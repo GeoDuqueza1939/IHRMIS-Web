@@ -73,3 +73,19 @@ describe('local storage driver', () => {
         await assert.rejects(() => driver.stat('../outside.txt'));
     });
 });
+
+describe('smb driver construction', () => {
+    it('builds a UNC share string (no "share is not valid" constructor error)', async () => {
+        const smb = await createThothDriver('smb', {
+            host: '127.0.0.1',
+            port: 59998,
+            share: 'ihrmis-resources',
+            username: 'ihrmis-filehost',
+            password: 'test-password',
+        });
+        const result = await smb.probe({ full: false });
+        assert.equal(result.portOk, false);
+        assert.equal(result.rootOk, false);
+        assert.doesNotMatch(String(result.error?.message || ''), /share is not valid/);
+    });
+});
