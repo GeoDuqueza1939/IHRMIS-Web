@@ -131,7 +131,7 @@ export default class ihrmis_app {
             },
         }));
 
-        this.#controller = new controller({ app: this.#app, logger: this.#logger });
+        this.#controller = new controller({ app: this.#app, logger: this.#logger, database: this.#nabu });
 
         // JANUS owns /janus/* auth + account routes (login31.ejs is canonical UI; login3.ejs kept as fallback).
         this.#janus = new janus(this);

@@ -7,11 +7,13 @@ export default class controller {
     #logger = null;
     #app = null;
     #router = null;
+    #database = null;
 
     // Constructor
-    constructor({ app, logger }) {
+    constructor({ app, logger, database = null }) {
         this.#logger = logger;
         this.#app = app;
+        this.#database = database;
         this.#setupRoutes();
     }
 
@@ -103,13 +105,43 @@ export default class controller {
         this.#router.post(accountUrl, renderAccount);
     }
 
+    /** Lists the caller's active role codes via NABU (empty on any failure). */
+    async #userRoles(userId) {
+        if (!this.#database || userId == null) return [];
+        try {
+            const [rows] = await this.#database.query(
+                'SELECT r.`code` FROM `User_Role` ur JOIN `Role` r ON r.`roleId` = ur.`roleId` '
+                + 'WHERE ur.`userId` = ? AND ur.`revoked_on` IS NULL '
+                + 'AND (ur.`effective_until` IS NULL OR ur.`effective_until` > NOW())',
+                [userId],
+            );
+            return (rows || []).map((r) => r.code);
+        } catch (err) {
+            this.#logger?.warn(`EmRE guard role check failed: ${err.message}`);
+            return [];
+        }
+    }
+
     #setupEmreRoutes() {
         const url = `${config.baseDir}/emre/view`;
-        const render = (req, res) => {
+        const render = async (req, res) => {
             this.#logger.info(`${req.method} ${req.url}`);
+            // Guard: signed-out -> login (with returnTo); signed-in without
+            // an HRMO/SYS_ADMIN role -> 403. (Permission-based RBAC later.)
+            if (!req.session?.userId) {
+                const back = encodeURIComponent(req.originalUrl || `${url}/${req.params.empno}`);
+                return res.redirect(`${config.baseDir}/login?returnTo=${back}`);
+            }
+            const roles = await this.#userRoles(req.session.userId);
+            if (!roles.includes('SYS_ADMIN') && !roles.includes('HRMO')) {
+                return res.status(403).render('error', {
+                    baseDir: config.baseDir, app_name: config.shortname, statusCode: 403,
+                    message: 'Access to employee records is limited to HRMO personnel.',
+                });
+            }
             // employee binding (loader) comes with EmRE; the view tolerates
             // an undefined employee and shows placeholder data meanwhile.
-            res.render('emre', { baseDir: config.baseDir, empno: req.params.empno, employee: undefined });
+            return res.render('emre', { baseDir: config.baseDir, empno: req.params.empno, employee: undefined });
         };
         this.#router.get(`${url}/:empno`, render);
         this.#router.post(`${url}/:empno`, render);
