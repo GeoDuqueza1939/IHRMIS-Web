@@ -1,5 +1,5 @@
 -- Schema generated from /home/geovaniduqueza1939/Code/GitHub/IHRMIS-Web-sdo/.docsanddesign/DB-ERD.mwb
--- by tools/mwb-ddl.mjs on 2026-12-17T01:59:04.162Z
+-- by tools/mwb-ddl.mjs on 2026-12-17T02:40:06.641Z
 -- DO NOT hand-edit: the .mwb model is the source of truth; regenerate.
 
 CREATE DATABASE IF NOT EXISTS `IHRMIS` CHARACTER SET utf8 COLLATE utf8_general_ci;
@@ -1777,14 +1777,6 @@ CREATE TABLE `Identification` (
   CONSTRAINT `fk_Identification_ENUM_ID_Type1` FOREIGN KEY (`id_type`) REFERENCES `ENUM_ID_Type` (`id_type`) ON DELETE RESTRICT ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci;
 
-CREATE TABLE `Implementing_Unit` (
-  `implementing_unitId` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  `orgId` BIGINT UNSIGNED NULL,
-  PRIMARY KEY (`implementing_unitId`),
-  KEY `fk_Implementing_Unit_Organization1_idx` (`orgId`),
-  CONSTRAINT `fk_Implementing_Unit_Organization1` FOREIGN KEY (`orgId`) REFERENCES `Organization` (`orgId`) ON DELETE RESTRICT ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci COMMENT='For DepEd only';
-
 CREATE TABLE `Membership` (
   `membershipId` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `role` VARCHAR(255) NOT NULL,
@@ -1879,6 +1871,15 @@ CREATE TABLE `Remittance_Entity` (
   CONSTRAINT `fk_Remittance_Entity_Organization1` FOREIGN KEY (`orgId`) REFERENCES `Organization` (`orgId`) ON DELETE RESTRICT ON UPDATE CASCADE,
   CONSTRAINT `fk_Remittance_Entity_ENUM_Remittance_Entity_Type1` FOREIGN KEY (`remittance_entity_type`) REFERENCES `ENUM_Remittance_Entity_Type` (`remittance_entity_type`) ON DELETE RESTRICT ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci COMMENT='In case of rename, acquisition, or merger that causes changes in deduction_code and/or entity_name, add a new deduction code.';
+
+CREATE TABLE `School` (
+  `schoolId` BIGINT UNSIGNED NOT NULL,
+  `orgId` BIGINT UNSIGNED NULL,
+  `implementing_unit` BOOLEAN NOT NULL DEFAULT 0,
+  PRIMARY KEY (`schoolId`),
+  KEY `fk_School_Organization1_idx` (`orgId`),
+  CONSTRAINT `fk_School_Organization1` FOREIGN KEY (`orgId`) REFERENCES `Organization` (`orgId`) ON DELETE RESTRICT ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci COMMENT='For DepEd only';
 
 CREATE TABLE `Special_Skill` (
   `skillId` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
