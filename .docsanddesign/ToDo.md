@@ -202,6 +202,10 @@ Transitions, 05 Permission Matrix, 06 Event Catalog).
 - [ ] **Test data — organizational dataset** (HIGH priority) — compile
       actual test organizational data (org units, plantilla items,
       positions, stations, etc.) matching the fictional personal data
+      *(2026-12-17: orgs/schools/positions/PPST/QS drafts cleaned +
+      load-verified in `db/for_review/cleaned/` (consolidated
+      `00-import-all.sql`) — see its README; plantilla/station data
+      still to compile)*
 - [ ] **Import test dataset into the database** (HIGH priority) — load
       both datasets into DBHOST via the model/insert tooling so EmRE
       loader/search can bind to live rows
