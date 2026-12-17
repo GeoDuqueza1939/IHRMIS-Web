@@ -1,5 +1,5 @@
--- Schema generated from .docsanddesign/DB-ERD.mwb
--- by tools/mwb-ddl.mjs on 2026-12-15T03:02:56.417Z
+-- Schema generated from /home/geovaniduqueza1939/Code/GitHub/IHRMIS-Web-sdo/.docsanddesign/DB-ERD.mwb
+-- by tools/mwb-ddl.mjs on 2026-12-17T01:59:04.162Z
 -- DO NOT hand-edit: the .mwb model is the source of truth; regenerate.
 
 CREATE DATABASE IF NOT EXISTS `IHRMIS` CHARACTER SET utf8 COLLATE utf8_general_ci;
@@ -1498,7 +1498,7 @@ CREATE TABLE `Duty` (
   `description` LONGTEXT NULL,
   `parent_dutyId` BIGINT UNSIGNED NULL,
   `kraId` BIGINT UNSIGNED NULL,
-  `ppst_indicator` VARCHAR(10) NOT NULL,
+  `ppst_indicator` VARCHAR(10) NULL,
   PRIMARY KEY (`dutyId`),
   KEY `fk_SELF1_idx` (`parent_dutyId`),
   KEY `fk_Duty_KRA_Domain1_idx` (`kraId`),
