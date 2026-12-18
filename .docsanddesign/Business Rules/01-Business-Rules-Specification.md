@@ -62,6 +62,23 @@ BR-ORG-001 through BR-ORG-003
 
 BR-EMP-001 through BR-EMP-005
 
+Eligibility-type codes (`ENUM_Eligibility_Type.eligibility_type`, SMALLINT
+UNSIGNED) follow internal IHRMIS ranges — these are project conventions,
+not official CSC classification codes:
+
+| Range | Classification |
+|---|---|
+| 100–199 | First-level and related special eligibilities |
+| 500–599 | Second-level and related special eligibilities |
+| 600–899 | RA 1080 and profession-specific eligibilities |
+| 1000–1099 | Career Executive Service eligibilities |
+
+Seeded base codes: 0 None, 100 Career Sub-Professional, 101 Barangay
+Official, 500 Career Professional, 501 Honor Graduate, 600 RA 1080
+(general), 1000 Career Executive Service. New eligibility codes are
+allocated inside the matching range; the range convention lives here,
+not in the seed-row descriptions.
+
 ---
 
 # 9. Recruitment and Selection

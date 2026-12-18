@@ -30,6 +30,62 @@
 
 ---
 
+Date/Time: 2026-12-18 03:35 PM
+Developer: Kaori
+
+The six `ENUM_Eligibility_Type` range-base seeds referenced in the table
+comment (100 Career Sub-Professional / CS Sub-Pro, 101 Barangay Official,
+500 Career Professional / CS Pro, 501 Honor Graduate, 600 RA 1080 general,
+1000 Career Executive Service / CESE) were added alongside the existing
+0=None. Model-first via `tools/mwb-inserts.py --set-rows` (891 seed rows;
+`wbcheck` passed), `db/schema.sql` regenerated (diff limited to the six
+INSERTs), and `db/apply-eligibility-type-seeds-2026-12-18.sql` applied on
+DBHOST twice (idempotent) — 7 rows verified live, `dbm_abbrev='-'` until
+official DBM abbreviations are supplied. Seed descriptions deliberately
+omit the range rationale: the internal IHRMIS ranges (100–199 first-level,
+500–599 second-level, 600–899 RA 1080/professions, 1000–1099 CES; not
+official CSC codes) are now defined in Business Rules §8 instead.
+
+---
+
+Date/Time: 2026-12-18 02:55 PM
+Developer: Kaori
+
+`ENUM_Eligibility_Type.eligibility_type` and its FK column
+`Eligibility.eligibility_type` widened from TINYINT UNSIGNED to SMALLINT
+UNSIGNED (model-first via `tools/mwb-edit.mjs apply` alterColumns;
+`wbcheck` passed, 885 seed rows preserved; `db/schema.sql` regenerated —
+diff limited to the two column types). Live migration
+`db/migrate-eligibility-type-smallint-2026-12-18.sql` applied on DBHOST:
+it drops and re-adds `fk_Eligibility_ENUM_Eligibility_Type1` around the
+ALTERs (MariaDB refuses to retype an FK column, error 1833). The re-added
+FK omits the ON DELETE clause so MariaDB stores RESTRICT (spelling it out
+in ALTER normalizes to NO ACTION); catalog verified RESTRICT/CASCADE,
+both columns `smallint(5) unsigned`, `Eligibility` still default 0, rows
+intact (enum: 0=None only; Eligibility empty). Verified on a throwaway
+instance: fresh `schema.sql` loads clean, eligibility code 300 inserts,
+unknown code still rejected by the FK. Widening is to accommodate
+eligibility codes beyond 255 in the EmRE fictional dataset; the code
+list itself still needs approval before seeding.
+
+---
+
+Date/Time: 2026-12-18 12:55 PM
+Developer: Kaori
+
+The cleaned organizational reference bundle (`db/for_review/cleaned/00-import-all.sql`)
+was run on DBHOST after backup and verified post-import: 268 tables / 460 FKs;
+39 organizations (3 type-1, 3 type-2, 33 type-4 schools), 33 School rows
+including 4 implementing units (all linked to an Organization, no orphans);
+61 positions, each with a standard QS; 244 qualification standards (61 per
+type: education/training/experience/eligibility), no duplicate standard
+position+type, no orphan QS rows; PPST 7 domains / 37 strands / 148
+indicators; Master Teacher I education `qs_level` = 21; no leftover
+temporary/preflight tables. The EmRE view guard item was checked off in
+ToDo (already committed in `3391699`).
+
+---
+
 Date/Time: 2026-12-16 03:14 PM
 Developer: Geo
 

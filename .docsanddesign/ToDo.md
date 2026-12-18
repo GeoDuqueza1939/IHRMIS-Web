@@ -193,22 +193,34 @@ Transitions, 05 Permission Matrix, 06 Event Catalog).
       view; document-request workflows last
 - [ ] **Employee Records (EmRE)** (priority) — real employee data loader,
       search page, layouts bound to live DB rows
-- [ ] **EmRE view guard** (HIGH priority) — `/ihrmis/emre/view/:empno`
-      currently renders signed-out; add HRMO/session guard before real
-      employee data is bound to `emre1`
+- [x] **EmRE view guard** (HIGH priority) — `/ihrmis/emre/view/:empno`
+      signed-out → Sign In with returnTo; non-HRMO/SYS_ADMIN → 403;
+      fails closed (2026-12-17, `3391699`)
 - [ ] **Test data — fictional personal/employee records** (HIGH priority)
       — create fictional person/employee dataset (with Copilot-Phyllis
-      assistance); no real PII in the repo
+      assistance); no real PII in the repo *(2026-12-18: brief at
+      `db/for_review/EmRE-test-data-brief.md` reviewed with Phyllis —
+      accepted as working spec: 15 employees + reference fixtures,
+      deliverables 01-fixtures / 02-employees / 03-pds / 04-validation
+      SQL + README; eligibility base codes seeded 2026-12-18
+      (0/100/101/500/501/600/1000; profession-specific RA 1080 codes
+      pending); open decisions: fictional salary fixtures, deferral
+      of unsupported fields)*
 - [ ] **Test data — organizational dataset** (HIGH priority) — compile
       actual test organizational data (org units, plantilla items,
       positions, stations, etc.) matching the fictional personal data
       *(2026-12-17: orgs/schools/positions/PPST/QS drafts cleaned +
       load-verified in `db/for_review/cleaned/` (consolidated
-      `00-import-all.sql`) — see its README; plantilla/station data
+      `00-import-all.sql`) — see its README; 2026-12-18: imported into
+      DBHOST via `00-import-all.sql` after backup, post-import counts
+      verified — 39 orgs, 33 schools (4 IUs), 61 positions, 244 QS,
+      PPST 7/37/148, no duplicates/orphans; plantilla/station data
       still to compile)*
 - [ ] **Import test dataset into the database** (HIGH priority) — load
       both datasets into DBHOST via the model/insert tooling so EmRE
-      loader/search can bind to live rows
+      loader/search can bind to live rows *(2026-12-18: organizational
+      reference dataset imported; fictional personal/employee dataset
+      pending its production)*
 - [ ] **EmRE data standards** (HIGH priority) — define/standardize EmRE
       data entry conventions (formats, code lists, required fields)
       before real records are encoded
