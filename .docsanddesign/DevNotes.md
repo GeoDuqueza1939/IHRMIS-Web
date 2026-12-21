@@ -30,6 +30,23 @@
 
 ---
 
+Date/Time: 2026-12-21 02:25 PM
+Developer: Kaori
+
+`02-resources.sql` doc_type classification (owner-updated) verified and
+propagated to the consolidated bundle: only the `doc_type` token changed
+on 28 of 93 resource rows (27 → 42 Republic Act, 1 → 44 Presidential
+Decree; 65 remain 0), both codes valid `ENUM_Res_Doc_Type` seeds, and
+the 93 lookup-or-insert statement triples remain structurally intact.
+`00-import-all.sql` regenerated from Sections 01–03 (each section now
+present verbatim; header/Section-2/README wording updated from
+"doc_type=0 for all" to the classified rule). Re-verified on a throwaway
+MariaDB: bundle double-runs clean (89 enum / 93 resources / 117 pairs)
+with imported `doc_type` distribution 0×65, 42×27, 44×1. DBHOST import
+still pending.
+
+---
+
 Date/Time: 2026-12-21 01:58 PM
 Developer: Kaori
 

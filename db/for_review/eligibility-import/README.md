@@ -36,10 +36,12 @@ re-running restores it and its pairs exactly.
    abbrev/dbm_abbrev (e.g. 100 = CSSE/CSSP, 101 = BOE with the RA 7160 /
    CSC Resolution 1200865 description). The model Inserts were updated to
    the same 89 rows, so `schema.sql` seed inserts match Section 1 exactly.
-3. **`doc_type = 0`** (Not specified) on all resources — the workbook does
-   not consistently classify source type (law vs IRR vs circular vs
-   announcement); the short name (e.g. “RA 8550”) is preserved in
-   `issuance_code` for a later classification pass.
+3. **`doc_type` classified by instrument** where the short name identifies
+   it — 42 (Republic Act) ×27, 44 (Presidential Decree) ×1 — and 0 (Not
+   specified) elsewhere (65 rows whose source type the workbook does not
+   consistently classify: IRRs, circulars, directories, examination
+   announcements). The short name (e.g. “RA 8550”) is preserved in
+   `issuance_code` either way.
 4. **PRC-FISH-2000 URL substituted**: the workbook left it blank (blocker);
    per instruction it uses the judiciary eLibrary link
    `https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/10/40231`
@@ -62,7 +64,8 @@ re-running restores it and its pairs exactly.
   (81 rows); 8 non-empty dbm values kept (0 NONE, 100 CSSP, 500 CSP,
   501 PD907, 600 RA1080, 700 PBET, 701 LET, 900 RA4670).
 - `Resource`: `title`=Title, `web_url`=URL, `issuance_code`=Short name,
-  `hosting_type`=2 (Web), `doc_type`=0, `description`=source-key marker;
+  `hosting_type`=2 (Web), `doc_type` per decision 3 above,
+  `description`=source-key marker;
   `issuing_authority`, `date_issued`, `file_path`, `file_size`,
   `checksum_sha256` NULL (not asserted by the audit); `uploaded_by` NULL,
   `uploaded_at` defaults to import time.
