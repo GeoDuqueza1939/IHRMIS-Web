@@ -30,6 +30,24 @@
 
 ---
 
+Date/Time: 2026-12-21 03:14 PM
+Developer: Kaori
+
+Post-import verification of the eligibility bundle on DBHOST found one
+divergence: live `ENUM_Eligibility_Type` held 90 rows vs. the model's 89 —
+the legacy CES base seed 1000 (CESE) survived the upsert-only bundle
+because the legal audit did not reach 1000 (workbook catalog ends at
+900). Per owner decision, 1000 is retained as the 1000–1099 CES range
+base: re-added to the model Inserts (90 seed rows for the table; 974
+overall, `wbcheck` passed) so model, regenerated `schema.sql`, Section 1
+of the bundle, and live DBHOST all agree (its tuple is byte-identical:
+CESE, dbm_abbrev NULL, unlinked). Bundle README/headers updated to the
+90-row expectation; regenerated `00-import-all.sql` double-runs clean on
+a throwaway instance (90 enum / 93 resources / 117 pairs). No live data
+change was needed — DBHOST already carried the row.
+
+---
+
 Date/Time: 2026-12-21 02:25 PM
 Developer: Kaori
 

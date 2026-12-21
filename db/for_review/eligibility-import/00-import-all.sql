@@ -4,7 +4,8 @@
 -- (Eligibility Catalog / Resource Audit / Association Audit sheets).
 -- Decisions applied: workbook authoritative over earlier seeds; all 89
 -- catalog codes included (provisional 198/199/598/599 at range ends,
--- removable later); Resource doc_type classified by instrument where the
+-- removable later) plus retained CES base code 1000 (CESE) — the audit
+-- did not reach 1000; Resource doc_type classified by instrument where the
 -- short name identifies it (42 Republic Act x27, 44 Presidential Decree
 -- x1, otherwise 0); PRC-FISH-2000 URL substituted with the judiciary
 -- eLibrary link while elibrary is under maintenance; empty dbm_abbrev -> NULL.
@@ -12,7 +13,7 @@
 -- ENUM_Eligibility_Type.dbm_abbrev nullable; Eligibility.is_csepr present),
 -- FK checks enabled. Idempotent: safe to re-run (upserts by natural keys;
 -- resources matched on title+web_url). Expected on DBHOST after import:
--- ENUM_Eligibility_Type=89 rows, Eligibility_Type_Resource=117 rows,
+-- ENUM_Eligibility_Type=90 rows, Eligibility_Type_Resource=117 rows,
 -- Resource increases by 93 (plus any pre-existing rows).
 -- =====================================================================
 
@@ -25,10 +26,13 @@ USE `IHRMIS`;
 -- =====================================================================
 -- Section 1: ENUM_Eligibility_Type seeds (workbook-authoritative)
 -- Source: ihrmis_eligibility_final_preimport_audit.xlsx / Eligibility Catalog
--- 89 rows: existing DBHOST seeds (0,100,101,500,501,600,1000) are
--- aligned to the workbook values via ON DUPLICATE KEY UPDATE; empty
--- dbm_abbrev becomes NULL. Provisional codes 198,199,598,599 are included
--- (range-end markers; removable later without renumbering).
+-- 90 rows: the 89 workbook catalog codes (existing DBHOST seeds
+-- 0,100,101,500,501,600 aligned to workbook values via ON DUPLICATE KEY
+-- UPDATE; empty dbm_abbrev becomes NULL) plus retained CES base code
+-- 1000 (CESE) from the earlier seeding — the audit did not reach 1000,
+-- so it is kept as the 1000-1099 range base. Provisional codes
+-- 198,199,598,599 are included (range-end markers; removable later
+-- without renumbering).
 -- =====================================================================
 
 INSERT INTO `ENUM_Eligibility_Type` (`eligibility_type`, `name`, `description`, `abbrev`, `dbm_abbrev`) VALUES (0, 'None', 'No eligibility recorded.', 'NONE', 'NONE') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `abbrev`=VALUES(`abbrev`), `dbm_abbrev`=VALUES(`dbm_abbrev`);
@@ -120,6 +124,7 @@ INSERT INTO `ENUM_Eligibility_Type` (`eligibility_type`, `name`, `description`, 
 INSERT INTO `ENUM_Eligibility_Type` (`eligibility_type`, `name`, `description`, `abbrev`, `dbm_abbrev`) VALUES (755, 'RA 1080 (Marine Engineer Officer)', 'RA 1080 eligibility associated with Marine Engineer Officer qualifications administered by MARINA under RA 10635 and STCW requirements. Preserve the actual certificate, capacity, and limitations; CSC recognizes MARINA-licensed engine officers.', 'MEO', NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `abbrev`=VALUES(`abbrev`), `dbm_abbrev`=VALUES(`dbm_abbrev`);
 INSERT INTO `ENUM_Eligibility_Type` (`eligibility_type`, `name`, `description`, `abbrev`, `dbm_abbrev`) VALUES (756, 'Shari''ah Bar Eligibility', 'Specialized Shari''ah Bar eligibility arising from Supreme Court Shari''ah Special Bar Examinations under applicable rules, including B.M. No. 5067. Distinct from the regular Philippine Bar. CSC recognizes qualifying Shari''ah Bar examination eligibility for first- and second-level positions, subject to applicable rules.', 'SHBAR', NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `abbrev`=VALUES(`abbrev`), `dbm_abbrev`=VALUES(`dbm_abbrev`);
 INSERT INTO `ENUM_Eligibility_Type` (`eligibility_type`, `name`, `description`, `abbrev`, `dbm_abbrev`) VALUES (900, 'RA 4670 (Public School Teacher)', 'RA 4670, Magna Carta for Public School Teachers. Retained solely as a legacy DepEd/DBM PSIPOP appointment reference; it governs public-school teacher rights and welfare and does not independently confer Civil Service eligibility or professional licensure.', 'RA4670', 'RA4670') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `abbrev`=VALUES(`abbrev`), `dbm_abbrev`=VALUES(`dbm_abbrev`);
+INSERT INTO `ENUM_Eligibility_Type` (`eligibility_type`, `name`, `description`, `abbrev`, `dbm_abbrev`) VALUES (1000, 'Career Executive Service Eligibility', 'Career Executive Service eligibility.', 'CESE', NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `abbrev`=VALUES(`abbrev`), `dbm_abbrev`=VALUES(`dbm_abbrev`);
 
 -- =====================================================================
 -- SECTION 2/3: 02-resources.sql

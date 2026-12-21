@@ -11,7 +11,7 @@ with a single `USE`, in one session.
 
 | # | File | Contents | Expected result |
 |---|------|----------|-----------------|
-| 1 | `01-enum-eligibility-type.sql` | 89 eligibility codes (existing 7 aligned to workbook values; empty `dbm_abbrev` → NULL) | `ENUM_Eligibility_Type` = 89 rows |
+| 1 | `01-enum-eligibility-type.sql` | 90 eligibility codes (89 workbook codes, existing seeds aligned; empty `dbm_abbrev` → NULL; plus retained CES base 1000) | `ENUM_Eligibility_Type` = 90 rows |
 | 2 | `02-resources.sql` | 93 web-hosted legal resources (issuances/documents), matched-or-inserted on `(title, web_url)` | `Resource` grows by 93 |
 | 3 | `03-eligibility-type-resource.sql` | 117 type↔resource pairs, resolved via the source-key marker in `Resource.description` | `Eligibility_Type_Resource` = 117 rows |
 
@@ -21,21 +21,25 @@ FK checks enabled. The bundle is idempotent — safe to re-run (upserts by
 natural keys; resources are looked up before insert; junction pairs use the
 unique key). Load-verified 2026-12-21 on a throwaway MariaDB seeded from
 `db/schema.sql`: Section 3 alone fails fast (NULL `resourceId`) before
-Section 2; the consolidated bundle runs clean twice (89 enum / 93 resources
+Section 2; the consolidated bundle runs clean twice (90 enum / 93 resources
 / 117 pairs, 0 orphans both times); deleting a linked resource and
 re-running restores it and its pairs exactly.
 
 ## Decisions applied
 
-1. **All 89 catalog codes included**, including provisional historical
-   codes **198, 199, 598, 599** (identity unresolved; no associations).
+1. **All 89 catalog codes included**, plus retained base code **1000**
+   (CESE) from the earlier seeding — the legal audit did not reach 1000,
+   so it serves as the 1000–1099 CES range base (unlinked for now).
+   Provisional historical codes **198, 199, 598, 599** (identity
+   unresolved; no associations) are likewise included.
    They sit at the ends of their ranges (100–199 / 500–599), so they can
    be removed later (delete the seed row) without renumbering anything.
 2. **Workbook authoritative** over the Dec 18 seeds: overlapping codes
-   (0, 100, 101, 500, 501, 600, 1000) take workbook name/description/
+   (0, 100, 101, 500, 501, 600) take workbook name/description/
    abbrev/dbm_abbrev (e.g. 100 = CSSE/CSSP, 101 = BOE with the RA 7160 /
    CSC Resolution 1200865 description). The model Inserts were updated to
-   the same 89 rows, so `schema.sql` seed inserts match Section 1 exactly.
+   the same 90 rows (89 workbook + retained 1000), so `schema.sql` seed
+   inserts match Section 1 exactly.
 3. **`doc_type` classified by instrument** where the short name identifies
    it — 42 (Republic Act) ×27, 44 (Presidential Decree) ×1 — and 0 (Not
    specified) elsewhere (65 rows whose source type the workbook does not
@@ -61,7 +65,7 @@ re-running restores it and its pairs exactly.
 ## Field mapping
 
 - `ENUM_Eligibility_Type`: workbook columns verbatim; `''` dbm → `NULL`
-  (81 rows); 8 non-empty dbm values kept (0 NONE, 100 CSSP, 500 CSP,
+  (81 workbook rows + retained 1000 = 82 NULLs); 8 non-empty dbm values kept (0 NONE, 100 CSSP, 500 CSP,
   501 PD907, 600 RA1080, 700 PBET, 701 LET, 900 RA4670).
 - `Resource`: `title`=Title, `web_url`=URL, `issuance_code`=Short name,
   `hosting_type`=2 (Web), `doc_type` per decision 3 above,
@@ -71,12 +75,12 @@ re-running restores it and its pairs exactly.
   `uploaded_at` defaults to import time.
 - `Eligibility_Type_Resource`: `(eligibility_type, resourceId)` pairs from
   the Association Audit (117). Eligibility codes with no association:
-  0, 198, 199, 598, 599.
+  0, 198, 199, 598, 599, 1000 (retained CES base; audit did not reach it).
 
 ## Post-import validation queries
 
 ```sql
-SELECT COUNT(*) FROM ENUM_Eligibility_Type;            -- expect 89
+SELECT COUNT(*) FROM ENUM_Eligibility_Type;            -- expect 90
 SELECT COUNT(*) FROM Eligibility_Type_Resource;        -- expect 117
 SELECT COUNT(*) FROM Resource r
  WHERE r.description LIKE 'Source key: %';             -- expect 93
