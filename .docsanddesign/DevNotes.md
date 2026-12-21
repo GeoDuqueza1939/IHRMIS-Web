@@ -30,6 +30,27 @@
 
 ---
 
+Date/Time: 2026-12-21 01:58 PM
+Developer: Kaori
+
+Eligibility import bundle generated in `db/for_review/eligibility-import/`
+(consolidated `00-import-all.sql` + 01/02/03 sections + README) from the
+audited workbook: 89 `ENUM_Eligibility_Type` codes (workbook authoritative
+over the earlier 7 seeds; provisional 198/199/598/599 included at range
+ends; empty `dbm_abbrev` → NULL), 93 web-hosted `Resource` rows
+(`doc_type=0`, `hosting_type=2`, `issuance_code`=short name, source key
+kept in `description`; PRC-FISH-2000 URL substituted with the judiciary
+eLibrary link while that site is under maintenance), and 117
+`Eligibility_Type_Resource` pairs resolved by source key. Model Inserts
+updated to the same 89 seed rows (973 seed rows; regenerated `schema.sql`
+inserts match Section 1 exactly). Load-verified on a throwaway MariaDB:
+Section 3 alone fails fast before Section 2; bundle double-runs clean
+(89/93/117, no orphans); deleting a linked resource and re-running
+restores it and its pairs. Not yet run on DBHOST — pending import via
+the consolidated file in Workbench Execute All.
+
+---
+
 Date/Time: 2026-12-21 09:46 AM
 Developer: Kaori
 
