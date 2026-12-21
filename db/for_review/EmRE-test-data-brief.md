@@ -73,8 +73,10 @@ each to the tables listed:
     `Phone_Number`/`Email_Address` are essentially empty.
   - `ENUM_Eligibility_Type` seeds the range-base codes 0=None,
     100/101 (first-level), 500/501 (second-level), 600 (RA 1080 general),
-    1000 (CES); profession-specific RA 1080 codes (LET, Bar, CPA, …) still
-    to be allocated inside 600–899 (see §7).
+    1000 (CES), with `dbm_abbrev` NULL (no DBM abbreviations established
+    yet); profession-specific RA 1080 codes (LET, Bar, CPA, …) still to
+    be allocated in 601–899 (see §7). `Eligibility.is_csepr` flags
+    CSEPR-granted CSC eligibility.
   - `Position.salary_grade` is NULL for all 61 templates (plantilla/salary
     data pending).
 
@@ -194,13 +196,16 @@ categories, and the main EMP/enum cases:
   (Subprofessional) / First Level, CES/CESO eligible, and one "None
   required" case.
 - Include rating where applicable, `date_conferred` and `place_conferred`
-  (both NOT NULL), license number + expiration for RA 1080 cases.
+  (both NOT NULL), license number + expiration for RA 1080 cases, and at
+  least one CSEPR-granted eligibility (`is_csepr = 1`; typically a
+  long-service employee).
 - **Eligibility codes:** base codes are seeded (0=None, 100 CS Sub-Pro,
   101 Barangay Official, 500 CS Pro, 501 Honor Graduate, 600 RA 1080,
-  1000 CESE); profession-specific RA 1080 codes (e.g. LET, Bar, CPA) still
-  need allocation inside the 600–899 range before those rows can load.
-  The ranges are internal IHRMIS conventions (Business Rules §8), not
-  official CSC codes.
+  1000 CESE; `dbm_abbrev` NULL throughout); profession-specific RA 1080
+  codes (e.g. LET, Bar, CPA) still need allocation in the
+  professional-equivalent ranges (601–699 / 700–899) before those rows
+  can load. The ranges are internal IHRMIS conventions (Business
+  Rules §8), not official CSC codes.
 
 **Voluntary Work, Awards, and optional PDS extras**
 - 1–2 employees with `Voluntary_Work` entries (organization, dates,
@@ -300,7 +305,7 @@ categories, and the main EMP/enum cases:
   26 Invalidated Appointment, 27 Revocation of Office Order/Special Order
 - `ENUM_Eligibility_Type`: 0=None, 100=CS Sub-Pro, 101=Barangay Official,
   500=CS Pro, 501=Honor Graduate, 600=RA 1080, 1000=CESE (profession-
-  specific RA 1080 codes pending allocation in 600–899; see §4/§7).
+  specific RA 1080 codes pending allocation in 601–899; see §4/§7).
 
 ---
 
@@ -343,8 +348,9 @@ block the core employee dataset:
   derive from employer type/org or record in `remarks` by convention.
 - **Eligibility types:** base codes are seeded (see §5), but
   profession-specific RA 1080 codes (LET, Bar, CPA, …) still need
-  allocation inside 600–899 (internal IHRMIS range convention, Business
-  Rules §8) before representative licensed-professional rows can load.
+  allocation in the professional-equivalent ranges 601–899 (internal
+  IHRMIS range convention, Business Rules §8) before representative
+  licensed-professional rows can load.
 - **Location:** `Location` is empty, so `Citizenship.countryId` (and
   optional `Address.locationId`) needs at least a Philippines country row
   (and optionally region/province/city/barangay rows) or those links must

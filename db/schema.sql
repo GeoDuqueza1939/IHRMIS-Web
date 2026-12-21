@@ -1,5 +1,5 @@
 -- Schema generated from /home/geovaniduqueza1939/Code/GitHub/IHRMIS-Web-sdo/.docsanddesign/DB-ERD.mwb
--- by tools/mwb-ddl.mjs on 2026-12-18T07:35:32.018Z
+-- by tools/mwb-ddl.mjs on 2026-12-21T00:54:29.348Z
 -- DO NOT hand-edit: the .mwb model is the source of truth; regenerate.
 
 CREATE DATABASE IF NOT EXISTS `IHRMIS` CHARACTER SET utf8 COLLATE utf8_general_ci;
@@ -298,7 +298,7 @@ CREATE TABLE `ENUM_Eligibility_Type` (
   `name` VARCHAR(100) NOT NULL,
   `description` LONGTEXT NULL,
   `abbrev` VARCHAR(50) NOT NULL,
-  `dbm_abbrev` VARCHAR(10) NOT NULL COMMENT 'For use in DBM PSIPOP (RA 1080 has no field)',
+  `dbm_abbrev` VARCHAR(10) NULL COMMENT 'For use in DBM PSIPOP (RA 1080 has no field)',
   PRIMARY KEY (`eligibility_type`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci COMMENT='0: None
 ...
@@ -1719,6 +1719,7 @@ CREATE TABLE `Eligibility` (
   `license_expiration` DATE NULL COMMENT 'For RA 1080 and other eligibilities with licenses',
   `remarks` LONGTEXT NULL,
   `personId` BIGINT UNSIGNED NOT NULL,
+  `is_csepr` TINYINT(1) UNSIGNED NOT NULL DEFAULT 0 COMMENT 'Identifies whether CSC eligibility was granted via the CS Eligibility Preference Rating (CSEPR) program, which considers length of service in the grant of eligibility',
   PRIMARY KEY (`eligibilityId`),
   KEY `fk_Eligibility_Person1_idx` (`personId`),
   KEY `fk_Eligibility_ENUM_Eligibility_Type1_idx` (`eligibility_type`),
@@ -4222,13 +4223,13 @@ INSERT INTO `ENUM_Educ_Level` (`educ_level`, `name`, `description`) VALUES (5, '
 INSERT INTO `ENUM_Educ_Level` (`educ_level`, `name`, `description`) VALUES (6, 'Bachelor''s Degree', 'Bachelor''s degree holder.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
 INSERT INTO `ENUM_Educ_Level` (`educ_level`, `name`, `description`) VALUES (7, 'Master''s Degree', 'Master''s degree holder.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
 INSERT INTO `ENUM_Educ_Level` (`educ_level`, `name`, `description`) VALUES (8, 'Doctorate', 'Doctorate degree holder.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
-INSERT INTO `ENUM_Eligibility_Type` (`eligibility_type`, `name`, `description`, `abbrev`, `dbm_abbrev`) VALUES (0, 'None', 'No eligibility requirement applies.', '-', '-') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `abbrev`=VALUES(`abbrev`), `dbm_abbrev`=VALUES(`dbm_abbrev`);
-INSERT INTO `ENUM_Eligibility_Type` (`eligibility_type`, `name`, `description`, `abbrev`, `dbm_abbrev`) VALUES (100, 'Career Sub-Professional Eligibility', 'First-level eligibility.', 'CS Sub-Pro', '-') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `abbrev`=VALUES(`abbrev`), `dbm_abbrev`=VALUES(`dbm_abbrev`);
-INSERT INTO `ENUM_Eligibility_Type` (`eligibility_type`, `name`, `description`, `abbrev`, `dbm_abbrev`) VALUES (101, 'Barangay Official Eligibility (CSC MC No. 13, s. 2012)', 'Special first-level eligibility under CSC MC No. 13, s. 2012.', 'Barangay Official', '-') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `abbrev`=VALUES(`abbrev`), `dbm_abbrev`=VALUES(`dbm_abbrev`);
-INSERT INTO `ENUM_Eligibility_Type` (`eligibility_type`, `name`, `description`, `abbrev`, `dbm_abbrev`) VALUES (500, 'Career Professional Eligibility', 'Second-level eligibility.', 'CS Pro', '-') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `abbrev`=VALUES(`abbrev`), `dbm_abbrev`=VALUES(`dbm_abbrev`);
-INSERT INTO `ENUM_Eligibility_Type` (`eligibility_type`, `name`, `description`, `abbrev`, `dbm_abbrev`) VALUES (501, 'Honor Graduate Eligibility', 'Special eligibility related to the second level.', 'Honor Graduate', '-') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `abbrev`=VALUES(`abbrev`), `dbm_abbrev`=VALUES(`dbm_abbrev`);
-INSERT INTO `ENUM_Eligibility_Type` (`eligibility_type`, `name`, `description`, `abbrev`, `dbm_abbrev`) VALUES (600, 'RA 1080', 'General RA 1080 classification.', 'RA 1080', '-') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `abbrev`=VALUES(`abbrev`), `dbm_abbrev`=VALUES(`dbm_abbrev`);
-INSERT INTO `ENUM_Eligibility_Type` (`eligibility_type`, `name`, `description`, `abbrev`, `dbm_abbrev`) VALUES (1000, 'Career Executive Service Eligibility', 'Career Executive Service eligibility.', 'CESE', '-') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `abbrev`=VALUES(`abbrev`), `dbm_abbrev`=VALUES(`dbm_abbrev`);
+INSERT INTO `ENUM_Eligibility_Type` (`eligibility_type`, `name`, `description`, `abbrev`, `dbm_abbrev`) VALUES (0, 'None', 'No eligibility requirement applies.', '-', NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `abbrev`=VALUES(`abbrev`), `dbm_abbrev`=VALUES(`dbm_abbrev`);
+INSERT INTO `ENUM_Eligibility_Type` (`eligibility_type`, `name`, `description`, `abbrev`, `dbm_abbrev`) VALUES (100, 'Career Sub-Professional Eligibility', 'First-level eligibility.', 'CS Sub-Pro', NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `abbrev`=VALUES(`abbrev`), `dbm_abbrev`=VALUES(`dbm_abbrev`);
+INSERT INTO `ENUM_Eligibility_Type` (`eligibility_type`, `name`, `description`, `abbrev`, `dbm_abbrev`) VALUES (101, 'Barangay Official Eligibility (CSC MC No. 13, s. 2012)', 'Special first-level eligibility under CSC MC No. 13, s. 2012.', 'Barangay Official', NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `abbrev`=VALUES(`abbrev`), `dbm_abbrev`=VALUES(`dbm_abbrev`);
+INSERT INTO `ENUM_Eligibility_Type` (`eligibility_type`, `name`, `description`, `abbrev`, `dbm_abbrev`) VALUES (500, 'Career Professional Eligibility', 'Second-level eligibility.', 'CS Pro', NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `abbrev`=VALUES(`abbrev`), `dbm_abbrev`=VALUES(`dbm_abbrev`);
+INSERT INTO `ENUM_Eligibility_Type` (`eligibility_type`, `name`, `description`, `abbrev`, `dbm_abbrev`) VALUES (501, 'Honor Graduate Eligibility', 'Special eligibility related to the second level.', 'Honor Graduate', NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `abbrev`=VALUES(`abbrev`), `dbm_abbrev`=VALUES(`dbm_abbrev`);
+INSERT INTO `ENUM_Eligibility_Type` (`eligibility_type`, `name`, `description`, `abbrev`, `dbm_abbrev`) VALUES (600, 'RA 1080', 'General RA 1080 classification.', 'RA 1080', NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `abbrev`=VALUES(`abbrev`), `dbm_abbrev`=VALUES(`dbm_abbrev`);
+INSERT INTO `ENUM_Eligibility_Type` (`eligibility_type`, `name`, `description`, `abbrev`, `dbm_abbrev`) VALUES (1000, 'Career Executive Service Eligibility', 'Career Executive Service eligibility.', 'CESE', NULL) ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`), `abbrev`=VALUES(`abbrev`), `dbm_abbrev`=VALUES(`dbm_abbrev`);
 INSERT INTO `ENUM_Emp_Status` (`employment_status`, `name`, `description`) VALUES (0, 'Unknown', 'Unknown or not specified.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
 INSERT INTO `ENUM_Emp_Status` (`employment_status`, `name`, `description`) VALUES (1, 'Permanent', 'Permanent appointment.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
 INSERT INTO `ENUM_Emp_Status` (`employment_status`, `name`, `description`) VALUES (2, 'Provisional', 'Provisional appointment.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);

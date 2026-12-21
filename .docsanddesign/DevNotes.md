@@ -30,6 +30,49 @@
 
 ---
 
+Date/Time: 2026-12-21 08:55 AM
+Developer: Kaori
+
+`ENUM_Eligibility_Type.dbm_abbrev` made nullable (`VARCHAR(10) NULL`) to
+accommodate eligibility types with no established DBM abbreviation; the
+seven seed rows' `'-'` values converted to NULL in the model Inserts and
+on DBHOST. `Eligibility.is_csepr` added as `TINYINT(1) UNSIGNED NOT NULL
+DEFAULT 0`, flagging CSC eligibility granted via the CS Eligibility
+Preference Rating (CSEPR) program, which considers length of service.
+Model-first via `tools/mwb-edit.mjs` (alterColumns/addColumns;
+`wbcheck` passed, 891 seed rows preserved) after teaching the tool
+integer display widths: `parseType` now accepts e.g. `TINYINT(1)` and
+`displayType` renders widths when length ≥ 0 — all 834 pre-existing
+integer columns have length −1, so no other column's rendering changed
+(schema diff limited to these two columns and the seed NULLs).
+`db/migrate-eligibility-csepr-2026-12-21.sql` applied on DBHOST and
+verified in the catalog (`dbm_abbrev` nullable, 7 NULLs; `is_csepr`
+`tinyint(1) unsigned` NOT NULL default 0); throwaway-tested both as a
+migration over the previous schema and as a fresh `schema.sql` load.
+Business Rules §8 eligibility ranges aligned to the expanded ranges in
+the note below (200–299 restricted occupational, 300–499 reserved,
+601–699 / 700–899 professional equivalents, 900–999 legacy).
+
+---
+
+Date/Time: 2026-12-21 08:19 AM
+Developer: Geo
+
+The following ranges of eligibility types shall be followed whenever inserting a new type:
+
+0:	None
+100–199:	First-level Civil Service eligibilities
+200–299:	Restricted occupational credentials
+300–499:	Reserved
+500–599:	Second-level Civil Service eligibilities
+600:	General RA 1080 reference
+601–699:	First-level professional equivalents
+700–899:	Second-level professional equivalents and advanced registrations
+900–999:	Exceptional legacy references
+1000–1099:	Career Executive Service
+
+---
+
 Date/Time: 2026-12-18 03:35 PM
 Developer: Kaori
 

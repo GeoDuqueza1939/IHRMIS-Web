@@ -629,6 +629,10 @@ function parseType(spec, colName) {
     } else if (needLen.has(base)) {
         length = parseInt(params, 10);
         if (!Number.isInteger(length)) fail(`type ${base.toUpperCase()} requires a length (column ${colName})`);
+    } else if (params && ['tinyint', 'smallint', 'mediumint', 'int', 'bigint'].includes(base)) {
+        // integer display width, e.g. TINYINT(1) UNSIGNED; stored as length
+        length = parseInt(params, 10);
+        if (!Number.isInteger(length) || length < 0) fail(`bad display width "${params}" for type ${base.toUpperCase()} (column ${colName})`);
     } else if (params && base !== 'float' && base !== 'double' && base !== 'real') {
         fail(`type ${base.toUpperCase()} takes no parameters (column ${colName})`);
     }
@@ -664,6 +668,7 @@ function displayType(col) {
     let s = base;
     if (base === 'DECIMAL') s += `(${prec},${scale})`;
     else if (['VARCHAR', 'CHAR', 'NVARCHAR', 'NCHAR', 'BINARY', 'VARBINARY'].includes(base)) s += `(${len})`;
+    else if (['TINYINT', 'SMALLINT', 'MEDIUMINT', 'INT', 'BIGINT'].includes(base) && Number(len) >= 0) s += `(${len})`;
     else if (base === 'ENUM' || base === 'SET') s += `(${childText(col, 'datatypeExplicitParams')})`;
     if (flags) s += ' ' + flags;
     return s;

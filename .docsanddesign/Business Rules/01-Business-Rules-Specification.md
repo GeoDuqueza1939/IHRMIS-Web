@@ -68,16 +68,25 @@ not official CSC classification codes:
 
 | Range | Classification |
 |---|---|
-| 100–199 | First-level and related special eligibilities |
-| 500–599 | Second-level and related special eligibilities |
-| 600–899 | RA 1080 and profession-specific eligibilities |
+| 0 | None |
+| 100–199 | First-level Civil Service eligibilities |
+| 200–299 | Restricted occupational credentials |
+| 300–499 | Reserved |
+| 500–599 | Second-level Civil Service eligibilities |
+| 600 | General RA 1080 reference |
+| 601–699 | First-level professional equivalents |
+| 700–899 | Second-level professional equivalents and advanced registrations |
+| 900–999 | Exceptional legacy references |
 | 1000–1099 | Career Executive Service eligibilities |
 
 Seeded base codes: 0 None, 100 Career Sub-Professional, 101 Barangay
 Official, 500 Career Professional, 501 Honor Graduate, 600 RA 1080
 (general), 1000 Career Executive Service. New eligibility codes are
 allocated inside the matching range; the range convention lives here,
-not in the seed-row descriptions.
+not in the seed-row descriptions. `dbm_abbrev` is NULL where no DBM
+abbreviation has been established (e.g. RA 1080). `Eligibility.is_csepr`
+flags CSC eligibility granted via the CS Eligibility Preference Rating
+(CSEPR) program, which considers length of service.
 
 ---
 
