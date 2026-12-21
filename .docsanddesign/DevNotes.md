@@ -30,6 +30,25 @@
 
 ---
 
+Date/Time: 2026-12-21 09:46 AM
+Developer: Kaori
+
+New junction table `Eligibility_Type_Resource` links
+`ENUM_Eligibility_Type` to `Resource` many-to-many (issuances/documents
+supporting an eligibility type): surrogate PK
+`eligibility_type_resourceId`, `eligibility_type` SMALLINT UNSIGNED FK
+and `resourceId` BIGINT UNSIGNED FK, both ON DELETE/UPDATE CASCADE, plus
+a unique `(eligibility_type, resourceId)` key; no extra attributes.
+Model-first via `tools/mwb-edit.mjs` addTables (figured on the IHRMIS
+diagram, the only diagram holding both endpoints; `wbcheck` passed, 891
+seed rows preserved); `db/schema.sql` regenerated (269 tables / 462 FKs,
+diff limited to the new table). `db/migrate-eligibility-type-resource-2026-12-21.sql`
+applied on DBHOST and verified in the catalog; throwaway-tested for
+duplicate-pair rejection (error 1062), unknown-code FK rejection, and
+cascade removal from both parents.
+
+---
+
 Date/Time: 2026-12-21 08:55 AM
 Developer: Kaori
 

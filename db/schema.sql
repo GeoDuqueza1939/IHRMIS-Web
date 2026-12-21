@@ -1,5 +1,5 @@
 -- Schema generated from /home/geovaniduqueza1939/Code/GitHub/IHRMIS-Web-sdo/.docsanddesign/DB-ERD.mwb
--- by tools/mwb-ddl.mjs on 2026-12-21T00:54:29.348Z
+-- by tools/mwb-ddl.mjs on 2026-12-21T01:45:14.378Z
 -- DO NOT hand-edit: the .mwb model is the source of truth; regenerate.
 
 CREATE DATABASE IF NOT EXISTS `IHRMIS` CHARACTER SET utf8 COLLATE utf8_general_ci;
@@ -2558,6 +2558,18 @@ CREATE TABLE `Case_Document` (
   CONSTRAINT `fk_Case_Document_Case_Registry1` FOREIGN KEY (`caseId`) REFERENCES `Case` (`caseId`) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `fk_Case_Document_Resource1` FOREIGN KEY (`resourceId`) REFERENCES `Resource` (`resourceId`) ON DELETE RESTRICT ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci;
+
+CREATE TABLE `Eligibility_Type_Resource` (
+  `eligibility_type_resourceId` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `eligibility_type` SMALLINT UNSIGNED NOT NULL,
+  `resourceId` BIGINT UNSIGNED NOT NULL,
+  PRIMARY KEY (`eligibility_type_resourceId`),
+  UNIQUE KEY `uq_Eligibility_Type_Resource_eligibility_type_resourceId` (`eligibility_type`, `resourceId`),
+  KEY `fk_Eligibility_Type_Resource_ENUM_Eligibility_Type1_idx` (`eligibility_type`),
+  KEY `fk_Eligibility_Type_Resource_Resource1_idx` (`resourceId`),
+  CONSTRAINT `fk_Eligibility_Type_Resource_ENUM_Eligibility_Type1` FOREIGN KEY (`eligibility_type`) REFERENCES `ENUM_Eligibility_Type` (`eligibility_type`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `fk_Eligibility_Type_Resource_Resource1` FOREIGN KEY (`resourceId`) REFERENCES `Resource` (`resourceId`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci COMMENT='Links eligibility types to supporting resources (issuances/documents).';
 
 CREATE TABLE `Holiday_Calendar` (
   `holidayId` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
