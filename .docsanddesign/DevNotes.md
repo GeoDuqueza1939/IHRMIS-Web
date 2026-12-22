@@ -30,6 +30,34 @@
 
 ---
 
+Date/Time: 2026-12-22 03:32 PM
+Developer: Kaori
+
+Phase 4 designs converted: Phyllis generated all 21 expansion batches
+(203 persons: 135 REG completing the 150 quota with the pioneer 15,
+10 COS, 3 JO, 10 LSB-JO, 10 AA3 + 15 AD6 applicants, 20 external persons;
+158 new employees empnos 16–173, 45 Person-only), downloaded and archived
+in `db/for_review/emre-expansion/designs/`. She re-issued a keyed
+consolidated workbook adding `person_ref` to every sheet (validation
+prompt 1). Kaori converted it to the SQL bundle
+(`db/for_review/emre-expansion/`, sections + consolidated + README):
+conversion completions include supervisor assignment for 37 blank-supervisor
+items, 3 pioneer-fill items (CES/CAO/PSDS) not recreated, historical
+incumbency salary resolution by effective schedule, B01-02 corrected
+steps (16→7, 30→5), EPS II grade corrected to template SG16. One design
+inconsistency found: REG-137 and APP-AA3-004 share name+birthdate, so
+they resolve to one Person (217 distinct persons in DB) — flagged to
+Phyllis for errata/confirmation. She issued an identity errata
+(`designs/EmRE_APP-AA3-004_Identity_Errata.xlsx`): APP-AA3-004 is now
+Bernardo Torres Marasigan (1987-03-14), REG-137 unchanged — overlay applied
+in the converter, giving all 203 expansion persons distinct identities
+(218 design persons in total). Verified on a fresh throwaway full chain
+twice clean: 173 employees / 269 incumbencies / 159 FICT plantilla /
+435 educ / 373 train / 315 work / 195 elig / 25 applications / 11 users,
+0 orphans or duplicate empnos. Not yet run on DBHOST.
+
+---
+
 Date/Time: 2026-12-22 01:05 PM
 Developer: Kaori
 
