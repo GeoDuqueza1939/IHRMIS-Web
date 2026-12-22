@@ -30,6 +30,35 @@
 
 ---
 
+Date/Time: 2026-12-22 01:05 PM
+Developer: Kaori
+
+Phase 3 generated: EmRE pioneer fictional dataset in
+`db/for_review/emre-testdata/` (fixtures → persons/contacts → employees/
+incumbencies → PDS → job descriptions → validation, consolidated
+`00-import-all.sql`, README roster for owner review). 15 fictional
+employees with 8-character numeric empnos (00000001–00000015) bound to
+their Phase-2 FICT plantilla items: 9 locations, 27 addresses, 3 fictional
+external orgs; 72 identifications (FICT- IDs), dummy phones, example.com
+emails; 18 incumbency rows from the 2026 third tranche (NBC 601) —
+Master Teacher II carries a 3-row service history, Administrative
+Assistant II is the separated case (resigned 2025-06-30, final salary from
+NBC 597), EPSup holds a concurrent OIC-CES designation incumbency;
+PDS: Education 37, Training 27, Work 32, Eligibility 15 (Administrative
+Aide V flagged is_csepr=1; Aide I deliberately has none), Voluntary 3,
+Awards 3; 8 duties (Teacher I PPST-linked), 6 Job_Description, 2 TOR.
+Extrapolated salary grades flagged in README: AO I SG10, Accountant I
+SG16, Planning Officer II SG15, Aide V SG5. Verified on a throwaway full
+chain (schema → cleaned → eligibility → salary → plantilla → testdata):
+first run caught a syntax error in the separated-employee insert (stray
+paren, missing NOT EXISTS — fixed in generator); fixed bundle then ran
+clean twice (15 persons/employees, 18 incumbencies, 0 orphans, every
+employee has education/training). Not yet run on DBHOST — pending
+Execute All. Phase 4 (expansion toward 218) to be planned with Phyllis
+when she returns.
+
+---
+
 Date/Time: 2026-12-22 11:06 AM
 Developer: Kaori
 
