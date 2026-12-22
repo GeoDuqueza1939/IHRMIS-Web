@@ -74,8 +74,9 @@ Prerequisites: current schema (incl. `School` conversion and nullable
     training hours-code / experience years-code / eligibility unmapped=0);
     type-4 rows use 0 = unmapped, per the file header. Scoring logic must
     not treat 0 as a failing score.
-  - Principal I–IV templates keep their existing titles (Annex A says
-    “School Principal I–IV”) — rename only via an approved migration.
+  - Principal I–IV templates renamed to School Principal I–IV
+    (approved migration 2026-12-22; this bundle amended accordingly —
+    QS rows link by positionId and are unaffected).
   - `02.sql` school `level` values (ELEM/JHS/SHS) land in
     `org_description` text only; consider a structured column later if
     reporting needs it.

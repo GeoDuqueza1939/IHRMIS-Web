@@ -30,6 +30,33 @@
 
 ---
 
+Date/Time: 2026-12-22 10:46 AM
+Developer: Kaori
+
+Phase 1 executed: (a) Principal I–IV templates renamed to School
+Principal I–IV — cleaned reference bundle amended (01 templates, 04 QS
+titles, README remaining-item) and its consolidated file regenerated;
+live rename ships as Section 1 of the salary bundle. (b) Doc-type seeds
+55 Issuance / 56 Resolution added to the model (976 seed rows; schema
+diff limited to those INSERTs). (c) Salary bundle generated in
+`db/for_review/salary-import/` (8 sections + README): legal-basis
+Resources first (33 docs, SAL- markers), then 26 Payroll_Legal_Basis
+rows (one per schedule/tranche, SSL-era labels per approved rule),
+50 Payroll_Related_Issuance joins, 26 Salary_Schedule rows (tag =
+shortened implementing name, NBC prioritized; EO 389 tag repeats for the
+two 1997 schedules, distinguished by effective date), 6,630 Salary
+amounts as compiled (OCR-flagged included), and 36 Position.salary_grade
+updates from the PSIPOP title mapping with owner corrections (Teacher
+IV→14, MT IV→21, PDO III→18, ITO II→22, ITO III→24; School Principals
+19–22; Aide I→1 via CT-strip; 25 templates stay NULL — strict exact-title
+matching, no prefix inheritance). Verified on a throwaway full chain
+(schema → cleaned → eligibility → salary ×2): 61 positions (4 School
+Principal, 0 old Principal), 244 QS, 90 enum, 126 resources, 50 salary
+junctions, 26/6,630 salaries, 36 graded; tampered-basis preflight abort
+exercised. Salary bundle not yet run on DBHOST — pending Execute All.
+
+---
+
 Date/Time: 2026-12-22 09:53 AM
 Developer: Kaori
 

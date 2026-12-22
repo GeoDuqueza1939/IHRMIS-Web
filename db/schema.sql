@@ -1,5 +1,5 @@
 -- Schema generated from /home/geovaniduqueza1939/Code/GitHub/IHRMIS-Web-sdo/.docsanddesign/DB-ERD.mwb
--- by tools/mwb-ddl.mjs on 2026-12-21T07:13:38.663Z
+-- by tools/mwb-ddl.mjs on 2026-12-22T02:41:33.670Z
 -- DO NOT hand-edit: the .mwb model is the source of truth; regenerate.
 
 CREATE DATABASE IF NOT EXISTS `IHRMIS` CHARACTER SET utf8 COLLATE utf8_general_ci;
@@ -4685,6 +4685,8 @@ INSERT INTO `ENUM_Res_Doc_Type` (`doc_type`, `name`, `description`) VALUES (51, 
 INSERT INTO `ENUM_Res_Doc_Type` (`doc_type`, `name`, `description`) VALUES (52, 'Localized Policy', 'Localized policy.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
 INSERT INTO `ENUM_Res_Doc_Type` (`doc_type`, `name`, `description`) VALUES (53, 'City/Municipal Ordinance', 'City/municipal ordinance.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
 INSERT INTO `ENUM_Res_Doc_Type` (`doc_type`, `name`, `description`) VALUES (54, 'Barangay Ordinance', 'Barangay ordinance.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
+INSERT INTO `ENUM_Res_Doc_Type` (`doc_type`, `name`, `description`) VALUES (55, 'Issuance', 'General issuance (e.g. NCC memorandum) not otherwise classified.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
+INSERT INTO `ENUM_Res_Doc_Type` (`doc_type`, `name`, `description`) VALUES (56, 'Resolution', 'Joint resolution (e.g. Joint Resolution No. 1, s. 1994).') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
 INSERT INTO `ENUM_Res_History_Action` (`resource_history_action`, `name`, `description`) VALUES (0, 'Not specified', 'Not specified or unknown.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
 INSERT INTO `ENUM_Res_History_Action` (`resource_history_action`, `name`, `description`) VALUES (1, 'Created', 'Resource created.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
 INSERT INTO `ENUM_Res_History_Action` (`resource_history_action`, `name`, `description`) VALUES (2, 'Metadata Updated', 'Resource metadata updated.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `description`=VALUES(`description`);
