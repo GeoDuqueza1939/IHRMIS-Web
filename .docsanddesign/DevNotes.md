@@ -30,6 +30,27 @@
 
 ---
 
+Date/Time: 2026-12-22 11:06 AM
+Developer: Kaori
+
+Phase 2 generated: fictional plantilla fixtures in
+`db/for_review/plantilla-import/` (lineage + items + README),
+patterned on the PSIPOP-2025 sample (structure/statistics only; no actual
+item numbers or incumbent data). 21 items `FICT-DECSB-{family}{rank}-
+{serial}-2026` (OSEC- replaced by FICT-): 15 pioneer-employee positions
+(reserved 8-digit empnos 00000001–00000015) plus SDS/ASDS/CES/CAO
+supervisor items and 2 vacant School Principal I items; supervisor chain
+SDS(self) → ASDS → CES/CAO/principals → school/division staff, inserted
+in topological order. `dbm_pos_area_code/type/level` from PSIPOP columns
+J/K/L group modals (school 1422/M/T, division 22/P/A, SDS 22/P/K — level
+mapping is a flagged assumption, as is the CAO family code). Verified on
+a throwaway chain (schema → cleaned → plantilla ×2): 21 items, 21 lineage
+rows, 0 orphan supervisors, SDS self-reference stored; tampered-supervisor
+preflight aborts. Not yet run on DBHOST — pending Execute All; Phase 3
+employee data will bind incumbencies to these items.
+
+---
+
 Date/Time: 2026-12-22 10:46 AM
 Developer: Kaori
 
