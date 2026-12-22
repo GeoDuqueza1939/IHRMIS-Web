@@ -30,6 +30,22 @@
 
 ---
 
+Date/Time: 2026-12-22 09:53 AM
+Developer: Kaori
+
+Reversed the same-day Phase 0 change (`Payroll_Legal_Basis.resourceId`)
+at owner request after noticing the existing `Payroll_Related_Issuance`
+junction, which already links legal bases to Resources many-to-many
+(`legal_basisId` CASCADE, `resourceId` RESTRICT) — the direct column was
+redundant. Model and `db/schema.sql` restored to the committed state
+(269 tables / 462 FKs; regeneration check differs only in the header
+timestamp), migration file deleted, and the live column + FK dropped on
+DBHOST (table was empty; catalog verified back to the original two-column
+`Payroll_Legal_Basis`). Salary legal bases will cite issuances through
+`Payroll_Related_Issuance` instead.
+
+---
+
 Date/Time: 2026-12-21 03:14 PM
 Developer: Kaori
 
