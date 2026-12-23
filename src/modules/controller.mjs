@@ -303,8 +303,15 @@ export default class controller {
         this.#router.get(urlSample.emre, this.#sampleLayoutViewer("EmRE", emreDesigns, urlSample.emre));
 
         // test page
-        const renderTest = (req, res) => {
-            res.render('test', { baseDir: config.baseDir, testdata: req, urls: JSON.stringify(urlSample), });
+        const renderTest = async (req, res) => {
+            let employees = [];
+            try {
+                const result = await searchEmployees(this.#database, { limit: 500, offset: 0 });
+                employees = result.rows || [];
+            } catch (err) {
+                this.#logger?.warn(`EmRE test list load failed: ${err?.message ?? String(err)}`);
+            }
+            res.render('test', { baseDir: config.baseDir, testdata: req, urls: JSON.stringify(urlSample), employees });
         }
         this.#router.get(urlTest, renderTest);
         this.#router.post(urlTest, renderTest);

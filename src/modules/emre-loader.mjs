@@ -376,7 +376,7 @@ export async function searchEmployees(db, filters = {}) {
     const orgId = Number(filters.orgId) || 0;
     const positionId = Number(filters.positionId) || 0;
     const status = filters.status === undefined || filters.status === null || filters.status === '' ? null : Number(filters.status);
-    const limit = Math.min(Math.max(Number(filters.limit) || 25, 1), 100);
+    const limit = Math.min(Math.max(Number(filters.limit) || 25, 1), 500);
     const offset = Math.max(Number(filters.offset) || 0, 0);
 
     const where = [];

@@ -55,6 +55,20 @@ restart on WEBHOST.
 
 ---
 
+Date/Time: 2026-12-23 12:45 PM
+Developer: Kaori
+
+Test page (`/ihrmis/test/`) now lists all employees for spot-checking:
+server-rendered DIV (inline style, ~4in tall, overflow-y auto) with a
+link per employee (`Family, Given Middle — Position`) to the guarded
+`/ihrmis/emre/view/:empno` route, autopopulated on refresh via
+`searchEmployees` (limit clamp raised to 500). Verified by loader +
+EJS render test (173 rows, links present, no leftover tags); live
+click-through pending app restart. Test-harness only — will be archived
+with the temporary test routes.
+
+---
+
 Date/Time: 2026-12-23 12:24 PM
 Developer: Kaori
 

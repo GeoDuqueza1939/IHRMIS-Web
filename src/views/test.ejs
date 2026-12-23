@@ -34,5 +34,13 @@
   <ul><% for(url in JSON.parse(urls)) { %>
     <li><a href="<%= JSON.parse(urls)[url] %>"><%= JSON.parse(urls)[url] %></a></li><% } %>
   </ul>
+
+  <h2>Employee Records</h2>
+  <p><%= employees.length %> employees — select a name to open the record:</p>
+  <div style="height:4in; overflow-y:auto; border:2px inset black; margin:1em; padding:0.25em">
+    <% employees.sort((a, b) => a.empno.localeCompare(b.empno)).forEach(function(emp){ %>
+    <a style="display:block" href="<%= baseDir %>/emre/view/<%= encodeURIComponent(emp.empno) %>"><%= emp.empno %>: <%= emp.family_name %>, <%= emp.given_name %> <%= emp.middle_name || '' %> — <%= emp.position_title || '' %></a>
+    <% }); %>
+  </div>
 </body>
 </html>
