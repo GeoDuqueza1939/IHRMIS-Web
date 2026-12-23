@@ -363,6 +363,7 @@ body {
   font-size: 0.85em;
   padding: 0.2em 0.5em;
   text-shadow: var(--maintextshadowcolor) 0.1em 0.05em 0.1em;
+  border: 1px solid var(--mainheaderbordercolor);
 }
 
 .data-grp-table > tbody > tr:nth-child(even) > *,

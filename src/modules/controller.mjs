@@ -1,6 +1,7 @@
 import crypto from 'crypto';
 import express from 'express';
 import config from './config.mjs';
+import { loadEmployeeRecord, searchEmployees } from './emre-loader.mjs';
 
 export default class controller {
     // Fields
@@ -122,29 +123,104 @@ export default class controller {
         }
     }
 
+    /** EmRE guard for page routes: redirects signed-out, 403s non-HRMO/SYS_ADMIN. */
+    async #emreGuard(req, res) {
+        if (!req.session?.userId) {
+            const back = encodeURIComponent(req.originalUrl || `${config.baseDir}/emre/view/${req.params.empno || ''}`);
+            res.redirect(`${config.baseDir}/login?returnTo=${back}`);
+            return false;
+        }
+        const roles = await this.#userRoles(req.session.userId);
+        if (!roles.includes('SYS_ADMIN') && !roles.includes('HRMO')) {
+            res.status(403).render('error', {
+                baseDir: config.baseDir, app_name: config.shortname, statusCode: 403,
+                message: 'Access to employee records is limited to HRMO personnel.',
+            });
+            return false;
+        }
+        return true;
+    }
+
     #setupEmreRoutes() {
         const url = `${config.baseDir}/emre/view`;
         const render = async (req, res) => {
             this.#logger.info(`${req.method} ${req.url}`);
-            // Guard: signed-out -> login (with returnTo); signed-in without
-            // an HRMO/SYS_ADMIN role -> 403. (Permission-based RBAC later.)
-            if (!req.session?.userId) {
-                const back = encodeURIComponent(req.originalUrl || `${url}/${req.params.empno}`);
-                return res.redirect(`${config.baseDir}/login?returnTo=${back}`);
-            }
-            const roles = await this.#userRoles(req.session.userId);
-            if (!roles.includes('SYS_ADMIN') && !roles.includes('HRMO')) {
-                return res.status(403).render('error', {
-                    baseDir: config.baseDir, app_name: config.shortname, statusCode: 403,
-                    message: 'Access to employee records is limited to HRMO personnel.',
+            if (!(await this.#emreGuard(req, res))) return;
+            try {
+                const employee = await loadEmployeeRecord(this.#database, req.params.empno);
+                if (!employee) {
+                    return res.status(404).render('error', {
+                        baseDir: config.baseDir, app_name: config.shortname, statusCode: 404,
+                        message: 'Employee record not found.',
+                    });
+                }
+                return res.render('emre', { baseDir: config.baseDir, empno: req.params.empno, employee });
+            } catch (err) {
+                this.#logger?.error(`EmRE record load failed: ${err?.message ?? String(err)}`);
+                return res.status(500).render('error', {
+                    baseDir: config.baseDir, app_name: config.shortname, statusCode: 500,
+                    message: 'Employee record could not be loaded.',
                 });
             }
-            // employee binding (loader) comes with EmRE; the view tolerates
-            // an undefined employee and shows placeholder data meanwhile.
-            return res.render('emre', { baseDir: config.baseDir, empno: req.params.empno, employee: undefined });
         };
         this.#router.get(`${url}/:empno`, render);
         this.#router.post(`${url}/:empno`, render);
+
+        // Employee search page (employees only — EmRE scope) + JSON API.
+        const searchUrl = `${config.baseDir}/emre/search`;
+        const renderSearch = async (req, res) => {
+            this.#logger.info(`${req.method} ${req.url}`);
+            if (!(await this.#emreGuard(req, res))) return;
+            const filters = {
+                q: String(req.query.q || ''),
+                orgId: req.query.orgId || '',
+                positionId: req.query.positionId || '',
+                status: req.query.status ?? '',
+                offset: Number(req.query.offset) || 0,
+                limit: 25,
+            };
+            try {
+                const { total, rows } = await searchEmployees(this.#database, filters);
+                let orgs = []; let positions = []; let statuses = [];
+                if (this.#database) {
+                    const [o] = await this.#database.query('SELECT orgId, org_name FROM Organization WHERE org_type IN (1,2,4) ORDER BY org_level ASC, org_name ASC');
+                    orgs = o || [];
+                    const [p] = await this.#database.query('SELECT positionId, position_title FROM Position WHERE position_usage_type = 0 ORDER BY position_title ASC');
+                    positions = p || [];
+                    const [s] = await this.#database.query('SELECT employment_status, name FROM ENUM_Emp_Status ORDER BY employment_status ASC');
+                    statuses = s || [];
+                }
+                return res.render('emre-search', {
+                    baseDir: config.baseDir, filters, total, rows, orgs, positions, statuses,
+                });
+            } catch (err) {
+                this.#logger?.error(`EmRE search failed: ${err?.message ?? String(err)}`);
+                return res.status(500).render('error', {
+                    baseDir: config.baseDir, app_name: config.shortname, statusCode: 500,
+                    message: 'Employee search could not be loaded.',
+                });
+            }
+        };
+        this.#router.get(searchUrl, renderSearch);
+
+        const apiUrl = `${config.baseDir}/emre/api/employees`;
+        this.#router.get(apiUrl, async (req, res) => {
+            if (!req.session?.userId) return res.status(401).json({ error: 'Sign-in required.' });
+            const roles = await this.#userRoles(req.session.userId);
+            if (!roles.includes('SYS_ADMIN') && !roles.includes('HRMO')) {
+                return res.status(403).json({ error: 'Access to employee records is limited to HRMO personnel.' });
+            }
+            try {
+                const { total, rows } = await searchEmployees(this.#database, {
+                    q: req.query.q || '', orgId: req.query.orgId || '', positionId: req.query.positionId || '',
+                    status: req.query.status ?? '', limit: req.query.limit, offset: req.query.offset,
+                });
+                return res.json({ total, rows });
+            } catch (err) {
+                this.#logger?.error(`EmRE search API failed: ${err?.message ?? String(err)}`);
+                return res.status(500).json({ error: 'Employee search could not be loaded.' });
+            }
+        });
     }
 
     // TEMPORARY TEST ROUTES : BEGIN

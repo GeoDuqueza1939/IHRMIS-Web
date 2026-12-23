@@ -30,6 +30,31 @@
 
 ---
 
+Date/Time: 2026-12-23 10:26 AM
+Developer: Kaori
+
+EmRE read API implemented: new `src/modules/emre-loader.mjs`
+(`loadEmployeeRecord`, `searchEmployees` over the NABU pool) assembled
+from live DBHOST rows — summary (position/org via plantilla or
+non-plantilla position, SG-step + amount from `Salary`, status text incl.
+separated mode), job duties (PPST domain via indicator→strand→domain,
+TORs per designation), personal data + identifications by ENUM type
+names, education/training/work (provider/employer org names; government
+service derived from employer org_type), eligibility (imported catalog
+names, license data), service record from incumbency history with HR
+action labels, awards, voluntary work. Controller production route now
+loads real records (404 on unknown empno, 500 on load failure; existing
+HRMO/SYS_ADMIN guard extracted to `#emreGuard`); `emre.ejs` bound to the
+record (layout/CSS unchanged, eligibility thead repaired); employees-only
+`/ihrmis/emre/search` page and `/ihrmis/emre/api/employees` JSON added
+with org/position/status filters and paging. Verified: node syntax,
+loader against live data for pioneer/separated/COS/designation/unknown
+records, search totals (173), and full EJS render (new names present,
+mock placeholders gone). Pending signed-in HRMO spot-check after app
+restart on WEBHOST.
+
+---
+
 Date/Time: 2026-12-23 09:15 AM
 Developer: Kaori
 

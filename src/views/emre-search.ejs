@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="navy">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <base href="<%= baseDir %>">
+  <title>Employee Search</title>
+  <link rel="stylesheet" href="/styles/default.css">
+  <link rel="stylesheet" href="/styles/themes.css">
+  <link rel="stylesheet" href="/styles/emre.css">
+  <style>
+    .emre-search-form { display: flex; flex-wrap: wrap; gap: .5rem; align-items: end; margin: 1rem 0; }
+    .emre-search-form label { display: flex; flex-direction: column; gap: .25rem; font-size: .85rem; }
+    .emre-search-pager { display: flex; gap: 1rem; margin-top: 1rem; }
+  </style>
+</head>
+<body>
+    <main class="employee-data">
+        <h1>Employee Search</h1>
+        <form class="emre-search-form" method="get" action="<%= baseDir %>/emre/search">
+            <label>Search
+                <input type="search" name="q" value="<%= filters.q %>" placeholder="Name or employee number" />
+            </label>
+            <label>Office/Unit
+                <select name="orgId">
+                    <option value="">All</option>
+                    <% orgs.forEach(function(o){ %>
+                    <option value="<%= o.orgId %>" <%= String(filters.orgId) === String(o.orgId) ? 'selected' : '' %>><%= o.org_name %></option>
+                    <% }); %>
+                </select>
+            </label>
+            <label>Position
+                <select name="positionId">
+                    <option value="">All</option>
+                    <% positions.forEach(function(p){ %>
+                    <option value="<%= p.positionId %>" <%= String(filters.positionId) === String(p.positionId) ? 'selected' : '' %>><%= p.position_title %></option>
+                    <% }); %>
+                </select>
+            </label>
+            <label>Status
+                <select name="status">
+                    <option value="">All</option>
+                    <% statuses.forEach(function(s){ %>
+                    <option value="<%= s.employment_status %>" <%= String(filters.status) === String(s.employment_status) ? 'selected' : '' %>><%= s.name %></option>
+                    <% }); %>
+                </select>
+            </label>
+            <button type="submit">Search</button>
+        </form>
+
+        <p><%= total %> employee record<%= total === 1 ? '' : 's' %> found</p>
+        <table class="data-grp-table">
+            <thead>
+                <tr>
+                    <th>Employee No.</th>
+                    <th>Name</th>
+                    <th>Position</th>
+                    <th>Office/Unit</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+            <% rows.forEach(function(r){ %>
+                <tr>
+                    <td><a href="<%= baseDir %>/emre/view/<%= encodeURIComponent(r.empno) %>"><%= r.empno %></a></td>
+                    <td><%= r.family_name %>, <%= r.given_name %> <%= r.middle_name || '' %></td>
+                    <td><%= r.position_title || '' %></td>
+                    <td><%= r.org_name || '' %></td>
+                    <td><%= r.status_name || '' %></td>
+                </tr>
+            <% }); %>
+            </tbody>
+        </table>
+
+        <nav class="emre-search-pager">
+            <% if (filters.offset > 0) { %>
+            <a href="<%= baseDir %>/emre/search?q=<%= encodeURIComponent(filters.q) %>&orgId=<%= filters.orgId %>&positionId=<%= filters.positionId %>&status=<%= filters.status %>&offset=<%= Math.max(filters.offset - filters.limit, 0) %>">Previous</a>
+            <% } %>
+            <% if (filters.offset + rows.length < total) { %>
+            <a href="<%= baseDir %>/emre/search?q=<%= encodeURIComponent(filters.q) %>&orgId=<%= filters.orgId %>&positionId=<%= filters.positionId %>&status=<%= filters.status %>&offset=<%= filters.offset + filters.limit %>">Next</a>
+            <% } %>
+        </nav>
+    </main>
+</body>
+</html>

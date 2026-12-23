@@ -192,7 +192,11 @@ Transitions, 05 Permission Matrix, 06 Event Catalog).
       `Resource_Storage_Operation`, temporary test panel on the main
       view; document-request workflows last
 - [ ] **Employee Records (EmRE)** (priority) — real employee data loader,
-      search page, layouts bound to live DB rows
+      search page, layouts bound to live DB rows *(2026-12-23: loader +
+      search page + JSON API implemented (`emre-loader.mjs`, bound
+      `emre.ejs`, `/emre/search` employees-only); verified against live
+      DBHOST records and EJS render — pending HRMO live spot-check after
+      app restart)*
 - [x] **EmRE view guard** (HIGH priority) — `/ihrmis/emre/view/:empno`
       signed-out → Sign In with returnTo; non-HRMO/SYS_ADMIN → 403;
       fails closed (2026-12-17, `3391699`)

@@ -14,18 +14,18 @@
     <main class="employee-data">
         <h1>Employee Record</h1>
         <aside class="photo">
-            <img src="<%= (typeof employee == 'undefined' || !employee.photo_fpath ? '/images/photo_placeholder.svg' : employee.photo_fpath) %>" alt="Employee Photo" />
+            <img src="<%= (!employee || !employee.photo_fpath ? '/images/photo_placeholder.svg' : employee.photo_fpath) %>" alt="Employee Photo" />
         </aside>
 
         <section class="summary">
-            <p class="data name"><span class="label">Name:</span> <span class="value">Dela Cruz, Juan Santos</span></p>
-            <p class="data position"><span class="label">Position:</span> <span class="value">Administrative Officer I</span></p>
-            <p class="data unit"><span class="label">Office/Unit:</span> <span class="value">Sto. Tomas North Central School</span></p>
-            <p class="data empno"><span class="label">Employee No.:</span> <span class="value">0000000</span></p>
-            <p class="data"><span class="label">Salary Grade and Step:</span> <span class="value">10-1</span></p>
-            <p class="data"><span class="label">Salary/Wage:</span> <span class="value">&#x20b1; 21,234.00</span></p>
-            <p class="data"><span class="label">Employment Status:</span> <span class="value">ACTIVE DUTY since January 1, 2000</span></p>
-            <p class="data"><span class="label">Designations:</span> <span class="value">NONE</span></p>
+            <p class="data name"><span class="label">Name:</span> <span class="value"><%= employee.summary.name %></span></p>
+            <p class="data position"><span class="label">Position:</span> <span class="value"><%= employee.summary.position %></span></p>
+            <p class="data unit"><span class="label">Office/Unit:</span> <span class="value"><%= employee.summary.officeUnit %></span></p>
+            <p class="data empno"><span class="label">Employee No.:</span> <span class="value"><%= employee.summary.empno %></span></p>
+            <p class="data"><span class="label">Salary Grade and Step:</span> <span class="value"><%= employee.summary.salaryGradeStep || '—' %></span></p>
+            <p class="data"><span class="label">Salary/Wage:</span> <span class="value"><%= employee.summary.salaryAmount || '—' %></span></p>
+            <p class="data"><span class="label">Employment Status:</span> <span class="value"><%= employee.summary.employmentStatus %></span></p>
+            <p class="data"><span class="label">Designations:</span> <span class="value"><%= employee.summary.designations %></span></p>
         </section>
 
         <section class="tabbed-display">
@@ -33,9 +33,9 @@
                 <h2 class="tab" title="Job Description/Duties and Responsibilities">Job Description</h2>
                 
                 <section class="position">
-                    <p class="data"><span class="label">Position:</span> <span class="value">Administrative Officer I</span></p>
-                    <p class="data"><span class="label">Office/Unit:</span> <span class="value">Sto. Tomas North Central School</span></p>
-                    <p class="data"><span class="label">Description:</span> <span class="value"></span></p>
+                    <p class="data"><span class="label">Position:</span> <span class="value"><%= employee.job.position %></span></p>
+                    <p class="data"><span class="label">Office/Unit:</span> <span class="value"><%= employee.job.officeUnit %></span></p>
+                    <p class="data"><span class="label">Description:</span> <span class="value"><%= employee.job.description %></span></p>
 
                     <table class="data-table">
                         <caption>Duties and Responsibilities</caption>
@@ -43,15 +43,21 @@
                             <th>Domain/Key Result Area</th>
                             <th>Duties/Responsibilities</th>
                         </thead>
+                        <tbody>
+                        <% employee.job.duties.forEach(function(d){ %>
+                            <tr><td><%= d.domain || '—' %></td><td><%= d.duty %></td></tr>
+                        <% }); %>
+                        </tbody>
                     </table>
                 </section>
 
+                <% if (employee.job.designation) { %>
                 <section class="designation">
-                    <p class="data"><span class="label">Designation:</span> <span class="value"></span></p>
-                    <p class="data"><span class="label">Office/Unit:</span> <span class="value"></span></p>
-                    <p class="data"><span class="label">Concurrent:</span> <span class="value">Yes</span></p>
+                    <p class="data"><span class="label">Designation:</span> <span class="value"><%= employee.job.designation.title %></span></p>
+                    <p class="data"><span class="label">Office/Unit:</span> <span class="value"><%= employee.job.designation.officeUnit %></span></p>
+                    <p class="data"><span class="label">Concurrent:</span> <span class="value"><%= employee.job.designation.concurrent %></span></p>
 
-                    <p class="data"><span class="label">Description:</span> <span class="value"></span></p>
+                    <p class="data"><span class="label">Description:</span> <span class="value"><%= employee.job.designation.description %></span></p>
 
                     <table class="data-table">
                         <caption>Terms of Reference</caption>
@@ -59,33 +65,39 @@
                             <th>#</th>
                             <th>Duties/Responsibilities</th>
                         </thead>
+                        <tbody>
+                        <% employee.job.designation.tors.forEach(function(t, idx){ %>
+                            <tr><td><%= idx + 1 %></td><td><%= t %></td></tr>
+                        <% }); %>
+                        </tbody>
                     </table>
                 </section>
+                <% } %>
             </section>
             <section class="tab-panel personal-data" id="tab-personal">
                 <h2 class="tab" title="Personal Data">Personal Data</h2>
                 <div class="data-grp">
-                    <p class="data"><span class="label">Surname:</span> <span class="value">Dela Cruz</span></p>
-                    <p class="data"><span class="label">First Name:</span> <span class="value">Juan</span></p>
-                    <p class="data"><span class="label">Name Extension (Jr., Sr.):</span> <span class="value"></span></p>
-                    <p class="data"><span class="label">Middle Name:</span> <span class="value">Santos</span></p>
-                    <p class="data"><span class="label">Age:</span> <span class="value"></span></p>
-                    <p class="data"><span class="label">Date of Birth:</span> <span class="value"></span></p>
-                    <p class="data"><span class="label">Place of Birth:</span> <span class="value"></span></p>
-                    <p class="data"><span class="label">Sex at Birth:</span> <span class="value"></span></p>
-                    <p class="data"><span class="label">Civil Status:</span> <span class="value"></span></p>
-                    <p class="data"><span class="label">Height (m):</span> <span class="value"></span></p>
-                    <p class="data"><span class="label">Weight (kg):</span> <span class="value"></span></p>
-                    <p class="data"><span class="label">Blood Type:</span> <span class="value"></span></p>
+                    <p class="data"><span class="label">Surname:</span> <span class="value"><%= employee.personal.familyName %></span></p>
+                    <p class="data"><span class="label">First Name:</span> <span class="value"><%= employee.personal.givenName %></span></p>
+                    <p class="data"><span class="label">Name Extension (Jr., Sr.):</span> <span class="value"><%= employee.personal.extName %></span></p>
+                    <p class="data"><span class="label">Middle Name:</span> <span class="value"><%= employee.personal.middleName %></span></p>
+                    <p class="data"><span class="label">Age:</span> <span class="value"><%= employee.personal.age %></span></p>
+                    <p class="data"><span class="label">Date of Birth:</span> <span class="value"><%= employee.personal.birthday %></span></p>
+                    <p class="data"><span class="label">Place of Birth:</span> <span class="value"><%= employee.personal.birthplace %></span></p>
+                    <p class="data"><span class="label">Sex at Birth:</span> <span class="value"><%= employee.personal.sex %></span></p>
+                    <p class="data"><span class="label">Civil Status:</span> <span class="value"><%= employee.personal.civil %></span></p>
+                    <p class="data"><span class="label">Height (m):</span> <span class="value"><%= employee.personal.height %></span></p>
+                    <p class="data"><span class="label">Weight (kg):</span> <span class="value"><%= employee.personal.weight %></span></p>
+                    <p class="data"><span class="label">Blood Type:</span> <span class="value"><%= employee.personal.blood %></span></p>
                 </div>
 
                 <div class="data-grp">
                     <h3>Identification</h3>
-                    <p class="data"><span class="label">UMID ID No.:</span> <span class="value"></span></p>
-                    <p class="data"><span class="label">Pag-IBIG ID No.:</span> <span class="value"></span></p>
-                    <p class="data"><span class="label">PhilHealth No.:</span> <span class="value"></span></p>
-                    <p class="data"><span class="label">PhilSys Number (PSN):</span> <span class="value"></span></p>
-                    <p class="data"><span class="label">TIN No.:</span> <span class="value"></span></p>
+                    <p class="data"><span class="label">UMID ID No.:</span> <span class="value"><%= employee.personal.ident.UMID %></span></p>
+                    <p class="data"><span class="label">Pag-IBIG ID No.:</span> <span class="value"><%= employee.personal.ident['Pag-IBIG'] %></span></p>
+                    <p class="data"><span class="label">PhilHealth No.:</span> <span class="value"><%= employee.personal.ident.PhilHealth %></span></p>
+                    <p class="data"><span class="label">PhilSys Number (PSN):</span> <span class="value"><%= employee.personal.ident.PhilSys %></span></p>
+                    <p class="data"><span class="label">TIN No.:</span> <span class="value"><%= employee.personal.ident.TIN %></span></p>
                     <p class="data"><span class="label">School ID:</span> <span class="value"></span></p>
 
                 </div>
@@ -94,7 +106,7 @@
                     <h3>Family Background</h3>
                     <div class="data-subgrp">
                         <h4>Spouse Information</h4>
-                        <p class="data"><span class="label">Name:</span> <span class="value"></span></p>
+                        <p class="data"><span class="label">Name:</span> <span class="value"><%= employee.personal.spouseName %></span></p>
                         <p class="data"><span class="label">Occupation:</span> <span class="value"></span></p>
                         <p class="data"><span class="label">Employer/Business Name:</span> <span class="value"></span></p>
                         <p class="data"><span class="label">Business Address:</span> <span class="value"></span></p>
@@ -137,7 +149,11 @@
                             <th>To</th>
                         </tr>
                     </thead>
-                    <tbody></tbody>
+                    <tbody>
+                    <% employee.education.forEach(function(e, idx){ %>
+                        <tr><td><%= idx + 1 %></td><td><%= e.level %></td><td><%= e.school %></td><td><%= e.program %></td><td><%= e.from %></td><td><%= e.to %></td><td><%= e.highest %></td><td><%= e.yearGraduated %></td><td><%= e.honors %></td></tr>
+                    <% }); %>
+                    </tbody>
                 </table>
             </section>
             <section class="tab-panel training-data" id="tab-training">
@@ -151,7 +167,11 @@
                         <th rowspan="2">Type of L&D (Managerial/Supervisory/Technical/etc.)</th>
                         <th rowspan="2">Conducted/Sponsored by</th>
                     </thead>
-                    <tbody></tbody>
+                    <tbody>
+                    <% employee.training.forEach(function(t, idx){ %>
+                        <tr><td><%= idx + 1 %></td><td><%= t.title %></td><td><%= t.from %></td><td><%= t.to %></td><td><%= t.hours %></td><td><%= t.type %></td><td><%= t.provider %></td></tr>
+                    <% }); %>
+                    </tbody>
                 </table>
             </section>
             <section class="tab-panel work-data" id="tab-work">
@@ -171,7 +191,11 @@
                             <th>To</th>
                         </tr>
                     </thead>
-                    <tbody></tbody>
+                    <tbody>
+                    <% employee.work.forEach(function(w, idx){ %>
+                        <tr><td><%= idx + 1 %></td><td><%= w.from %></td><td><%= w.to %></td><td><%= w.position %></td><td><%= w.employer %></td><td><%= w.status %></td><td><%= w.govt %></td></tr>
+                    <% }); %>
+                    </tbody>
                 </table>
             </section>
             <section class="tab-panel eligibility-data" id="tab-eligibility">
@@ -189,20 +213,57 @@
                         <tr>
                             <th>Number (if applicable)</th>
                             <th>Valid Until</th>
-                    <tbody></tbody>
-                </table>
                         </tr>
                     </thead>
-                    <tbody></tbody>
+                    <tbody>
+                    <% employee.eligibility.forEach(function(e, idx){ %>
+                        <tr><td><%= idx + 1 %></td><td><%= e.type %></td><td><%= e.rating %></td><td><%= e.conferred %></td><td><%= e.place %></td><td><%= e.licenseNum %></td><td><%= e.licenseUntil %></td></tr>
+                    <% }); %>
+                    </tbody>
                 </table>
             </section>
             <section class="tab-panel service-record" id="tab-service">
                 <h2 class="tab" title="Service Record">Service Record</h2>
-
+                <table class="data-grp-table">
+                    <thead>
+                        <tr>
+                            <th rowspan="2">#</th>
+                            <th colspan="2">Inclusive Dates</th>
+                            <th rowspan="2">Position Title</th>
+                            <th rowspan="2">Office/Unit</th>
+                            <th rowspan="2">Status</th>
+                            <th rowspan="2">HR Action</th>
+                        </tr>
+                        <tr>
+                            <th>From</th>
+                            <th>To</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    <% employee.service.forEach(function(s, idx){ %>
+                        <tr><td><%= idx + 1 %></td><td><%= s.from %></td><td><%= s.to %></td><td><%= s.position %></td><td><%= s.office %></td><td><%= s.status %></td><td><%= s.action %></td></tr>
+                    <% }); %>
+                    </tbody>
+                </table>
             </section>
             <section class="tab-panel awards-data" id="tab-awards">
                 <h2 class="tab" title="Awards and Recognitions">Awards</h2>
-
+                <table class="data-grp-table">
+                    <thead>
+                        <tr>
+                            <th rowspan="2">#</th>
+                            <th rowspan="2">Award</th>
+                            <th rowspan="2">Sponsor</th>
+                            <th rowspan="2">Type</th>
+                            <th rowspan="2">Date Awarded</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    <% employee.awards.forEach(function(a, idx){ %>
+                        <tr><td><%= idx + 1 %></td><td><%= a.name %></td><td><%= a.sponsor %></td><td><%= a.type %></td><td><%= a.date %></td></tr>
+                    <% }); %>
+                    </tbody>
+                </table>
             </section>
             <section class="tab-panel voluntary-work-data" id="tab-voluntary">
                 <h2 class="tab" title="Voluntary Work or Involvement in Civic/Non-Government/People/Voluntary Organization(s)">Voluntary Work</h2>
@@ -220,7 +281,11 @@
                             <th>To</th>
                         </tr>
                     </thead>
-                    <tbody></tbody>
+                    <tbody>
+                    <% employee.voluntary.forEach(function(v, idx){ %>
+                        <tr><td><%= idx + 1 %></td><td><%= v.org %></td><td><%= v.from %></td><td><%= v.to %></td><td><%= v.hours %></td><td><%= v.nature %></td></tr>
+                    <% }); %>
+                    </tbody>
                 </table>
             </section>
         </section>
