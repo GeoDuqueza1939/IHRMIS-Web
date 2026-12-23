@@ -55,6 +55,21 @@ restart on WEBHOST.
 
 ---
 
+Date/Time: 2026-12-23 12:24 PM
+Developer: Kaori
+
+Refined EmRE station display per owner clarification: Summary and Job
+Description tabs now show the position's actual parent organization unit
+(subunit/org/position org, like Work Experience employer names), while
+only the Service Record uses implementing-unit resolution (IU school
+itself; non-IU school/division → SDO main office; external → itself;
+plantilla-less historical rows via `org_unit_name`). Verified live via
+the loader: empno 00000001 summary = San Jose NHS (IU, unchanged in
+both), 00000004 summary = Sto. Tomas South Central School with service
+rows = SDO, 00000008 summary = CID with service = SDO.
+
+---
+
 Date/Time: 2026-12-23 11:36 AM
 Developer: Kaori
 

@@ -120,6 +120,7 @@ export async function loadEmployeeRecord(db, empno) {
         ...i,
         positionTitle: i.position_title || i.plantilla_position_title || '',
         officeUnit: stationOf(i),
+        parentOfficeUnit: i.subunit_name || i.org_name || i.org_unit_name || i.pos_org_name || '',
     }));
     const currentList = resolved.filter((i) => !i.end_date);
     const current = currentList.find((i) => i.plantilla_item_number) || currentList[0] || null;
@@ -318,7 +319,7 @@ export async function loadEmployeeRecord(db, empno) {
         summary: {
             name: displayName,
             position: latest?.positionTitle || '',
-            officeUnit: latest?.officeUnit || '',
+            officeUnit: latest?.parentOfficeUnit || '',
             empno: emp.empno,
             salaryGradeStep: latest && latest.grade ? `${latest.grade}-${latest.step}` : '',
             salaryAmount: latest ? money(latest.amount) : '',
@@ -327,12 +328,12 @@ export async function loadEmployeeRecord(db, empno) {
         },
         job: {
             position: jobPositionTitle,
-            officeUnit: latest?.officeUnit || '',
+            officeUnit: latest?.parentOfficeUnit || '',
             description: jobPositionRemarks || '',
             duties,
             designation: designationRows.length ? {
                 title: designationTitles.join(', '),
-                officeUnit: latest?.officeUnit || '',
+                officeUnit: latest?.parentOfficeUnit || '',
                 concurrent: designationRows.some((d) => Number(d.concurrent) === 1) ? 'Yes' : 'No',
                 description: '',
                 tors: designationRows.flatMap((d) => torsByDesignation[d.designationId] || []),
