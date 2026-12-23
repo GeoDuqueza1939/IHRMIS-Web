@@ -55,6 +55,19 @@ restart on WEBHOST.
 
 ---
 
+Date/Time: 2026-12-23 01:52 PM
+Developer: Kaori
+
+Fixed blank position titles in the EmRE Service Record (17 rows):
+generic prior-appointment incumbencies (no plantilla/position) now fall
+back to the matching Work Experience title (same person + start date),
+and designation incumbencies fall back to the designation template's
+title. Loader full-scan verified live: 173 employees / 269 service rows,
+0 blank titles. (Owner's `present` / `to date` view conditionals for
+open-ended rows landed alongside.)
+
+---
+
 Date/Time: 2026-12-23 12:45 PM
 Developer: Kaori
 

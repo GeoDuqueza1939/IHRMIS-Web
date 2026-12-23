@@ -75,6 +75,11 @@ export async function loadEmployeeRecord(db, empno) {
                 i.mode_of_separation, i.remarks,
                 pos.position_title AS position_title,
                 tplPos.position_title AS plantilla_position_title,
+                dpos.position_title AS designation_title,
+                (SELECT w.position_title FROM Work_Experience w
+                   JOIN Employee e2 ON e2.personId = w.personId
+                  WHERE e2.empno = i.empno AND w.start_date = i.start_date
+                  ORDER BY w.work_expId LIMIT 1) AS work_title,
                 sal.grade, sal.step, sal.amount, ss.salary_tag,
                 es.name AS employment_status_name,
                 ha.name AS hr_action_name, ms.name AS separation_name,
@@ -86,6 +91,8 @@ export async function loadEmployeeRecord(db, empno) {
            LEFT JOIN Plantilla_Item pl ON pl.plantilla_item_number = i.plantilla_item_number
            LEFT JOIN Position tplPos ON tplPos.positionId = pl.position_templateId
            LEFT JOIN Position pos ON pos.positionId = COALESCE(i.positionId, pl.position_templateId)
+           LEFT JOIN Designation dsg ON dsg.designationId = i.designationId
+           LEFT JOIN Position dpos ON dpos.positionId = dsg.position_templateId
            LEFT JOIN Organization org1 ON org1.orgId = pl.orgId
            LEFT JOIN Organization org2 ON org2.orgId = pl.org_subunitId
            LEFT JOIN Organization org3 ON org3.orgId = pos.orgId
@@ -118,7 +125,7 @@ export async function loadEmployeeRecord(db, empno) {
     };
     const resolved = incumbencies.map((i) => ({
         ...i,
-        positionTitle: i.position_title || i.plantilla_position_title || '',
+        positionTitle: i.position_title || i.plantilla_position_title || i.designation_title || i.work_title || '',
         officeUnit: stationOf(i),
         parentOfficeUnit: i.subunit_name || i.org_name || i.org_unit_name || i.pos_org_name || '',
     }));

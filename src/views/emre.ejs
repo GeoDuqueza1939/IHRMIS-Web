@@ -193,7 +193,7 @@
                     </thead>
                     <tbody>
                     <% employee.work.forEach(function(w, idx){ %>
-                        <tr><td><%= idx + 1 %></td><td><%= w.from %></td><td><%= w.to %></td><td><%= w.position %></td><td><%= w.employer %></td><td><%= w.status %></td><td><%= w.govt %></td></tr>
+                        <tr><td><%= idx + 1 %></td><td><%= w.from %></td><td><%= (w.to == '' ? 'present' : w.to) %></td><td><%= w.position %></td><td><%= w.employer %></td><td><%= w.status %></td><td><%= w.govt %></td></tr>
                     <% }); %>
                     </tbody>
                 </table>
@@ -241,7 +241,7 @@
                     </thead>
                     <tbody>
                     <% employee.service.forEach(function(s, idx){ %>
-                        <tr><td><%= idx + 1 %></td><td><%= s.from %></td><td><%= s.to %></td><td><%= s.position %></td><td><%= s.office %></td><td><%= s.status %></td><td><%= s.action %></td></tr>
+                        <tr><td><%= idx + 1 %></td><td><%= s.from %></td><td><%= (s.to == '' ? 'to date' : s.to) %></td><td><%= s.position %></td><td><%= s.office %></td><td><%= s.status %></td><td><%= s.action %></td></tr>
                     <% }); %>
                     </tbody>
                 </table>
