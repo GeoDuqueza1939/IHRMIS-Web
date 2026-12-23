@@ -71,13 +71,23 @@ Sub-Professional eligibility is the CSEPR-flagged one (`is_csepr=1`).
   employer names resolve instead of dangling text.
 - Not yet backed by the schema (deferred, not invented): parents' names,
   children's details, spouse occupation/employer/contacts (only
-  `spouse_name` exists), employee photo, a School-ID identification code,
+  `spouse_name` exists — husband's surname, set only for women whose
+  civil status is Married or Widow/Widower; women retain maiden
+  middle/family names), employee photo, a School-ID identification code,
   and a dedicated government-service flag on Work Experience (derivable
   from employer organization today).
+- Married/widowed women's names were rotated 2026-12-23 to remove the
+  family=spouse duplication in the source designs:
+  `family_name := old middle_name`, `middle_name :=` newly assigned
+  fictional surname (same mapping in the expansion bundle).
 - Job duties: Teacher I duties carry PPST indicators (1.1.2, 1.2.2,
   5.1.2); AO/OIC duties are PPST-free. `KRA_Domain` is left NULL — no
   MFO/KRA reference rows exist yet.
 - Ages are stored as of the 2026-12-22 import date.
+- **Names replaced 2026-12-23** with anime/manga/manhwa/legend/myth-inspired
+  given names (Phyllis remap, archived in
+  `db/for_review/emre-expansion/designs/`); middles/families and the
+  `spouse_name` rule above were preserved/recomputed accordingly.
 
 ## Post-import validation queries
 

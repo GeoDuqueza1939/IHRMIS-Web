@@ -8,21 +8,21 @@
 
 DROP TEMPORARY TABLE IF EXISTS `_employee_candidates`;
 CREATE TEMPORARY TABLE `_employee_candidates` (`empno` VARCHAR(50) NOT NULL, `given_name` VARCHAR(100) NOT NULL, `family_name` VARCHAR(100) NOT NULL);
-INSERT INTO `_employee_candidates` VALUES ('00000001', 'Ana Marie', 'Villanueva');
-INSERT INTO `_employee_candidates` VALUES ('00000002', 'Jose Miguel', 'Santos');
-INSERT INTO `_employee_candidates` VALUES ('00000003', 'Maria Angela', 'Mendoza');
-INSERT INTO `_employee_candidates` VALUES ('00000004', 'Roberto', 'Garcia');
-INSERT INTO `_employee_candidates` VALUES ('00000005', 'Evelyn', 'Torres');
-INSERT INTO `_employee_candidates` VALUES ('00000006', 'Ricardo', 'Fernandez');
-INSERT INTO `_employee_candidates` VALUES ('00000007', 'Antonio', 'Ramos');
-INSERT INTO `_employee_candidates` VALUES ('00000008', 'Grace', 'Lim');
-INSERT INTO `_employee_candidates` VALUES ('00000009', 'Carlo', 'Aquino');
-INSERT INTO `_employee_candidates` VALUES ('00000010', 'Kristine', 'Sy');
-INSERT INTO `_employee_candidates` VALUES ('00000011', 'Marco', 'Dela Peña');
-INSERT INTO `_employee_candidates` VALUES ('00000012', 'Jennifer', 'Cruz');
-INSERT INTO `_employee_candidates` VALUES ('00000013', 'Rodel', 'Bautista');
-INSERT INTO `_employee_candidates` VALUES ('00000014', 'Gloria', 'Mendoza');
-INSERT INTO `_employee_candidates` VALUES ('00000015', 'Danilo', 'Corpuz');
+INSERT INTO `_employee_candidates` VALUES ('00000001', 'Athena', 'Galang');
+INSERT INTO `_employee_candidates` VALUES ('00000002', 'Arthur', 'Malabanan');
+INSERT INTO `_employee_candidates` VALUES ('00000003', 'Freya', 'Pascual');
+INSERT INTO `_employee_candidates` VALUES ('00000004', 'Hector', 'Suarez');
+INSERT INTO `_employee_candidates` VALUES ('00000005', 'Sakura', 'Aguilar');
+INSERT INTO `_employee_candidates` VALUES ('00000006', 'Levi', 'Belmonte');
+INSERT INTO `_employee_candidates` VALUES ('00000007', 'Orion', 'Domingo');
+INSERT INTO `_employee_candidates` VALUES ('00000008', 'Violet', 'Guevarra');
+INSERT INTO `_employee_candidates` VALUES ('00000009', 'Apollo', 'Marasigan');
+INSERT INTO `_employee_candidates` VALUES ('00000010', 'Selene', 'Reyes');
+INSERT INTO `_employee_candidates` VALUES ('00000011', 'Edward', 'Tolentino');
+INSERT INTO `_employee_candidates` VALUES ('00000012', 'Riza', 'Alvarado');
+INSERT INTO `_employee_candidates` VALUES ('00000013', 'Jin', 'Borja');
+INSERT INTO `_employee_candidates` VALUES ('00000014', 'Yona', 'Escobar');
+INSERT INTO `_employee_candidates` VALUES ('00000015', 'Tristan', 'Jacinto');
 
 DELIMITER $$
 DROP PROCEDURE IF EXISTS `_employee_preflight`$$

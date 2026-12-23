@@ -1,5 +1,5 @@
 -- Schema generated from /home/geovaniduqueza1939/Code/GitHub/IHRMIS-Web-sdo/.docsanddesign/DB-ERD.mwb
--- by tools/mwb-ddl.mjs on 2026-12-22T02:41:33.670Z
+-- by tools/mwb-ddl.mjs on 2026-12-23T00:41:37.744Z
 -- DO NOT hand-edit: the .mwb model is the source of truth; regenerate.
 
 CREATE DATABASE IF NOT EXISTS `IHRMIS` CHARACTER SET utf8 COLLATE utf8_general_ci;
@@ -1557,7 +1557,7 @@ CREATE TABLE `Person` (
   `given_name` VARCHAR(100) NOT NULL COMMENT 'A person should have at least a given name',
   `middle_name` VARCHAR(100) NULL,
   `family_name` VARCHAR(100) NULL,
-  `spouse_name` VARCHAR(100) NULL,
+  `spouse_name` VARCHAR(100) NULL COMMENT 'Last name of spouse; only for women who are married or widowed (civil status Married or Widow/Widower). Women retain their maiden middle and family names.',
   `ext_name` VARCHAR(30) NULL,
   `birthday` DATE NULL,
   `birthplace` BIGINT UNSIGNED NULL,

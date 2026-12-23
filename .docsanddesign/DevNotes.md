@@ -30,6 +30,68 @@
 
 ---
 
+Date/Time: 2026-12-23 09:15 AM
+Developer: Kaori
+
+All 218 fictional persons renamed to anime/manga/manhwa/legend/myth-
+inspired names (owner-directed revisit, Phyllis generation in 2 prompts):
+Name_Remap workbook (218 rows: empno-matched employees, Person-only by
+verified sequence alignment 45/45) plus Pioneer_Name_Revision errata
+(gender-appropriate pioneer given names + spouse surnames for the 4
+married pioneer women). Spouse rule preserved throughout: husband's
+surname only for women with civil status Married or Widow/Widower,
+distinct from middle/family; 0 violators. Applied by personId-matched
+transaction on DBHOST and patched identically (identity-keyed) into
+pioneer + expansion bundle Person inserts/consolidated files. Verified
+on a fresh throwaway full chain: 218 distinct full names, 0 family=spouse,
+0 middle=family, 60 carriers (samples: Athena Bacani Galang, Freya
+Cordero Pascual spouse Bautista, Athena Dizon Mendoza). Design
+workbooks archived in `emre-expansion/designs/`.
+
+---
+
+Date/Time: 2026-12-23 08:59 AM
+Developer: Kaori
+
+For the 60 `spouse_name` carriers (women, Married/Widow-Widower) whose
+`family_name` equalled `spouse_name` in the source designs (58 of 60),
+applied the owner-directed rotation in order: 1) `family_name :=
+old middle_name`, 2) `middle_name :=` newly generated fictional surname
+(deterministic pool, unique per carrier, excluding that person's
+given/middle/family/spouse values). Live update ran in one transaction
+via a temp snapshot of old middles; the identical name-keyed mapping was
+patched into pioneer + expansion bundle Person inserts (4 + 56 rows).
+Verified on a throwaway full chain and live: 60 carriers, 0 with
+family=spouse, 0 with middle=family, 0 duplicate new middles, samples
+match (Maria Angela: Cruz/Mendoza → mid Gutierrez, fam Cruz;
+Elise: Navarro/Bautista → mid Cabrera, fam Navarro).
+Follow-up same morning: bundle lookup/preflight keys also aligned to
+the new names (15+203 lookups, 15+158 preflight candidates) after
+spotting stale old-name lookups; rerun over renamed throwaway DB
+verified idempotent (218 persons stable).
+
+---
+
+Date/Time: 2026-12-23 08:42 AM
+Developer: Kaori
+
+`Person.spouse_name` semantics fixed per owner rule: it holds the
+husband's surname and is set only for women whose civil status is
+Married or Widow/Widower (divorced treated like single for this field);
+women retain maiden middle/family names. Model comment updated (ENUM
+names spelled out, per owner formatting preference) →
+`schema.sql` regenerated (comment-only diff). Bundle Person inserts
+normalized in emre-testdata (4 nulled, 4 reduced) and emre-expansion
+(86 nulled, 56 reduced), READMEs updated. Migration
+`db/migrate-person-spouse-name-2026-12-23.sql` applied on DBHOST:
+comment ALTER + NULL for everyone else + surname reduction via
+SUBSTRING_INDEX. Verified throwaway (full chain + migration: 218
+persons, 0 violators, 0 multiword, 60 carriers) and live (220 persons
+incl. 2 legacy seeds, pre 150 carriers/90 men → post 60 carriers, 0
+violators/multiword; catalog comment confirmed).
+
+---
+
 Date/Time: 2026-12-22 03:32 PM
 Developer: Kaori
 

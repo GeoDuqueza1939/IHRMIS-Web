@@ -57,8 +57,23 @@ year bug — all covered by the clean re-runs.)
   OSDS (org 4) → ASDS, SDO-direct (org 3) → SDS. Three items
   (CES/CAO/PSDS `…-000101-2026`) are incumbents filling the pioneer
   supervisor items — not recreated.
+- **`spouse_name` normalization (owner rule, 2026-12-23):** husband's
+  surname only, set solely for women with civil status Married or
+  Widow/Widower (86 design values nulled, 56 reduced to surname);
+  women retain maiden middle/family names. Same rule in the pioneer
+  bundle and the live migration. Follow-up rotation the same day:
+  `family_name := old middle_name`, `middle_name :=` newly assigned
+  fictional surname (unique per carrier) — eliminates the
+  family=spouse duplication in the source designs.
 - **Historical incumbency salaries:** latest schedule effective on/before
   the incumbency start, grade from the historical position title, step 1.
+- **Person names replaced 2026-12-23** per Phyllis's Name_Remap +
+  Pioneer_Name_Revision workbooks (archived in `designs/`): anime/manga/
+  manhwa/legend/myth-inspired given names for all 218 design persons;
+  middles/families from the remap; `spouse_name` only for women with
+  civil status Married or Widow/Widower (husband's surname, distinct
+  from her middle/family names). Applied live by personId-matched
+  transaction and patched into both bundles' Person inserts.
 - **Corrected steps** from `B01-02_Person_Completions` override salary
   step + plantilla authorized step (empno 16: 1→7; empno 30: →5).
   **EPS II salary grade 16** (template value) overrides the design's 15.
