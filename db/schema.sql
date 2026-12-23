@@ -1,5 +1,5 @@
 -- Schema generated from /home/geovaniduqueza1939/Code/GitHub/IHRMIS-Web-sdo/.docsanddesign/DB-ERD.mwb
--- by tools/mwb-ddl.mjs on 2026-12-23T00:41:37.744Z
+-- by tools/mwb-ddl.mjs on 2026-12-23T03:34:45.858Z
 -- DO NOT hand-edit: the .mwb model is the source of truth; regenerate.
 
 CREATE DATABASE IF NOT EXISTS `IHRMIS` CHARACTER SET utf8 COLLATE utf8_general_ci;
@@ -2601,6 +2601,7 @@ CREATE TABLE `Incumbency` (
   `end_date` DATE NULL COMMENT 'Blank for current incumbents',
   `mode_of_separation` TINYINT UNSIGNED NULL COMMENT 'Include transfer in the modes of separation; NULL or 0 means still in active service',
   `remarks` LONGTEXT NULL COMMENT 'Keep remarks short for service record-related HR actions',
+  `org_unit_name` VARCHAR(255) NULL COMMENT 'Name of the school or main office unit for uploaded historical records that lack Plantilla item number data; ignored when a plantilla item is referenced.',
   PRIMARY KEY (`incumbencyId`),
   KEY `fk_Incumbency_Plantilla_Item1_idx` (`plantilla_item_number`),
   KEY `fk_Incumbency_Position1_idx` (`positionId`),

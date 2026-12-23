@@ -55,6 +55,25 @@ restart on WEBHOST.
 
 ---
 
+Date/Time: 2026-12-23 11:36 AM
+Developer: Kaori
+
+Added `Incumbency.org_unit_name` (VARCHAR(255) NULL, comment: for
+uploaded historical records lacking Plantilla item number data) so
+historical service rows can name their school/main office unit without
+a plantilla link. Model-first (addColumns; wbcheck passed) →
+`schema.sql` regenerated (column-only diff) → migration
+`db/migrate-incumbency-org-unit-name-2026-12-23.sql` applied on DBHOST
+(catalog + comment verified; existing 269 incumbencies stay NULL — no
+backfill yet per owner decision, to be done later together with bundle
+updates). EmRE loader precedence is now plantilla subunit/org →
+`org_unit_name` → position org (summary + service record; search text
+also matches `org_unit_name` on current incumbencies), throwaway-tested
+with a plantilla-less historical record resolving its office correctly
+through the JS loader.
+
+---
+
 Date/Time: 2026-12-23 09:15 AM
 Developer: Kaori
 

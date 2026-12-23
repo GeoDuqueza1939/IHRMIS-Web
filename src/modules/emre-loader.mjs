@@ -70,6 +70,7 @@ export async function loadEmployeeRecord(db, empno) {
 
     const incumbencies = await q(db,
         `SELECT i.incumbencyId, i.plantilla_item_number, i.positionId, i.designationId,
+                i.org_unit_name,
                 i.employment_status, i.salaryId, i.hr_action, i.start_date, i.end_date,
                 i.mode_of_separation, i.remarks,
                 pos.position_title AS position_title,
@@ -97,7 +98,7 @@ export async function loadEmployeeRecord(db, empno) {
     const resolved = incumbencies.map((i) => ({
         ...i,
         positionTitle: i.position_title || i.plantilla_position_title || '',
-        officeUnit: i.subunit_name || i.org_name || i.pos_org_name || '',
+        officeUnit: i.subunit_name || i.org_name || i.org_unit_name || i.pos_org_name || '',
     }));
     const currentList = resolved.filter((i) => !i.end_date);
     const current = currentList.find((i) => i.plantilla_item_number) || currentList[0] || null;
@@ -359,8 +360,8 @@ export async function searchEmployees(db, filters = {}) {
     const where = [];
     const params = [];
     if (queryText) {
-        where.push('(e.empno LIKE ? OR p.given_name LIKE ? OR p.middle_name LIKE ? OR p.family_name LIKE ?)');
-        params.push(`%${queryText}%`, `%${queryText}%`, `%${queryText}%`, `%${queryText}%`);
+        where.push('(e.empno LIKE ? OR p.given_name LIKE ? OR p.middle_name LIKE ? OR p.family_name LIKE ? OR i.org_unit_name LIKE ?)');
+        params.push(`%${queryText}%`, `%${queryText}%`, `%${queryText}%`, `%${queryText}%`, `%${queryText}%`);
     }
     if (orgId) { where.push('COALESCE(pl.orgId, pos.orgId) = ?'); params.push(orgId); }
     if (positionId) { where.push('COALESCE(i.positionId, pl.position_templateId) = ?'); params.push(positionId); }
