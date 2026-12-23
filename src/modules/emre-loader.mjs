@@ -78,8 +78,10 @@ export async function loadEmployeeRecord(db, empno) {
                 sal.grade, sal.step, sal.amount, ss.salary_tag,
                 es.name AS employment_status_name,
                 ha.name AS hr_action_name, ms.name AS separation_name,
-                org1.org_name AS org_name, org2.org_name AS subunit_name,
-                org3.org_name AS pos_org_name
+                org1.org_name AS org_name, org1.org_type AS org_type, sch1.implementing_unit AS org_iu,
+                org2.org_name AS subunit_name,
+                org3.org_name AS pos_org_name, org3.org_type AS pos_org_type, sch2.implementing_unit AS pos_org_iu,
+                pl.orgId AS plantilla_org_id, pos.orgId AS pos_org_id
            FROM Incumbency i
            LEFT JOIN Plantilla_Item pl ON pl.plantilla_item_number = i.plantilla_item_number
            LEFT JOIN Position tplPos ON tplPos.positionId = pl.position_templateId
@@ -87,6 +89,8 @@ export async function loadEmployeeRecord(db, empno) {
            LEFT JOIN Organization org1 ON org1.orgId = pl.orgId
            LEFT JOIN Organization org2 ON org2.orgId = pl.org_subunitId
            LEFT JOIN Organization org3 ON org3.orgId = pos.orgId
+           LEFT JOIN School sch1 ON sch1.orgId = pl.orgId
+           LEFT JOIN School sch2 ON sch2.orgId = pos.orgId
            LEFT JOIN Salary sal ON sal.salaryId = i.salaryId
            LEFT JOIN Salary_Schedule ss ON ss.salary_scheduleId = sal.salary_scheduleId
            LEFT JOIN ENUM_Emp_Status es ON es.employment_status = i.employment_status
@@ -95,10 +99,27 @@ export async function loadEmployeeRecord(db, empno) {
           WHERE i.empno = ?
           ORDER BY i.start_date ASC, i.incumbencyId ASC`, [empno]);
 
+    // Station = overseeing implementing unit: IU school -> itself; non-IU
+    // school or division sub-unit -> SDO main office; DepEd/Region/external
+    // -> itself. Plantilla-less historical rows use org_unit_name.
+    const [sdoRow] = await q(db, 'SELECT org_name FROM Organization WHERE orgId = 3 LIMIT 1');
+    const sdoName = sdoRow?.org_name || 'Schools Division Office of Sto. Tomas City';
+    const stationOf = (i) => {
+        if (!i.plantilla_item_number && i.org_unit_name) return i.org_unit_name;
+        const src = i.plantilla_item_number
+            ? { id: i.plantilla_org_id, type: i.org_type, iu: i.org_iu, name: i.subunit_name || i.org_name }
+            : { id: i.pos_org_id, type: i.pos_org_type, iu: i.pos_org_iu, name: i.pos_org_name };
+        if (!src.name) return i.org_unit_name || '';
+        if (Number(src.iu) === 1) return src.name;
+        if (Number(src.type) === 4) return sdoName;
+        if (src.id === 1 || src.id === 2) return src.name;
+        if ([3, 4, 5, 6].includes(Number(src.id))) return sdoName;
+        return src.name;
+    };
     const resolved = incumbencies.map((i) => ({
         ...i,
         positionTitle: i.position_title || i.plantilla_position_title || '',
-        officeUnit: i.subunit_name || i.org_name || i.org_unit_name || i.pos_org_name || '',
+        officeUnit: stationOf(i),
     }));
     const currentList = resolved.filter((i) => !i.end_date);
     const current = currentList.find((i) => i.plantilla_item_number) || currentList[0] || null;
