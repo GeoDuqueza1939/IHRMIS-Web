@@ -86,8 +86,8 @@
                     <p class="data"><span class="label">Place of Birth:</span> <span class="value"><%= employee.personal.birthplace %></span></p>
                     <p class="data"><span class="label">Sex at Birth:</span> <span class="value"><%= employee.personal.sex %></span></p>
                     <p class="data"><span class="label">Civil Status:</span> <span class="value"><%= employee.personal.civil %></span></p>
-                    <p class="data"><span class="label">Height (m):</span> <span class="value"><%= employee.personal.height %></span></p>
-                    <p class="data"><span class="label">Weight (kg):</span> <span class="value"><%= employee.personal.weight %></span></p>
+                    <p class="data"><span class="label">Height:</span> <span class="value"><%= (employee.personal.height ? employee.personal.height + ' m' : '') %></span></p>
+                    <p class="data"><span class="label">Weight:</span> <span class="value"><%= (employee.personal.weight ? employee.personal.weight + ' kg' : '') %></span></p>
                     <p class="data"><span class="label">Blood Type:</span> <span class="value"><%= employee.personal.blood %></span></p>
                 </div>
 
@@ -105,18 +105,18 @@
                 <div class="data-grp">
                     <h3>Family Background</h3>
                     <div class="data-subgrp">
-                        <h4>Spouse Information</h4>
+                        <h4>Parents</h4>
+                        <p class="data"><span class="label">Father's Name:</span> <span class="value"></span></p>
+                        <p class="data"><span class="label">Mother's Maiden Name:</span> <span class="value"></span></p>
+                    </div>
+                    
+                    <div class="data-subgrp">
+                        <h4>Spouse</h4>
                         <p class="data"><span class="label">Name:</span> <span class="value"><%= employee.personal.spouseName %></span></p>
                         <p class="data"><span class="label">Occupation:</span> <span class="value"></span></p>
                         <p class="data"><span class="label">Employer/Business Name:</span> <span class="value"></span></p>
                         <p class="data"><span class="label">Business Address:</span> <span class="value"></span></p>
                         <p class="data"><span class="label">Telephone No.:</span> <span class="value"></span></p>
-                    </div>
-
-                    <div class="data-subgrp">
-                        <h4>Parents</h4>
-                        <p class="data"><span class="label">Father's Name:</span> <span class="value"></span></p>
-                        <p class="data"><span class="label">Mother's Maiden Name:</span> <span class="value"></span></p>
                     </div>
 
                     <table class="data-subgrp-table">
@@ -151,7 +151,7 @@
                     </thead>
                     <tbody>
                     <% employee.education.forEach(function(e, idx){ %>
-                        <tr><td><%= idx + 1 %></td><td><%= e.level %></td><td><%= e.school %></td><td><%= e.program %></td><td><%= e.from %></td><td><%= e.to %></td><td><%= e.highest %></td><td><%= e.yearGraduated %></td><td><%= e.honors %></td></tr>
+                        <tr><td><%= idx + 1 %></td><td><%= e.level %></td><td><%= e.school %></td><td><%= e.program %></td><td><%= e.from %></td><td><%= (e.to ? e.to : 'present') %></td><td><%= (e.highest ? e.highest : '-') %></td><td><%= (e.yearGraduated ? e.yearGraduated : '-') %></td><td><%= (e.honors ? e.honors : '-') %></td></tr>
                     <% }); %>
                     </tbody>
                 </table>
@@ -169,7 +169,7 @@
                     </thead>
                     <tbody>
                     <% employee.training.forEach(function(t, idx){ %>
-                        <tr><td><%= idx + 1 %></td><td><%= t.title %></td><td><%= t.from %></td><td><%= t.to %></td><td><%= t.hours %></td><td><%= t.type %></td><td><%= t.provider %></td></tr>
+                        <tr><td><%= idx + 1 %></td><td><%= t.title %></td><td><%= t.from %></td><td><%= (t.to ? t.to : 'present') %></td><td><%= t.hours %></td><td><%= t.type %></td><td><%= t.provider %></td></tr>
                     <% }); %>
                     </tbody>
                 </table>
@@ -193,7 +193,7 @@
                     </thead>
                     <tbody>
                     <% employee.work.forEach(function(w, idx){ %>
-                        <tr><td><%= idx + 1 %></td><td><%= w.from %></td><td><%= (w.to == '' ? 'present' : w.to) %></td><td><%= w.position %></td><td><%= w.employer %></td><td><%= w.status %></td><td><%= w.govt %></td></tr>
+                        <tr><td><%= idx + 1 %></td><td><%= w.from %></td><td><%= (w.to ? w.to : 'present') %></td><td><%= w.position %></td><td><%= w.employer %></td><td><%= w.status %></td><td><%= w.govt %></td></tr>
                     <% }); %>
                     </tbody>
                 </table>

@@ -30,6 +30,63 @@
 
 ---
 
+Date/Time: 2026-12-25 09:30 PM
+Developer: Korra
+ATTN: Geo
+
+**EmRE owner spot-check run (WEBHOST, live data).** Geo's view edits are in
+the working tree (`src/views/emre.ejs`, uncommitted at note time — Geo
+commits): Height/Weight units moved from labels into values (`' m'`/`' kg'`
+when present); Parents now precedes Spouse and “Spouse Information” → “Spouse”;
+Education shows `-` for NULL Highest Level / Year Graduated / Honors and
+`present` for a missing Period-of-Attendance To; Training shows `present` for
+NULL inclusive-dates end, and Work Experience’s conditional aligned to the
+same truthiness form. Verified outcomes: unknown empno → 404 (not 500);
+search total 173 with 23 rows at offset 150 (correct); tabs/sections otherwise
+look okay. Still pending: non-HRMO 403/sign-out check — needs a non-HRMO test
+account (Geo to add).
+
+Findings investigated by Korra:
+- **Empno 00000001 start-date mismatch** is in the generated dataset, not the
+  loader: `Incumbency` (and `Employee.start_date`) = 2023-06-01, but
+  `Work_Experience` = 2023-06-05, which equals `Employee.assumption_date` —
+  the PDS bundle generator used assumption date for Work Experience. Fix the
+  bundles + live row (ToDo, low).
+- **Blank Duties for most positions is a dataset limitation, confirmed:**
+  `05-job-descriptions.sql` seeds `Job_Description` only for Teacher I (3
+  duties) and Administrative Officer I (3), plus `Term_of_Reference` for the
+  OIC-CES designation (2). Empno 00000008 is Education Program Supervisor —
+  no Job_Description exists for that template, hence blank Duties; its TORs
+  come from the designation and should display separately (concurrent
+  designation does not supplant the original position’s duties).
+- **Designations appear in the Service Record** because the loader builds
+  service rows from all incumbencies (`emre-loader.mjs` incumbent query,
+  `positionTitle` falls back to `designation_title`) without filtering
+  designation incumbencies out. Owner rule: Service Record = appointments
+  only; designations belong in the Designation/TOR section. COS/JO likewise
+  are not appointments (ToDo, low — datasets to revisit).
+- **Family data is not loaded at all:** Parents’ names and Spouse
+  occupation/employer/address/telephone are hardcoded empty in the view, and
+  the Children table body is empty; the loader supplies only
+  `spouseName` from `Person.spouse_name`. Owner direction: spouse (and
+  parents/children) are separate `Person` records to be linked, not the
+  `spouse_name` column.
+
+ATTN: Geo follow-ups (also in ToDo.md; Geo handles these himself later):
+- Identification section: stop hard-coding ID types per line. Enumerate ID
+  types as available, but first enumerate the CSC Form 212 / PDS ID types
+  (with blank placeholders for missing ones), then any other ID types.
+- Show a “No Data” message in Parents, Spouse, and Children when nothing was
+  retrieved, instead of empty fields/tables.
+- Date display in the Employee Record view: `dd/mm/yyyy` (CSC Form 212
+  format), except birthdate (`MMMM d, yyyy`) and Service Record dates
+  (`mm/dd/yyyy`, current practice; policy may redefine). Reformatting is in
+  the view, not the EmRE API.
+- `emre1/emre2/emre3` views remain reference code only — not to be touched;
+  to be archived eventually.
+
+---
+
 Date/Time: 2026-12-23 10:26 AM
 Developer: Kaori
 

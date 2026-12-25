@@ -197,6 +197,42 @@ Transitions, 05 Permission Matrix, 06 Event Catalog).
       `emre.ejs`, `/emre/search` employees-only); verified against live
       DBHOST records and EJS render — pending HRMO live spot-check after
       app restart)*
+      *(2026-12-25 owner spot-check: done — unknown empno → 404; search
+      total 173 (23 rows at offset 150); Geo view edits in `emre.ejs`
+      (height/weight units in values, Parents before Spouse, `-`/`present`
+      placeholders) pending his commit; non-HRMO 403/sign-out check still
+      pending a non-HRMO test account — see DevNotes 2026-12-25)*
+  - [ ] **HIGH priority — date display format in the Employee Record view:**
+        `dd/mm/yyyy` (CSC Form 212 format) everywhere except birthdate
+        (`MMMM d, yyyy`) and Service Record dates (`mm/dd/yyyy`, current
+        practice; policy may redefine later). Reformatting in the view, NOT
+        the EmRE API — Geo handles this later himself
+  - [ ] Medium: Identification section — enumerate ID types dynamically
+        instead of hard-coded lines: CSC Form 212/PDS ID types first (blank
+        placeholders for missing), then other available ID types — Geo
+        handles later himself (ATTN: Geo in DevNotes 2026-12-25)
+  - [ ] Medium: show a “No Data” message in Parents, Spouse, and Children
+        when nothing was retrieved, instead of empty fields/tables — Geo
+        handles later himself
+  - [ ] Medium: Service Record salary movements — split `Incumbency` records
+        so salary steps related to `Salary_Schedule` entries are recorded
+  - [ ] Medium: demo data for empno 00000008 — add Job_Description duties for
+        the Education Program Supervisor template (currently blank: dataset
+        seeds duties only for Teacher I + AO I); concurrent designation TORs
+        display alongside original-position duties, not instead of them
+  - [ ] Medium: exclude designation incumbencies from the Service Record
+        (loader currently includes them); designations belong in the
+        Designation/TOR section only
+  - [ ] Medium: link spouse (and parents/children) to `Person` records —
+        spouse is a separate person; stop relying on `Person.spouse_name`
+  - [ ] Low: COS/JO engagements are not appointments and must not appear in
+        the Service Record; revisit COS/JO datasets accordingly
+  - [ ] Low: fix empno 00000001 start-date inconsistency in the testdata
+        bundles + live DB (Incumbency 2023-06-01 vs Work_Experience
+        2023-06-05 = assumption date — generator artifact, see DevNotes
+        2026-12-25)
+  - [ ] Low: verify EmRE non-HRMO 403 + sign-out behaviour — needs a
+        non-HRMO test account, to be added by Geo
 - [x] **EmRE view guard** (HIGH priority) — `/ihrmis/emre/view/:empno`
       signed-out → Sign In with returnTo; non-HRMO/SYS_ADMIN → 403;
       fails closed (2026-12-17, `3391699`)
@@ -277,6 +313,9 @@ the main-view design pick)
 
 ## Backlog
 
+- [ ] Low: archive the `emre1`/`emre2`/`emre3` reference views and their
+      sample routes — reference code only, not to be developed further
+      (owner decision 2026-12-25)
 - [ ] Low: OAuth silent re-login confuses users after IHRMIS logout (IdP
       session persists, no prompt). Options: `prompt=select_account` on the
       authorization request, or an interstitial notice before redirect.
